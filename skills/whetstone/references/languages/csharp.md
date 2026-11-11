@@ -41,11 +41,11 @@ A lambda always gets the block form: `=> throw ...` on its own has no type C# ca
 - Write `NotImplementedException` in full if the file has no `using System;` and implicit usings are off (`<ImplicitUsings>` in the `.csproj`): `System.NotImplementedException`.
 - Indent the marker and placeholder like the code around them.
 
-**Build** the practice worktree after cutting, from its root: `dotnet build` (on a solution file if there is one, `*.sln`/`*.slnx`, else the project that holds the blank). Warnings are fine (for example CS1998 for an `async` method with no `await` yet); errors mean the cut is wrong. Build output (`bin/`, `obj/`) is untracked and never committed.
+**Build** the practice worktree after cutting, from its root: `dotnet build <solution or project>`, naming the solution file if there is one (`*.sln`/`*.slnx`), else each project that holds a blank (`dotnet` refuses to guess when the folder has no project file of its own). Warnings are fine (for example CS1998 for an `async` method with no `await` yet); errors mean the cut is wrong. Build output (`bin/`, `obj/`) is untracked and never committed.
 
 ## Check: running the original's tests
 
-- Run `dotnet test` from the practice worktree's root (on the solution, or the test projects). The first run restores NuGet packages, which needs the network or a local cache.
+- Run `dotnet test <solution or test project>` from the practice worktree's root: the solution file if there is one, else each test project (a `.csproj` referencing xUnit, NUnit or MSTest). The first run restores NuGet packages, which needs the network or a local cache.
 - It can't run here when the .NET SDK is missing (`dotnet` not found), the restore fails, or the tests need a service that isn't running (a database, a container, a cloud resource). Then judge by reading, and say so; never install SDKs, start containers or change configuration to make them run.
 - A placeholder `NotImplementedException` in another open blank makes the tests that reach it fail; those failures don't count against the blank being checked.
 - Integration tests with `WebApplicationFactory<Program>` start the app in memory, so they run without any service unless the app itself needs one.
