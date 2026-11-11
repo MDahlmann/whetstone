@@ -45,6 +45,8 @@ sh tests/run.sh            # all tests
 sh tests/run.sh push       # only tests whose file or test name contains "push"
 ```
 
+Tests run several at a time (`WHETSTONE_TEST_JOBS`, default the number of CPU cores, at most 8); failures are listed with their details at the end. On Windows every program start is slow and antivirus scans each new file, so a full run takes many minutes there. Pointing `WHETSTONE_TEST_TMPDIR` at a folder excluded from antivirus scanning makes it much faster.
+
 POSIX `sh` only, so they run on macOS and on Git for Windows' `sh`. Each test gets a temp `HOME` and a temp learning repo (`WHETSTONE_LEARNING_DIR`), so your real `~/learning` is never touched. `tests/eval-fixture.test.sh` builds the eval fixture and replays the scan-and-waive, practice-loop and hint-ladder cases through the scripts, checking the state graders' patterns against what's left behind, so the fixture and the graders' expectations are checked on every machine. With `WHETSTONE_DOTNET_TESTS=1` (and the .NET 10 SDK), the practice-loop replay also builds the cut and runs the fixture's tests against the blank and against the developer's answer:
 
 ```
