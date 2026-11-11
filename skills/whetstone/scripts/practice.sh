@@ -98,6 +98,7 @@ open() {
   worktree=$( (cd "$path" && git rev-parse --show-toplevel) )
 
   mkdir -p "$state"
+  printf '%s\n' "$commits" > "$state/commits"
   {
     printf 'branch=%s\n' "$branch"
     printf 'id=%s\n' "$id"
@@ -142,6 +143,30 @@ load() {
 # Run git in the practice worktree.
 in_worktree() { (cd "$worktree" && git "$@"); }
 
+# The commits excluded as the developer's own work (delivery.sh exclude), and the
+# delivery's other commits, as full shas.
+excluded_shas() { [ -f "$state/excluded" ] && tr -d '\r' < "$state/excluded"; }
+included_shas() {
+  [ -f "$state/commits" ] || return 0
+  _ex=$(excluded_shas)
+  tr -d '\r' < "$state/commits" | while IFS= read -r _c; do
+    printf '%s\n' "$_ex" | grep -qx "$_c" || printf '%s\n' "$_c"
+  done
+}
+
+# Does the cut in file $1 remove at least one line an included commit wrote?
+cuts_included_code() {
+  _inc=$(included_shas)
+  in_worktree diff -U0 "$original" -- "$1" | sed -n -E 's/^@@ -([0-9]+)(,([0-9]+))? .*/\1 \3/p' |
+    while read -r _start _len; do
+      [ "${_len:-1}" -gt 0 ] || continue
+      in_worktree blame --porcelain -L "$_start,+${_len:-1}" "$original" -- "$1" |
+        sed -n -E 's/^([0-9a-f]{40}) [0-9]+ [0-9]+.*/\1/p'
+    done | while IFS= read -r _sha; do
+      printf '%s\n' "$_inc" | grep -qx "$_sha" && { echo yes; break; }
+    done | grep -q yes
+}
+
 # Blank lines are "<n><TAB><status><TAB><file><TAB><technique>"; status is open,
 # solved, then mine or original once the developer has chosen at the reveal.
 TAB=$(printf '\t')
@@ -173,6 +198,11 @@ blank() {
   esac
   git cat-file -e "$original:$file" 2>/dev/null ||
     stop 2 "'$file' is not a file of the delivery's original."
+  if [ -n "$(excluded_shas)" ] && ! included_shas | while IFS= read -r c; do
+       git diff-tree --no-commit-id --name-only -r "$c"; done | grep -qxF -- "$file"; then
+    stop 2 "'$file' was changed only by commits excluded as the developer's own work;" \
+      "blanks come only from the AI's commits."
+  fi
   scene=$(cat)
   [ -n "$(printf '%s' "$scene" | tr -d ' \t\r\n')" ] ||
     stop 2 "a blank needs a scene on stdin: what the delivery is for, where the blank fits," \
@@ -222,6 +252,12 @@ verify() {
   for f in $(outside_blanks); do
     add_problem "$f changed, but it holds no blank; restore it from the original."
   done
+  if [ -n "$(excluded_shas)" ]; then
+    for f in $(awk -F "$TAB" '$2 == "open" && !seen[$3]++ { print $3 }' "$blanks"); do
+      cuts_included_code "$f" ||
+        add_problem "the cut in $f removes only code from commits excluded as the developer's own work (or from before the delivery); cut code the AI wrote."
+    done
+  fi
   [ -z "$problems" ] || stop 1 "the cut is not ready:$problems"
   say "The cut is ready: $(wc -l < "$blanks" | tr -d ' ') blank(s) in $worktree."
 }
