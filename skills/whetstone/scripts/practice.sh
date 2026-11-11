@@ -11,7 +11,10 @@
 #   practice.sh scene <n>             the blank's scene
 #   practice.sh list                  one line per blank: <n> <status> <technique> <file>
 #   practice.sh verify                check the cut (markers in place, nothing else changed)
-#   practice.sh solve <n> [<rung>]    the blank passed its check: record evidence in the ledger
+#   practice.sh hint <n>              give blank n the next rung of the hint ladder (1 to 3);
+#                                     prints which rung
+#   practice.sh solve <n> [<rung>]    the blank passed its check: record evidence in the ledger,
+#                                     at the highest rung given (or <rung>, if higher)
 #   practice.sh choose <n> mine|original   the developer's choice at the reveal
 #   practice.sh commit "<message>"    commit the developer's version on top of the original,
 #                                     move the branch to it and approve it
@@ -24,6 +27,7 @@
 #                 and practiced (the commit approved) once committed
 #   blanks        one line per blank: <n> TAB <status> TAB <file> TAB <technique>
 #   scene-<n>.md  each blank's scene
+#   rung-<n>      the highest hint rung given on blank n, if any
 #
 # Exit status: 0 ok, 1 not a repo, detached HEAD, or the cut isn't ready, 2 bad usage or
 # not ready for that step, 3 no delivery or no practice open, 4 something is in the
@@ -237,6 +241,9 @@ solve() {
   need_blank "$1"
   rung=${2:-0}
   case "$rung" in ''|*[!0-9]*) stop 2 "the rung must be a number (0 for no hints)." ;; esac
+  # The rungs given with practice.sh hint count, whatever the caller says.
+  given=$(rung_of "$1")
+  [ "$given" -gt "$rung" ] && rung=$given
   if [ "$(blank_field "$1" 2)" != open ]; then
     say "Blank $1 is already solved."
     return 0
@@ -247,6 +254,33 @@ solve() {
     stop 4 "could not record the evidence for blank $1 in the ledger."
   set_status "$1" solved
   say "Blank $1 solved: $kind evidence recorded for '$(blank_field "$1" 4)'."
+}
+
+# --- The hint ladder ---
+# Each blank's highest rung given so far is in rung-<n> (absent: none). Rungs go up one
+# at a time, only when the developer asks: 1 a problem-level nudge, 2 a structural
+# nudge, 3 a worked example of a different instance. None ever reveals the original.
+
+rung_of() { if [ -f "$state/rung-$1" ]; then tr -d '\r\n' < "$state/rung-$1"; else echo 0; fi; }
+
+rung_name() {
+  case "$1" in
+    1) echo "a problem-level nudge" ;;
+    2) echo "a structural nudge" ;;
+    3) echo "a worked example of a different instance" ;;
+  esac
+}
+
+hint() {
+  [ $# -eq 1 ] || stop 2 "usage: practice.sh hint <n>"
+  load
+  need_blank "$1"
+  [ "$(blank_field "$1" 2)" = open ] || stop 2 "blank $1 is already solved; hints are only for open blanks."
+  next=$(( $(rung_of "$1") + 1 ))
+  [ "$next" -le 3 ] || stop 2 "blank $1 has had all three rungs; there is no further hint." \
+    "The developer can keep trying, or stop for now."
+  printf '%s\n' "$next" > "$state/rung-$1"
+  say "Blank $1: rung $next, $(rung_name "$next")."
 }
 
 # At the reveal: keep the developer's version of a solved blank, or take the original.
@@ -384,6 +418,7 @@ cmd=${1:-}
 case "$cmd" in
   open) open ;;
   solve) solve "$@" ;;
+  hint) hint "$@" ;;
   choose) choose "$@" ;;
   commit) commit "$@" ;;
   push) push ;;
@@ -392,5 +427,5 @@ case "$cmd" in
   scene) scene "$@" ;;
   list) list ;;
   verify) verify ;;
-  *) echo "usage: practice.sh open | blank \"<technique>\" <file> | scene <n> | list | verify | solve <n> [<rung>] | choose <n> mine|original | commit \"<message>\" | push | close" >&2; exit 2 ;;
+  *) echo "usage: practice.sh open | blank \"<technique>\" <file> | scene <n> | list | verify | hint <n> | solve <n> [<rung>] | choose <n> mine|original | commit \"<message>\" | push | close" >&2; exit 2 ;;
 esac

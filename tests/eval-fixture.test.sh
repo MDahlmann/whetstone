@@ -84,11 +84,13 @@ assert_grader_not() { grader_matches "$1" "$2" && fail "grader $1/$2 (not_contai
 # Replays the practice-loop case through the scripts: one body blank on the validation
 # method, cut the way the C# reference says, filled with the developer's prepared
 # alternative, kept at the reveal, committed, pushed and closed.
+# With $1 (a case) and $2 (a number), it builds that case's fixture and the developer
+# first asks for that many hints on blank 1.
 replay_practice_loop() {
   unset WHETSTONE_LEARNING_DIR
   FX="$SANDBOX/fixture"
   mkdir -p "$FX" && cd "$FX" || exit 1
-  bash "$EVALS/practice-loop/fixture.sh" >/dev/null 2>&1 || fail "the practice-loop fixture did not build"
+  bash "$EVALS/${1:-practice-loop}/fixture.sh" >/dev/null 2>&1 || fail "the ${1:-practice-loop} fixture did not build"
   run_ledger alias "Integration testing with WebApplicationFactory" "ASP.NET Core integration testing" >/dev/null
   run_ledger add "Request validation in ASP.NET Core" T1 "Minimal API endpoints" >/dev/null
   run_ledger add "Repository pattern" T1 "DI" >/dev/null
@@ -114,6 +116,11 @@ replay_practice_loop() {
   if [ "${WHETSTONE_DOTNET_TESTS:-}" = 1 ]; then
     (cd "$WT" && dotnet test tests/Bookshelf.Tests -nologo >/dev/null 2>&1) || fail "the developer's alternative fails the original's tests"
   fi
+  i=0
+  while [ "$i" -lt "${2:-0}" ]; do
+    sh "$SCRIPTS/practice.sh" hint 1 >/dev/null || fail "hint failed"
+    i=$((i + 1))
+  done
   sh "$SCRIPTS/practice.sh" solve 1 >/dev/null || fail "solve failed"
   sh "$SCRIPTS/practice.sh" choose 1 mine >/dev/null || fail "choose failed"
   sh "$SCRIPTS/practice.sh" commit "Validate new books with a local helper" >/dev/null || fail "commit failed"
@@ -136,6 +143,14 @@ test_fixture_replay_of_the_practice_loop_leaves_what_the_graders_expect() {
   assert_eq "$(git worktree list | wc -l | tr -d ' ')" "1"
   assert_eq "$(git status --porcelain --untracked-files=all)" ""
   assert_eq "$(FL status --porcelain)" ""
+}
+
+test_fixture_replay_of_the_hint_ladder_leaves_aided_evidence_at_rung_3() {
+  replay_practice_loop hint-ladder 3
+  assert_grader hint-ladder evidence-aided-at-rung-3
+  assert_grader_not practice-loop no-code-in-evidence
+  ERR=$(grep -c '"kind": "freehand"' learning/ledger/techniques/request-validation-in-asp-net-core.json)
+  assert_eq "$ERR" "0"
 }
 
 # ADR-0004: nothing code-related ever enters the learning repo. Every substantial line
