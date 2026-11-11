@@ -12,7 +12,7 @@ claude plugin install whetstone@whetstone-dev
 
 ## Use
 
-- `/whetstone init` enables the current repo: installs the pre-push hook (the push lock), sets the blank marker word, and records the repo in `~/learning` (created as a private git repo the first time).
+- `/whetstone init` enables the current repo: installs the pre-push hook (the push lock), sets the blank marker word, and records the repo in `~/learning` (created as a private git repo the first time). It also adds a Claude Code hook to the repo's `.claude/settings.local.json` (hidden from git through `.git/info/exclude`; skip it with `--without-claude-hook`) that stops the AI from pushing with `--no-verify`, changing `core.hooksPath`, or editing or deleting whetstone's hooks. The hook needs `perl` to install and `sh` to run; if it can't run, Claude Code lets the call through and the push lock still holds.
 - `/whetstone approve` approves commits that are your own work, so they push.
 
 `/whetstone:whetstone <subcommand>` always works if another `/whetstone` command shadows the short form.
@@ -23,7 +23,7 @@ claude plugin install whetstone@whetstone-dev
 |---|---|
 | `skills/whetstone/SKILL.md` | the one skill; dispatches on the subcommand to `init.md`, `approve.md`, ... |
 | `skills/whetstone/scripts/` | the scripted parts the skill runs with `sh`; `config.sh` holds every default and threshold |
-| `skills/whetstone/templates/` | hook templates, copied verbatim into a repo by `init` |
+| `skills/whetstone/templates/` | hook templates (`pre-push`, `claude-hook.sh`), copied verbatim into a repo by `init` |
 | `tests/` | shell tests against scratch git repos |
 
 ## Tests

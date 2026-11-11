@@ -1,7 +1,7 @@
 #!/bin/sh
 # /whetstone init, scripted part. Run from inside the repo to enable.
 #
-#   init.sh [--marker WORD] [--without-lock]
+#   init.sh [--marker WORD] [--without-lock] [--without-claude-hook]
 #
 # Checks everything first and changes nothing if any check fails. Then, each step
 # only if it isn't already done (so running it twice changes nothing):
@@ -9,7 +9,11 @@
 #      repo the first time, and records this repo as enabled there, committed;
 #   2. copies the pre-push hook verbatim from templates/ into the shared hooks dir
 #      (skipped with --without-lock);
-#   3. records the marker word in <git-common-dir>/whetstone/config.
+#   3. installs the Claude Code hook (skipped with --without-claude-hook): copies it
+#      verbatim from templates/ into <git-common-dir>/whetstone/, adds it to this
+#      worktree's .claude/settings.local.json (never the committed settings.json),
+#      and hides that file from git in <git-common-dir>/info/exclude;
+#   4. records the marker word in <git-common-dir>/whetstone/config.
 #
 # Exit status: 0 done, 2 bad usage, 3 core.hooksPath is set (re-run with
 # --without-lock if the developer agrees), 4 something is in the way (see message).
@@ -18,14 +22,17 @@ set -u
 here=$(cd "$(dirname "$0")" && pwd)
 . "$here/config.sh"
 template="$here/../templates/pre-push"
+claude_template="$here/../templates/claude-hook.sh"
 
 marker=$DEFAULT_MARKER
 with_lock=yes
+with_claude_hook=yes
 while [ $# -gt 0 ]; do
   case "$1" in
     --marker) [ $# -ge 2 ] || { echo "init.sh: --marker needs a word" >&2; exit 2; }; marker=$2; shift 2 ;;
     --without-lock) with_lock=no; shift ;;
-    *) echo "usage: init.sh [--marker WORD] [--without-lock]" >&2; exit 2 ;;
+    --without-claude-hook) with_claude_hook=no; shift ;;
+    *) echo "usage: init.sh [--marker WORD] [--without-lock] [--without-claude-hook]" >&2; exit 2 ;;
   esac
 done
 
@@ -58,6 +65,16 @@ if [ "$with_lock" = yes ]; then
     stop 4 "a pre-push hook that whetstone didn't install already exists at $hook." \
       "Nothing was changed. Move it aside (or merge it by hand) and run init again."
   fi
+fi
+
+if [ "$with_claude_hook" = yes ]; then
+  top=$(git rev-parse --show-toplevel 2>/dev/null) ||
+    stop 4 "this repo has no working tree, so there is nowhere for the Claude Code hook."
+  settings="$top/.claude/settings.local.json"
+  command -v perl >/dev/null 2>&1 ||
+    stop 4 "perl is needed to add the Claude Code hook to $settings. Nothing was changed."       "Install perl, or re-run with --without-claude-hook."
+  check=$(perl "$here/claude-settings.pl" check "$settings" 2>&1) ||
+    stop 4 "$check" "Fix it by hand, or re-run with --without-claude-hook. Nothing was changed."
 fi
 
 learning=$WHETSTONE_LEARNING_DIR
@@ -119,6 +136,29 @@ if [ "$with_lock" = yes ]; then
   fi
 else
   say "Push lock: not installed (--without-lock)."
+fi
+
+if [ "$with_claude_hook" = yes ]; then
+  claude_hook="$state/claude-hook.sh"
+  mkdir -p "$state"
+  cmp -s "$claude_template" "$claude_hook" || { cp "$claude_template" "$claude_hook" && chmod 755 "$claude_hook"; }
+  # Hide the settings file before creating it, so it never shows in git status.
+  exclude="$common/info/exclude"
+  if ! tr -d '' < "$exclude" 2>/dev/null | grep -qxF "$CLAUDE_HOOK_EXCLUDE"; then
+    mkdir -p "$common/info"
+    printf '%s
+' "$CLAUDE_HOOK_EXCLUDE" >> "$exclude"
+  fi
+  mkdir -p "$top/.claude"
+  result=$(perl "$here/claude-settings.pl" install "$settings" "$CLAUDE_HOOK_MATCHER" "sh \"$claude_hook\"") ||
+    stop 4 "could not add the Claude Code hook to $settings."
+  if [ "$result" = unchanged ]; then
+    say "Claude Code hook: already installed."
+  else
+    say "Claude Code hook: installed in $settings (local, not committed)."
+  fi
+else
+  say "Claude Code hook: not installed (--without-claude-hook)."
 fi
 
 config="$state/config"
