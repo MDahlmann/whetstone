@@ -113,6 +113,25 @@ test_init_does_not_overwrite_a_pre_push_hook_it_did_not_install() {
   assert_eq "$(sed -n 2p "$hook")" "echo mine"
 }
 
+test_init_changes_nothing_in_the_repo_when_learning_cannot_be_created() {
+  printf 'a file, not a folder\n' > "$SANDBOX/blocker"
+  WHETSTONE_LEARNING_DIR="$SANDBOX/blocker/learning"
+  before=$(snapshot)
+  ERR=$(run_init 2>&1)
+  STATUS=$?
+  assert_refused
+  assert_eq "$(snapshot)" "$before"
+}
+
+test_init_works_when_msys_path_conversion_is_off() {
+  MSYS_NO_PATHCONV=1
+  export MSYS_NO_PATHCONV
+  run_init >/dev/null
+  STATUS=$?
+  assert_ok
+  assert_file "$WHETSTONE_LEARNING_DIR/repos/work.json"
+}
+
 test_nothing_whetstone_creates_appears_in_git_status() {
   run_init >/dev/null
   commit "work"

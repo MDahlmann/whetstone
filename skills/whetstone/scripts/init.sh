@@ -5,11 +5,11 @@
 #
 # Checks everything first and changes nothing if any check fails. Then, each step
 # only if it isn't already done (so running it twice changes nothing):
-#   1. copies the pre-push hook verbatim from templates/ into the shared hooks dir
+#   1. creates the learning repo (~/learning, or $WHETSTONE_LEARNING_DIR) as a git
+#      repo the first time, and records this repo as enabled there, committed;
+#   2. copies the pre-push hook verbatim from templates/ into the shared hooks dir
 #      (skipped with --without-lock);
-#   2. records the marker word in <git-common-dir>/whetstone/config;
-#   3. creates the learning repo (~/learning, or $WHETSTONE_LEARNING_DIR) as a git
-#      repo the first time, and records this repo as enabled there, committed.
+#   3. records the marker word in <git-common-dir>/whetstone/config.
 #
 # Exit status: 0 done, 2 bad usage, 3 core.hooksPath is set (re-run with
 # --without-lock if the developer agrees), 4 something is in the way (see message).
@@ -61,7 +61,11 @@ if [ "$with_lock" = yes ]; then
 fi
 
 learning=$WHETSTONE_LEARNING_DIR
-if [ -e "$learning" ] && ! git -C "$learning" rev-parse --git-dir >/dev/null 2>&1; then
+# Run git inside the learning repo via cd, not `git -C`: the path may be an
+# MSYS-style /c/... path, which native git only understands when MSYS converts it.
+in_learning() { (cd "$learning" && git "$@"); }
+
+if [ -e "$learning" ] && ! in_learning rev-parse --git-dir >/dev/null 2>&1; then
   stop 4 "$learning exists but is not a git repository. Nothing was changed."
 fi
 
@@ -72,6 +76,37 @@ case "$common" in
 esac
 
 # --- Changes ---
+# The learning repo goes first: it is the step most likely to fail, and a failure
+# there must leave the repo itself untouched.
+
+new_learning=
+if [ ! -e "$learning" ]; then
+  { mkdir -p "$learning" && in_learning init -q -b main; } ||
+    stop 4 "could not create the git repo at $learning. Nothing in this repo was changed."
+  # The ledger syncs between Windows and macOS: keep it LF on both.
+  printf '* text=auto eol=lf\n' > "$learning/.gitattributes"
+  new_learning=.gitattributes
+  say "Learning repo: created $learning (private; add your own remote to sync it)."
+fi
+
+entry="$learning/repos/$name.json"
+if [ -f "$entry" ]; then
+  say "Enabled repos: '$name' already recorded in $learning."
+else
+  mkdir -p "$learning/repos"
+  json_name=$(printf '%s' "$name" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g')
+  printf '{\n  "name": "%s",\n  "enabled": "%s"\n}\n' "$json_name" "$(date -u +%Y-%m-%d)" > "$entry"
+  # Commit only whetstone's own files, never anything else the developer has staged.
+  # shellcheck disable=SC2086 # $new_learning is empty or one path
+  if ! { in_learning add -- "repos/$name.json" ${new_learning:-} &&
+         in_learning commit -q -m "Enable $name" -- "repos/$name.json" ${new_learning:-}; }; then
+    in_learning rm -q --cached "repos/$name.json" >/dev/null 2>&1
+    rm -f "$entry"
+    stop 4 "could not commit the enabled-repo record in $learning (is git user.name/user.email set?)." \
+      "Nothing in this repo was changed."
+  fi
+  say "Enabled repos: recorded '$name' in $learning."
+fi
 
 if [ "$with_lock" = yes ]; then
   if cmp -s "$template" "$hook"; then
@@ -94,23 +129,4 @@ else
   mkdir -p "$state"
   printf '%s\n' "$wanted" > "$config"
   say "Marker word: $marker."
-fi
-
-if [ ! -e "$learning" ]; then
-  mkdir -p "$learning"
-  git -C "$learning" init -q -b main || stop 4 "could not create the git repo at $learning."
-  say "Learning repo: created $learning (private; add your own remote to sync it)."
-fi
-
-entry="$learning/repos/$name.json"
-if [ -f "$entry" ]; then
-  say "Enabled repos: '$name' already recorded in $learning."
-else
-  mkdir -p "$learning/repos"
-  json_name=$(printf '%s' "$name" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g')
-  printf '{\n  "name": "%s",\n  "enabled": "%s"\n}\n' "$json_name" "$(date -u +%Y-%m-%d)" > "$entry"
-  git -C "$learning" add "repos/$name.json" &&
-    git -C "$learning" commit -q -m "Enable $name" -- "repos/$name.json" ||
-    stop 4 "recorded $entry but could not commit it in $learning."
-  say "Enabled repos: recorded '$name' in $learning."
 fi

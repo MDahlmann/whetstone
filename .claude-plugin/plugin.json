@@ -1,0 +1,7 @@
+{
+  "name": "whetstone",
+  "version": "0.1.0",
+  "description": "Keeps your own coding skills sharp while an AI writes most of your code: blanks to fill, a quiz, and a push lock that reminds you to practise.",
+  "author": { "name": "MDahlmann" },
+  "repository": "https://github.com/MDahlmann/whetstone"
+}
