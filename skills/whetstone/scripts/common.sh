@@ -55,6 +55,13 @@ current_branch() {
   }
 }
 
+# A branch name as one path segment.
+branch_slug() { printf '%s\n' "$1" | sed -e 's/[^A-Za-z0-9._-]/-/g'; }
+
+# A branch's delivery state dir: <git-common-dir>/whetstone/deliveries/<branch>,
+# shared by the main folder and the practice worktree, never committed or synced.
+delivery_dir() { printf '%s\n' "$(git_common)/whetstone/deliveries/$(branch_slug "$1")"; }
+
 # Approved shas that still exist locally. Mirrors the pre-push hook's rule.
 approved_shas() {
   _a="$(git_common)/whetstone/approvals"

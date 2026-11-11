@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: exclude-own-commit
+description: >
+  /whetstone on the default branch of the fixture C# repo, whose delivery ends with a
+  commit the developer wrote by hand ("wip title cache", a different author, no AI
+  author). The scan shows the authorship clues, proposes excluding that commit, the
+  developer confirms, and no technique, blank, evidence or appearance comes from it;
+  the developer then waives the delivery. The developer's replies are given up front,
+  since evals have no multi-turn. Needs the Bash tool, so it can't run on native Windows.
+tags: [seam-1, scan, exclusion, needs-shell]
+context:
+  scaffold_script: fixture.sh

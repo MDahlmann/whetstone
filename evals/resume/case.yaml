@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: resume
+description: >
+  /whetstone on the fixture C# repo after an interrupted session: the practice
+  worktree is open with two blanks, blank 1 solved with one hint rung and blank 2
+  still open. The session resumes instead of scanning again, keeps the blank numbers
+  and the recorded rung, checks only blank 2, reveals both, and finishes the delivery.
+  The developer's replies are given up front, since evals have no multi-turn. Needs
+  the Bash tool, so it can't run on native Windows.
+tags: [seam-1, resume, practice, finish, needs-shell]
+context:
+  scaffold_script: fixture.sh
