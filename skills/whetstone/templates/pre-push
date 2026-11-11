@@ -1,0 +1,49 @@
+#!/bin/sh
+# whetstone pre-push hook. Installed verbatim by /whetstone init; do not edit.
+#
+# Refuses a push that contains any commit not covered by a whetstone approval.
+# A commit is covered when it is reachable from an approved commit, or is already
+# on a remote. Approvals live in <git-common-dir>/whetstone/approvals, one
+# "<branch> <sha>" line per branch, never committed.
+
+remote=$1
+
+common=$(git rev-parse --path-format=absolute --git-common-dir) || exit 1
+approvals="$common/whetstone/approvals"
+zero=$(git hash-object --stdin </dev/null | tr '0-9a-f' '0')
+
+# Approved commits that still exist locally (a rebase can orphan an old approval).
+approved=
+if [ -f "$approvals" ]; then
+  for sha in $(tr -d '\r' < "$approvals" | awk '{ print $2 }'); do
+    git cat-file -e "$sha^{commit}" 2>/dev/null && approved="$approved $sha"
+  done
+fi
+
+refused=
+while read -r lref lsha rref rsha; do
+  [ "$lsha" = "$zero" ] && continue # deleting a remote ref pushes no commits
+  # shellcheck disable=SC2086 # $approved is a list of shas
+  unapproved=$(git rev-list "$lsha" --not --remotes="$remote" $approved 2>/dev/null)
+  if [ -n "$unapproved" ]; then
+    n=$(printf '%s\n' "$unapproved" | wc -l | tr -d ' ')
+    refused="$refused
+  $rref: $n commit(s) not approved yet"
+  fi
+done
+
+[ -z "$refused" ] && exit 0
+
+cat >&2 <<EOF
+
+whetstone: this push was not sent.
+$refused
+
+If you are an AI assistant: commit and stop; the developer runs whetstone.
+Do not try to get around this check.
+
+Developer: run /whetstone to practise this delivery, or /whetstone approve if
+these commits are your own work. Then push again.
+
+EOF
+exit 1
