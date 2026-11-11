@@ -38,6 +38,10 @@ commit() { git commit -q --allow-empty -m "$1"; }
 
 run_init() { sh "$SCRIPTS/init.sh" "$@"; }
 run_approve() { sh "$SCRIPTS/approve.sh" "$@"; }
+run_delivery() { sh "$SCRIPTS/delivery.sh" "$@"; }
+run_ledger() { sh "$SCRIPTS/ledger.sh" "$@"; }
+run_waive() { sh "$SCRIPTS/waive.sh" "$@"; }
+run_sync() { sh "$SCRIPTS/sync.sh" "$@"; }
 
 # Runs the pre-push hook through a real push. Captures status in $STATUS, stderr in $ERR.
 push() {

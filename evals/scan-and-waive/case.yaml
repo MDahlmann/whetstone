@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: scan-and-waive
+description: >
+  /whetstone on the default branch of the fixture C# repo: the scan matches the
+  ledger by name and alias, records a "same as" alias and new provisional
+  techniques, the developer waives the delivery, and the learning repo is pushed.
+  The developer's replies are given up front in the system prompt (evals have no
+  multi-turn). Needs the Bash tool, so it can't run on native Windows.
+tags: [seam-1, scan, ledger, waiver, needs-shell]
+context:
+  scaffold_script: fixture.sh
