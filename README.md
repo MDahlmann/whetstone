@@ -12,7 +12,7 @@ claude plugin install whetstone@whetstone-dev
 
 ## Use
 
-- `/whetstone init` enables the current repo: installs the pre-push hook (the push lock), sets the blank marker word, and records the repo in `~/learning` (created as a private git repo the first time).
+- `/whetstone init` enables the current repo: installs the pre-push hook (the push lock), sets the blank marker word, and records the repo in `~/learning` (created as a private git repo the first time). It also adds a Claude Code hook to the repo's `.claude/settings.local.json` (hidden from git through `.git/info/exclude`; skip it with `--without-claude-hook`) that stops the AI from pushing with `--no-verify`, changing `core.hooksPath`, or editing or deleting whetstone's hooks. The hook needs `perl` to install and `sh` to run; if it can't run, Claude Code lets the call through and the push lock still holds.
 - `/whetstone` runs a whetstone session on the delivery (the commits since the branch's last approval, or since it split off). So far it runs the scan (the delivery's techniques, matched against your ledger by name and alias; new ones rated T0–T2 by you and stored as provisional) and then lets you waive the delivery with a one-line reason. It ends by committing and pushing `~/learning`.
 - `/whetstone approve` approves commits that are your own work, so they push.
 
@@ -26,7 +26,7 @@ claude plugin install whetstone@whetstone-dev
 | `skills/whetstone/phases/` | one file per phase of the main session (`scan.md`, `waive.md`, `finish.md`, more to come), loaded when the session enters it |
 | `skills/whetstone/references/` | loaded on demand: `ledger.md` (the ledger's schema) and `languages/<language>.md` (only `csharp.md` so far) |
 | `skills/whetstone/scripts/` | the scripted parts the skill runs with `sh`; `config.sh` holds every default and threshold, `common.sh` the shared helpers |
-| `skills/whetstone/templates/` | hook templates, copied verbatim into a repo by `init` |
+| `skills/whetstone/templates/` | hook templates (`pre-push`, `claude-hook.sh`), copied verbatim into a repo by `init` |
 | `tests/` | seam 2: shell tests against scratch git repos |
 | `evals/` | seam 1: `claude plugin eval` cases; `evals/fixtures/csharp-delivery.sh` builds the fixture C# repo and fixture ledger |
 
