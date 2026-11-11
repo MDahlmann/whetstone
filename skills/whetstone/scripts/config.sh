@@ -1,10 +1,12 @@
 # Whetstone settings: the single place every default and threshold lives.
-# Scripts source this file; skills read it. Plain KEY=value lines, no logic,
-# so both sh and a reader can use it as is.
+# Scripts source this file; skills read it. Plain KEY=value lines, so both sh
+# and a reader can use it as is.
 
 # --- Setup ---
 DEFAULT_MARKER=WHETSTONE          # blank marker word offered by /whetstone init
-LEARNING_DIR_DEFAULT='~/learning' # personal, synced repo (override: WHETSTONE_LEARNING_DIR)
+# The personal, synced learning repo. Tests (and anyone else) override it with
+# the WHETSTONE_LEARNING_DIR environment variable.
+WHETSTONE_LEARNING_DIR=${WHETSTONE_LEARNING_DIR:-$HOME/learning}
 
 # --- Thresholds (spec #1) ---
 BUDGET_SMALL_MIN=15
