@@ -318,6 +318,67 @@ checked_out_at() {
     $0 == "branch " ref { print path; exit }'
 }
 
+# Put the developer's commit ($practiced, on top of the original) onto the branch's
+# new tip $1. Sets $practiced. A conflict stops with 7 and leaves the rebase in the
+# practice worktree for the developer to resolve; commit continues it.
+rebase_onto() {
+  git merge-base --is-ancestor "$original" "$1" ||
+    stop 6 "$branch was rewritten while you practised: it no longer contains the original $(git rev-parse --short "$original")." \
+      "Your version is safe in $worktree; nothing on $branch was changed."
+  new=$(git rev-list --count "$original..$1")
+  if [ "$practiced" = "$original" ]; then
+    practiced=$1
+  else
+    if ! in_worktree rebase -q --onto "$1" "$original" "$practiced" >/dev/null 2>&1; then
+      state_set "$state" rebase_onto "$1"
+      conflict_stop "$1"
+    fi
+    practiced=$(in_worktree rev-parse HEAD)
+  fi
+  state_set "$state" practiced "$practiced"
+  say "$branch moved while you practised ($new new commit(s)); your version is now on top of them, at $(git rev-parse --short "$practiced")."
+}
+
+rebase_in_progress() {
+  for _d in rebase-merge rebase-apply; do
+    [ -d "$(in_worktree rev-parse --path-format=absolute --git-path "$_d")" ] && return 0
+  done
+  return 1
+}
+
+# The tracked files with a conflict in the practice worktree, one per line.
+conflicted() { in_worktree diff --name-only --diff-filter=U; }
+
+conflict_stop() {
+  files=$(conflicted | while IFS= read -r f; do
+    nums=$(awk -F "$TAB" -v f="$f" '$3 == f { printf "%s%s", (n++ ? ", " : ""), $1 }' "$blanks")
+    printf '%s%s; ' "$f" "${nums:+ (blank $nums)}"
+  done)
+  stop 7 "$branch moved while you practised, and the new commits ($(git rev-parse --short "$original")..$(git rev-parse --short "$1")) change code your version changes too: ${files%; }." \
+    "Resolve each conflict in $worktree: the new version is the original that counts, so keep" \
+    "your version only where it still does what the new version does. Take out the conflict" \
+    "markers, then run commit again. Nothing on $branch was changed."
+}
+
+# Continue a rebase whose conflicts the developer resolved. Sets $practiced.
+continue_rebase() {
+  left=$(conflicted | while IFS= read -r f; do
+    [ -f "$worktree/$f" ] && grep -qE '^(<<<<<<< |=======$|>>>>>>> )' "$worktree/$f" && printf '%s ' "$f"
+  done)
+  [ -z "$left" ] || stop 7 "conflict markers are still in $left; resolve them in $worktree first."
+  conflicted | while IFS= read -r f; do in_worktree add -- "$f"; done
+  if in_worktree diff --cached --quiet HEAD; then
+    # Their resolution is exactly the new version: nothing of theirs is left to commit.
+    in_worktree rebase --skip >/dev/null 2>&1 || stop 4 "could not finish the rebase in $worktree."
+  else
+    (cd "$worktree" && GIT_EDITOR=true git rebase --continue) >/dev/null 2>&1 ||
+      conflict_stop "$(state_get "$state" rebase_onto)"
+  fi
+  practiced=$(in_worktree rev-parse HEAD)
+  state_set "$state" practiced "$practiced"
+  say "Resolved: your version is on top of the new commits, at $(git rev-parse --short "$practiced")."
+}
+
 # Finish the delivery: commit the developer's version on top of the original in the
 # practice worktree, move the branch to it, and approve the branch up to it.
 commit() {
@@ -329,14 +390,15 @@ commit() {
     stop 2 "the commit message must not mention whetstone or its blank markers; keep it neutral."
   fi
   practiced=$(state_get "$state" practiced)
+  rebase_in_progress && continue_rebase
   if [ -z "$practiced" ]; then
     unready=$(awk -F "$TAB" '$2 != "mine" && $2 != "original" { printf "%s ", $1 }' "$blanks")
     [ -z "$unready" ] || stop 2 "blank $unready: every blank must be solved and chosen (mine or original) first."
     stray=$(outside_blanks | tr '\n' ' ')
     [ -z "$stray" ] || stop 2 "$stray changed, but only the blanks' files go into the commit (the tests stay the original's)." \
       "Restore them from the original first."
-    [ "$(git rev-parse "refs/heads/$branch")" = "$original" ] ||
-      stop 6 "$branch moved while you practised (it is no longer at $(git rev-parse --short "$original"))." \
+    git merge-base --is-ancestor "$original" "refs/heads/$branch" ||
+      stop 6 "$branch was rewritten while you practised: it no longer contains the original $(git rev-parse --short "$original")." \
         "Nothing was committed; your version stays in $worktree."
     # Files whose blanks all take the original go back to the original as a whole.
     awk -F "$TAB" '{ all[$3] = (all[$3] == "" || all[$3] == "yes") && $2 == "original" ? "yes" : "no" }
@@ -363,8 +425,13 @@ commit() {
   fi
 
   tip=$(git rev-parse "refs/heads/$branch")
+  # The branch moved while they practised (say, a review fix): put their commit on
+  # top of the new commits, which ship with it (ADR-0007).
+  if ! git merge-base --is-ancestor "$tip" "$practiced"; then
+    rebase_onto "$tip"
+    tip=$(git rev-parse "refs/heads/$branch")
+  fi
   if [ "$tip" != "$practiced" ]; then
-    [ "$tip" = "$original" ] || stop 6 "$branch moved while you practised; your commit $(git rev-parse --short "$practiced") is in $worktree."
     at=$(checked_out_at "$branch")
     if [ -n "$at" ]; then
       (cd "$at" && git merge -q --ff-only "$practiced") >/dev/null 2>&1 ||

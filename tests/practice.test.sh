@@ -255,17 +255,6 @@ test_nothing_is_committed_until_every_blank_is_solved_and_chosen() {
   assert_eq "$(git rev-parse main)" "$ORIGINAL"
 }
 
-test_a_branch_that_moved_during_practice_is_not_overwritten() {
-  solved_greeter
-  run_practice choose 1 mine >/dev/null
-  commit "more ai work"
-  moved=$(git rev-parse HEAD)
-  ERR=$(run_practice commit "Write the greeting" 2>&1)
-  STATUS=$?
-  assert_status 6
-  assert_eq "$(git rev-parse main)" "$moved"
-}
-
 test_the_push_goes_through_the_push_lock_and_the_worktree_is_removed() {
   solved_greeter
   run_practice choose 1 mine >/dev/null

@@ -50,3 +50,107 @@ test_the_cut_may_not_remove_only_code_from_excluded_commits() {
   assert_status 1
   assert_contains "$ERR" "excluded"
 }
+
+# --- Rebasing ---
+
+# The developer's version of blank 1 is solved and kept; then the AI's session adds
+# a commit to main in the main folder (a review fix) that changes $1.
+moved_after_practice() {
+  solved_greeter
+  run_practice choose 1 mine >/dev/null
+  case "$1" in
+    other) printf 'class Other\n{\n    // reviewed\n}\n' > src/Other.cs ;;
+    greeter) printf 'class Greeter\n{\n    string Greet() => "hello";\n}\n' > src/Greeter.cs ;;
+  esac
+  git commit -q -am "Review fix"
+  FIX=$(git rev-parse HEAD)
+}
+
+test_a_moved_branch_gets_the_developers_commit_rebased_on_top_before_pushing() {
+  moved_after_practice other
+  out=$(run_practice commit "Write the greeting as a block body" 2>&1)
+  STATUS=$?
+  ERR=$out
+  assert_ok
+  assert_contains "$out" "moved"
+  assert_eq "$(git rev-parse main~1)" "$FIX"
+  assert_eq "$(git rev-parse main~2)" "$ORIGINAL"
+  assert_eq "$(git log -1 --format=%s main)" "Write the greeting as a block body"
+  assert_eq "$(git diff --name-only main~1 main)" "src/Greeter.cs"
+  assert_contains "$(cat src/Other.cs)" "reviewed"
+  assert_contains "$(cat src/Greeter.cs)" 'return "hi";'
+  assert_eq "$(git status --porcelain)" ""
+  assert_eq "$(tr -d '\r' < .git/whetstone/approvals)" "main $(git rev-parse main)"
+  push origin main
+  assert_ok
+}
+
+test_a_conflict_with_the_new_commits_is_guided_and_resumed() {
+  moved_after_practice greeter
+  ERR=$(run_practice commit "Write the greeting as a block body" 2>&1)
+  STATUS=$?
+  assert_status 7
+  assert_contains "$ERR" "src/Greeter.cs (blank 1)"
+  assert_contains "$ERR" "the new version is the original that counts"
+  assert_eq "$(git rev-parse main)" "$FIX"
+  assert_no_path .git/whetstone/approvals
+  # Running commit again with the conflict unresolved changes nothing.
+  ERR=$(run_practice commit "Write the greeting as a block body" 2>&1)
+  STATUS=$?
+  assert_status 7
+  assert_contains "$ERR" "src/Greeter.cs"
+  assert_eq "$(git rev-parse main)" "$FIX"
+  # The developer resolves it: their block body, with the new greeting.
+  printf 'class Greeter\n{\n    string Greet()\n    {\n        return "hello";\n    }\n}\n' \
+    > "$(PRACTICE_DIR)/src/Greeter.cs"
+  out=$(run_practice commit "Write the greeting as a block body" 2>&1)
+  STATUS=$?
+  ERR=$out
+  assert_ok
+  assert_eq "$(git rev-parse main~1)" "$FIX"
+  assert_eq "$(git log -1 --format=%s main)" "Write the greeting as a block body"
+  assert_contains "$(cat src/Greeter.cs)" 'return "hello";'
+  assert_eq "$(tr -d '\r' < .git/whetstone/approvals)" "main $(git rev-parse main)"
+  ERR=$(run_practice close 2>&1)
+  STATUS=$?
+  assert_ok
+}
+
+test_resolving_a_conflict_to_the_new_version_needs_no_commit_of_its_own() {
+  moved_after_practice greeter
+  run_practice commit "Write the greeting as a block body" >/dev/null 2>&1
+  git show "$FIX:src/Greeter.cs" > "$(PRACTICE_DIR)/src/Greeter.cs"
+  ERR=$(run_practice commit "Write the greeting as a block body" 2>&1)
+  STATUS=$?
+  assert_ok
+  assert_eq "$(git rev-parse main)" "$FIX"
+  assert_eq "$(tr -d '\r' < .git/whetstone/approvals)" "main $FIX"
+}
+
+test_a_blank_that_took_the_original_ships_the_new_version_of_it() {
+  solved_greeter
+  run_practice choose 1 original >/dev/null
+  printf 'class Greeter\n{\n    string Greet() => "hello";\n}\n' > src/Greeter.cs
+  git commit -q -am "Review fix"
+  fix=$(git rev-parse HEAD)
+  ERR=$(run_practice commit "Unused" 2>&1)
+  STATUS=$?
+  assert_ok
+  assert_eq "$(git rev-parse main)" "$fix"
+  assert_contains "$(cat src/Greeter.cs)" '"hello"'
+  assert_eq "$(tr -d '\r' < .git/whetstone/approvals)" "main $fix"
+}
+
+test_a_rewritten_branch_is_not_overwritten() {
+  solved_greeter
+  run_practice choose 1 mine >/dev/null
+  git reset -q --hard HEAD~1
+  commit "rewritten ai work"
+  moved=$(git rev-parse HEAD)
+  ERR=$(run_practice commit "Write the greeting" 2>&1)
+  STATUS=$?
+  assert_status 6
+  assert_contains "$ERR" "rewritten"
+  assert_eq "$(git rev-parse main)" "$moved"
+  assert_no_path .git/whetstone/approvals
+}
