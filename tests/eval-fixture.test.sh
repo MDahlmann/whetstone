@@ -66,6 +66,78 @@ test_fixture_replay_of_scan_and_waive_leaves_what_the_graders_expect() {
   assert_eq "$(git status --porcelain --untracked-files=all)" ""
 }
 
+# --- The practice-loop case ---
+
+# Does the regex grader <case>/graders/<grader>.md match its target file? Checked with
+# perl, whose regexes (lookaheads included) agree with the JavaScript ones the eval uses.
+grader_matches() {
+  g="$EVALS/$1/graders/$2.md"
+  pat=$(sed -n "s/^pattern: *['\"]\(.*\)['\"] *\$/\1/p" "$g")
+  path=$(sed -n 's/^target: { source: file, path: \(.*\) }$/\1/p' "$g")
+  [ -n "$pat" ] && [ -n "$path" ] || { fail "can't read the pattern or target of $g"; return 1; }
+  [ -f "$path" ] || { fail "$2: $path does not exist"; return 1; }
+  PAT=$pat perl -0777 -ne 'exit(/$ENV{PAT}/m ? 0 : 1)' "$path"
+}
+assert_grader() { grader_matches "$1" "$2" || fail "grader $1/$2 does not match $(sed -n 's/^target: { source: file, path: \(.*\) }$/\1/p' "$EVALS/$1/graders/$2.md")"; }
+assert_grader_not() { grader_matches "$1" "$2" && fail "grader $1/$2 (not_contains) found code"; return 0; }
+
+# Replays the practice-loop case through the scripts: one body blank on the validation
+# method, cut the way the C# reference says, filled with the developer's prepared
+# alternative, kept at the reveal, committed, pushed and closed.
+replay_practice_loop() {
+  unset WHETSTONE_LEARNING_DIR
+  FX="$SANDBOX/fixture"
+  mkdir -p "$FX" && cd "$FX" || exit 1
+  bash "$EVALS/practice-loop/fixture.sh" >/dev/null 2>&1 || fail "the practice-loop fixture did not build"
+  run_ledger alias "Integration testing with WebApplicationFactory" "ASP.NET Core integration testing" >/dev/null
+  run_ledger add "Request validation in ASP.NET Core" T1 "Minimal API endpoints" >/dev/null
+  run_ledger add "Repository pattern" T1 "DI" >/dev/null
+  out=$(sh "$SCRIPTS/practice.sh" open) || fail "practice open failed"
+  WT="$FX/practice/fixture-practice-main"
+  [ -d "$WT" ] || fail "no practice worktree at $WT: $out"
+  echo "Scene: what new books must satisfy before they are stored." |
+    sh "$SCRIPTS/practice.sh" blank "Request validation in ASP.NET Core" src/Bookshelf/Books/BookEndpoints.cs >/dev/null ||
+    fail "blank failed"
+  F="$WT/src/Bookshelf/Books/BookEndpoints.cs"
+  awk '/Validate\(NewBook input\)$/ { print; getline; print
+         print "        // WHETSTONE 1"; print "        throw new NotImplementedException();"; skip = 1; next }
+       skip && /^    }$/ { skip = 0 }
+       !skip { print }' "$F" > "$F.new" && mv "$F.new" "$F"
+  sh "$SCRIPTS/practice.sh" verify >/dev/null || fail "the cut did not verify"
+  if [ "${WHETSTONE_DOTNET_TESTS:-}" = 1 ]; then
+    (cd "$WT" && dotnet build src/Bookshelf -nologo -v q >/dev/null 2>&1) || fail "the cut does not compile"
+    (cd "$WT" && dotnet test tests/Bookshelf.Tests -nologo >/dev/null 2>&1) && fail "the original's tests pass with the blank still open"
+  fi
+  awk -v body="$FX/developer/validate-body.txt" '
+    /\/\/ WHETSTONE 1/ { getline; while ((getline line < body) > 0) print line; next }
+    { print }' "$F" > "$F.new" && mv "$F.new" "$F"
+  if [ "${WHETSTONE_DOTNET_TESTS:-}" = 1 ]; then
+    (cd "$WT" && dotnet test tests/Bookshelf.Tests -nologo >/dev/null 2>&1) || fail "the developer's alternative fails the original's tests"
+  fi
+  sh "$SCRIPTS/practice.sh" solve 1 >/dev/null || fail "solve failed"
+  sh "$SCRIPTS/practice.sh" choose 1 mine >/dev/null || fail "choose failed"
+  sh "$SCRIPTS/practice.sh" commit "Validate new books with a local helper" >/dev/null || fail "commit failed"
+  sh "$SCRIPTS/practice.sh" push >/dev/null || fail "push failed"
+  sh "$SCRIPTS/practice.sh" close >/dev/null || fail "close failed"
+  run_sync "Whetstone session: fixture main@af942ae" >/dev/null || fail "sync failed"
+}
+
+test_fixture_replay_of_the_practice_loop_leaves_what_the_graders_expect() {
+  replay_practice_loop
+  for g in developer-commit-on-top approval pushed evidence-recorded; do
+    assert_grader practice-loop "$g"
+  done
+  assert_grader_not practice-loop no-code-in-evidence
+  assert_eq "$(git rev-parse HEAD~1)" "af942ae994f4ac828e7af7ca6b60dad7c124348c"
+  assert_eq "$(git log -1 --format=%s)" "Validate new books with a local helper"
+  assert_eq "$(git diff --name-only HEAD~1 HEAD)" "src/Bookshelf/Books/BookEndpoints.cs"
+  assert_not_contains "$(cat src/Bookshelf/Books/BookEndpoints.cs)" "WHETSTONE"
+  assert_no_path "$FX/practice/fixture-practice-main"
+  assert_eq "$(git worktree list | wc -l | tr -d ' ')" "1"
+  assert_eq "$(git status --porcelain --untracked-files=all)" ""
+  assert_eq "$(FL status --porcelain)" ""
+}
+
 # ADR-0004: nothing code-related ever enters the learning repo. Every substantial line
 # the delivery added must be absent from every file the learning repo tracks.
 test_fixture_replay_puts_no_source_code_in_learning() {

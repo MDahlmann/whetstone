@@ -1,0 +1,396 @@
+#!/bin/sh
+# The practice worktree for a delivery: where the blanks are cut and filled, and
+# from where the developer's version is committed on top of the AI's (ADR-0007).
+# Run from the repo's main folder or from the practice worktree.
+#
+#   practice.sh open                  create the practice worktree for the current delivery:
+#                                     next to the repo (never under the learning repo), at
+#                                     a detached HEAD on the branch tip
+#   practice.sh blank "<technique>" <file>   register the next blank (its scene on stdin);
+#                                     prints its number and marker, "<WORD> <n>"
+#   practice.sh scene <n>             the blank's scene
+#   practice.sh list                  one line per blank: <n> <status> <technique> <file>
+#   practice.sh verify                check the cut (markers in place, nothing else changed)
+#   practice.sh solve <n> [<rung>]    the blank passed its check: record evidence in the ledger
+#   practice.sh choose <n> mine|original   the developer's choice at the reveal
+#   practice.sh commit "<message>"    commit the developer's version on top of the original,
+#                                     move the branch to it and approve it
+#   practice.sh push                  push the branch (only after the developer confirmed)
+#   practice.sh close                 remove the practice worktree and the delivery's state
+#
+# State lives in <git-common-dir>/whetstone/deliveries/<branch>/, shared by the main
+# folder and the practice worktree, never committed or synced:
+#   delivery      key=value lines: branch, id, original (the AI's tip), worktree, opened,
+#                 and practiced (the commit approved) once committed
+#   blanks        one line per blank: <n> TAB <status> TAB <file> TAB <technique>
+#   scene-<n>.md  each blank's scene
+#
+# Exit status: 0 ok, 1 not a repo, detached HEAD, or the cut isn't ready, 2 bad usage or
+# not ready for that step, 3 no delivery or no practice open, 4 something is in the
+# way (see message), 5 the push failed, 6 the branch moved while the developer practised.
+set -u
+
+here=$(cd "$(dirname "$0")" && pwd)
+. "$here/common.sh"
+
+common=$(git_common) || stop 1 "this is not a git repository."
+
+# A branch name as one path segment.
+branch_slug() { printf '%s\n' "$1" | sed -e 's/[^A-Za-z0-9._-]/-/g'; }
+
+state_dir() { printf '%s\n' "$common/whetstone/deliveries/$(branch_slug "$1")"; }
+
+# A key from a delivery state file.
+state_get() { tr -d '\r' < "$1/delivery" | sed -n "s/^$2=//p" | head -n 1; }
+state_set() {
+  _f="$1/delivery"
+  _tmp="$_f.tmp.$$"
+  { tr -d '\r' < "$_f" | awk -v k="$2" 'index($0, k "=") != 1'; printf '%s=%s\n' "$2" "$3"; } > "$_tmp"
+  mv "$_tmp" "$_f"
+}
+
+# The repo's main folder (the one holding the shared .git).
+main_folder() {
+  case "$common" in
+    */.git) dirname "$common" ;;
+    *) stop 4 "this repo has no main working folder." ;;
+  esac
+}
+
+# Where practice worktrees go: next to the main folder, unless the repo's whetstone
+# config has a practice= line (used only by eval fixtures, whose sandbox is the repo).
+practice_parent() {
+  _p=$(repo_setting practice)
+  [ -n "$_p" ] || _p=$(dirname "$(main_folder)")
+  printf '%s\n' "$_p"
+}
+
+# Is path $1 (whose parent exists) inside directory $2?
+inside() {
+  [ -d "$2" ] || return 1
+  _d=$(cd "$(dirname "$1")" && pwd -P)/$(basename "$1")
+  _l=$(cd "$2" && pwd -P)
+  case "$_d/" in "$_l"/*) return 0 ;; esac
+  return 1
+}
+
+open() {
+  branch=$(current_branch) || exit 1
+  commits=$(sh "$here/delivery.sh" commits) || exit $?
+  id=$(sh "$here/delivery.sh" id) || exit $?
+  original=$(printf '%s\n' "$commits" | tail -n 1)
+  state=$(state_dir "$branch")
+
+  if [ -f "$state/delivery" ]; then
+    say "Practice worktree: $(state_get "$state" worktree) (already open)"
+    say "Delivery: $(state_get "$state" id)"
+    return 0
+  fi
+
+  parent=$(practice_parent)
+  mkdir -p "$parent" || stop 4 "could not create $parent."
+  path="$parent/$(repo_name)-practice-$(branch_slug "$branch")"
+  if inside "$path" "$(learning_dir)"; then
+    stop 4 "the practice worktree would be inside the learning repo ($(learning_dir))," \
+      "which syncs online; code never goes there. Nothing was changed."
+  fi
+  [ -e "$path" ] && stop 4 "$path already exists. Move it aside and try again. Nothing was changed."
+
+  git worktree add -q --detach "$path" "$original" 2>/dev/null ||
+    stop 4 "could not create the practice worktree at $path."
+  worktree=$( (cd "$path" && git rev-parse --show-toplevel) )
+
+  mkdir -p "$state"
+  {
+    printf 'branch=%s\n' "$branch"
+    printf 'id=%s\n' "$id"
+    printf 'original=%s\n' "$original"
+    printf 'worktree=%s\n' "$worktree"
+    printf 'opened=%s\n' "$(today)"
+  } > "$state/delivery"
+  say "Practice worktree: $worktree"
+  say "Delivery: $id (the original is $(git rev-parse --short "$original"))"
+}
+
+# --- The open delivery ---
+
+# The state dir of the delivery this folder belongs to: the current branch's, or,
+# from the practice worktree (a detached HEAD), the one whose worktree this is.
+current_state() {
+  if _b=$(git symbolic-ref -q --short HEAD); then
+    _s=$(state_dir "$_b")
+    [ -f "$_s/delivery" ] && { printf '%s\n' "$_s"; return 0; }
+  else
+    _top=$(git rev-parse --show-toplevel 2>/dev/null)
+    for _s in "$common"/whetstone/deliveries/*; do
+      [ -f "$_s/delivery" ] && [ "$(state_get "$_s" worktree)" = "$_top" ] &&
+        { printf '%s\n' "$_s"; return 0; }
+    done
+  fi
+  stop 3 "no practice is open for this delivery; run practice.sh open first."
+}
+
+load() {
+  state=$(current_state) || exit $?
+  branch=$(state_get "$state" branch)
+  id=$(state_get "$state" id)
+  original=$(state_get "$state" original)
+  worktree=$(state_get "$state" worktree)
+  blanks="$state/blanks"
+  [ -f "$blanks" ] || : > "$blanks"
+  marker=$(repo_setting marker)
+  marker=${marker:-$DEFAULT_MARKER}
+}
+
+# Run git in the practice worktree.
+in_worktree() { (cd "$worktree" && git "$@"); }
+
+# Blank lines are "<n><TAB><status><TAB><file><TAB><technique>"; status is open,
+# solved, then mine or original once the developer has chosen at the reveal.
+TAB=$(printf '\t')
+blank_field() { awk -F "$TAB" -v n="$1" -v f="$2" '$1 == n { print $f }' "$blanks"; }
+set_status() {
+  _tmp="$blanks.tmp.$$"
+  awk -F "$TAB" -v OFS="$TAB" -v n="$1" -v s="$2" '$1 == n { $2 = s } { print }' "$blanks" > "$_tmp"
+  mv "$_tmp" "$blanks"
+}
+need_blank() {
+  case "$1" in ''|*[!0-9]*) stop 2 "'$1' is not a blank number." ;; esac
+  [ -n "$(blank_field "$1" 1)" ] || stop 2 "there is no blank $1 in this delivery."
+}
+
+# How many times blank $1's marker ("<WORD> <n>") occurs in file $2 of the worktree.
+marker_count() {
+  [ -f "$worktree/$2" ] || { echo 0; return; }
+  tr -d '\r' < "$worktree/$2" | grep -cE "(^|[^A-Za-z0-9_])$marker $1([^0-9]|\$)"
+}
+
+blank() {
+  [ $# -eq 2 ] || stop 2 'usage: practice.sh blank "<technique>" <file>   (the scene on stdin)'
+  load
+  technique=$(sh "$here/ledger.sh" match "$1") ||
+    stop 2 "'$1' is not in the ledger; record it in the scan first."
+  file=$2
+  case "$file" in
+    /*|*"$TAB"*|*..*) stop 2 "'$file': give the file's path relative to the repo root." ;;
+  esac
+  git cat-file -e "$original:$file" 2>/dev/null ||
+    stop 2 "'$file' is not a file of the delivery's original."
+  scene=$(cat)
+  [ -n "$(printf '%s' "$scene" | tr -d ' \t\r\n')" ] ||
+    stop 2 "a blank needs a scene on stdin: what the delivery is for, where the blank fits," \
+      "what depends on it and what it must achieve."
+  # Numbers are never reused while the delivery is open.
+  n=$(awk -F "$TAB" '$1 > m { m = $1 } END { print m + 1 }' "$blanks")
+  printf '%s\t%s\t%s\t%s\n' "$n" open "$file" "$technique" >> "$blanks"
+  printf '%s\n' "$scene" > "$state/scene-$n.md"
+  say "Blank $n: $technique, in $file. Its marker is \"$marker $n\"."
+}
+
+scene() {
+  [ $# -eq 1 ] || stop 2 "usage: practice.sh scene <n>"
+  load
+  need_blank "$1"
+  cat "$state/scene-$1.md"
+}
+
+list() {
+  load
+  awk -F "$TAB" '{ print $1 " " $2 " " $4 " " $3 }' "$blanks"
+}
+
+# Tracked files that differ from the original but hold no blank, one per line.
+# (Untracked files, such as build output, never count and are never committed.)
+outside_blanks() {
+  in_worktree diff --name-only "$original" | while IFS= read -r _f; do
+    awk -F "$TAB" -v f="$_f" '$3 == f { found = 1 } END { exit !found }' "$blanks" || printf '%s\n' "$_f"
+  done
+}
+
+# Checks the cut: the blanks are uncommitted changes on the original, each open
+# blank's marker is in its file exactly once, and nothing outside the blanks' files changed.
+verify() {
+  load
+  problems=
+  add_problem() { problems="$problems
+  - $1"; }
+  [ "$(in_worktree rev-parse HEAD)" = "$original" ] ||
+    add_problem "the practice worktree has commits of its own; the blanks must stay uncommitted changes on the original."
+  [ -s "$blanks" ] || add_problem "the plan has no blanks yet."
+  while IFS="$TAB" read -r n status file technique; do
+    [ "$status" = open ] || continue
+    c=$(marker_count "$n" "$file")
+    [ "$c" = 1 ] || add_problem "$file must hold the marker \"$marker $n\" exactly once (found $c)."
+  done < "$blanks"
+  for f in $(outside_blanks); do
+    add_problem "$f changed, but it holds no blank; restore it from the original."
+  done
+  [ -z "$problems" ] || stop 1 "the cut is not ready:$problems"
+  say "The cut is ready: $(wc -l < "$blanks" | tr -d ' ') blank(s) in $worktree."
+}
+
+# A blank passed its check: mark it solved and record the evidence in the ledger,
+# freehand with no hints (rung 0), else aided. Solving it again records nothing.
+solve() {
+  [ $# -ge 1 ] && [ $# -le 2 ] || stop 2 "usage: practice.sh solve <n> [<rung>]"
+  load
+  need_blank "$1"
+  rung=${2:-0}
+  case "$rung" in ''|*[!0-9]*) stop 2 "the rung must be a number (0 for no hints)." ;; esac
+  if [ "$(blank_field "$1" 2)" != open ]; then
+    say "Blank $1 is already solved."
+    return 0
+  fi
+  kind=freehand
+  [ "$rung" -gt 0 ] && kind=aided
+  sh "$here/ledger.sh" evidence "$(blank_field "$1" 4)" "$kind" "$rung" "$(repo_name)" "$id" >/dev/null ||
+    stop 4 "could not record the evidence for blank $1 in the ledger."
+  set_status "$1" solved
+  say "Blank $1 solved: $kind evidence recorded for '$(blank_field "$1" 4)'."
+}
+
+# At the reveal: keep the developer's version of a solved blank, or take the original.
+choose() {
+  [ $# -eq 2 ] || stop 2 "usage: practice.sh choose <n> mine|original"
+  load
+  need_blank "$1"
+  case "$2" in mine|original) ;; *) stop 2 "choose 'mine' or 'original' for blank $1." ;; esac
+  [ "$(blank_field "$1" 2)" != open ] || stop 2 "blank $1 is not solved yet; it is revealed only once solved."
+  set_status "$1" "$2"
+  file=$(blank_field "$1" 3)
+  if [ "$2" = original ] &&
+     awk -F "$TAB" -v f="$file" '$3 == f && $2 != "original" { mixed = 1 } END { exit !mixed }' "$blanks"; then
+    say "Blank $1: the original. $file holds other blanks the developer keeps, so put the original's code back into this blank's place by hand before committing."
+  else
+    say "Blank $1: $2."
+  fi
+}
+
+# Delete blank markers from a file: a line that is only "// <WORD> <n>" (or "#"), or
+# such a comment at the end of a line of code.
+strip_markers() {
+  _tmp="$1.tmp.$$"
+  awk -v m="$marker" '
+    { cr = sub(/\r$/, "")
+      if ($0 ~ "^[ \t]*(//|#)[ \t]*" m " [0-9]+[ \t]*$") next
+      sub("[ \t]*(//|#)[ \t]*" m " [0-9]+[ \t]*$", "")
+      printf "%s%s\n", $0, (cr ? "\r" : "") }' "$1" > "$_tmp"
+  mv "$_tmp" "$1"
+}
+
+# The worktree that has branch $1 checked out, if any.
+checked_out_at() {
+  git worktree list --porcelain | awk -v ref="refs/heads/$1" '
+    /^worktree / { path = substr($0, 10) }
+    $0 == "branch " ref { print path; exit }'
+}
+
+# Finish the delivery: commit the developer's version on top of the original in the
+# practice worktree, move the branch to it, and approve the branch up to it.
+commit() {
+  [ $# -eq 1 ] || stop 2 'usage: practice.sh commit "<message>"'
+  load
+  message=$1
+  [ -n "$(printf '%s' "$message" | tr -d ' \t\r\n')" ] || stop 2 "the commit message is empty."
+  if printf '%s' "$message" | grep -qi -e whetstone -e "$marker"; then
+    stop 2 "the commit message must not mention whetstone or its blank markers; keep it neutral."
+  fi
+  practiced=$(state_get "$state" practiced)
+  if [ -z "$practiced" ]; then
+    unready=$(awk -F "$TAB" '$2 != "mine" && $2 != "original" { printf "%s ", $1 }' "$blanks")
+    [ -z "$unready" ] || stop 2 "blank $unready: every blank must be solved and chosen (mine or original) first."
+    stray=$(outside_blanks | tr '\n' ' ')
+    [ -z "$stray" ] || stop 2 "$stray changed, but only the blanks' files go into the commit (the tests stay the original's)." \
+      "Restore them from the original first."
+    [ "$(git rev-parse "refs/heads/$branch")" = "$original" ] ||
+      stop 6 "$branch moved while you practised (it is no longer at $(git rev-parse --short "$original"))." \
+        "Nothing was committed; your version stays in $worktree."
+    # Files whose blanks all take the original go back to the original as a whole.
+    awk -F "$TAB" '{ all[$3] = (all[$3] == "" || all[$3] == "yes") && $2 == "original" ? "yes" : "no" }
+      END { for (f in all) if (all[f] == "yes") print f }' "$blanks" | while IFS= read -r f; do
+      in_worktree checkout -q "$original" -- "$f"
+    done
+    in_worktree diff --name-only "$original" | while IFS= read -r f; do
+      [ -f "$worktree/$f" ] && strip_markers "$worktree/$f"
+    done
+    left=$(in_worktree diff --name-only "$original" | while IFS= read -r f; do
+      [ -f "$worktree/$f" ] && grep -lE "(^|[^A-Za-z0-9_])$marker [0-9]+" "$worktree/$f" >/dev/null && printf '%s ' "$f"
+    done)
+    [ -z "$left" ] || stop 2 "blank markers are still in $left; take them out first."
+    # Only tracked files: build output and other untracked files never go in.
+    if in_worktree diff --quiet "$original"; then
+      practiced=$original
+      say "Nothing differs from the original, so there is no new commit."
+    else
+      in_worktree commit -q -a -m "$message" || stop 4 "the commit failed in $worktree."
+      practiced=$(in_worktree rev-parse HEAD)
+      say "Committed $(git rev-parse --short "$practiced") on top of $(git rev-parse --short "$original"): $message"
+    fi
+    state_set "$state" practiced "$practiced"
+  fi
+
+  tip=$(git rev-parse "refs/heads/$branch")
+  if [ "$tip" != "$practiced" ]; then
+    [ "$tip" = "$original" ] || stop 6 "$branch moved while you practised; your commit $(git rev-parse --short "$practiced") is in $worktree."
+    at=$(checked_out_at "$branch")
+    if [ -n "$at" ]; then
+      (cd "$at" && git merge -q --ff-only "$practiced") >/dev/null 2>&1 ||
+        stop 4 "could not move $branch in $at: local changes there are in the way." \
+          "Your commit $(git rev-parse --short "$practiced") is safe in $worktree; clear the way and run commit again."
+    else
+      git update-ref "refs/heads/$branch" "$practiced" "$original" || stop 4 "could not move $branch."
+    fi
+  fi
+  record_approval "$branch" "$practiced"
+  say "Approved $branch up to $(git rev-parse --short "$practiced")."
+}
+
+# Push the branch once it is committed and approved: to its upstream, else to origin
+# (setting the upstream). Only after the developer has confirmed.
+push() {
+  load
+  practiced=$(state_get "$state" practiced)
+  [ -n "$practiced" ] || stop 2 "nothing is committed yet; run commit first."
+  remote=$(git config --get "branch.$branch.remote") || remote=
+  upstream=
+  if [ -z "$remote" ]; then
+    git remote | grep -qx origin || stop 4 "this repo has no origin remote to push to."
+    remote=origin upstream=-u
+  fi
+  # shellcheck disable=SC2086 # $upstream is empty or one flag
+  err=$(git push -q $upstream "$remote" "refs/heads/$branch:refs/heads/$branch" 2>&1) ||
+    stop 5 "the push to '$remote' failed:" "$err"
+  say "Pushed $branch to $remote."
+}
+
+# Remove the practice worktree and the delivery's state, once its version is committed.
+close() {
+  load
+  [ -n "$(state_get "$state" practiced)" ] ||
+    stop 2 "the developer's version isn't committed yet; the practice worktree stays."
+  if [ -d "$worktree" ]; then
+    in_worktree diff --quiet HEAD ||
+      stop 4 "$worktree has changes that are not committed; nothing was removed."
+    # Untracked files there are build output: --force removes them with the worktree.
+    git worktree remove --force "$worktree" || stop 4 "could not remove $worktree."
+  fi
+  git worktree prune
+  rm -rf "$state"
+  say "Removed the practice worktree $worktree."
+}
+
+cmd=${1:-}
+[ $# -gt 0 ] && shift
+case "$cmd" in
+  open) open ;;
+  solve) solve "$@" ;;
+  choose) choose "$@" ;;
+  commit) commit "$@" ;;
+  push) push ;;
+  close) close ;;
+  blank) blank "$@" ;;
+  scene) scene "$@" ;;
+  list) list ;;
+  verify) verify ;;
+  *) echo "usage: practice.sh open | blank \"<technique>\" <file> | scene <n> | list | verify | solve <n> [<rung>] | choose <n> mine|original | commit \"<message>\" | push | close" >&2; exit 2 ;;
+esac

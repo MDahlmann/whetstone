@@ -7,6 +7,9 @@
 #   ledger.sh add <name> <T0|T1|T2> [<prerequisite>...]
 #                                            a new technique, self-rated, provisional
 #   ledger.sh alias <name> <alias>           "same as <name>": <alias> matches it from now on
+#   ledger.sh evidence <name> <aided|freehand|repair|quiz> <rung> <repo> <delivery>
+#                                            append one evidence item (today's date); the
+#                                            tier is left to the tier rules
 #   ledger.sh show <name>                    the technique's file
 #
 # Names are matched by their slug: case, spaces and punctuation don't count, so
@@ -178,6 +181,44 @@ alias_cmd() {
   say "'$2' now matches '$name'."
 }
 
+# Append one evidence item to a technique's own evidence list (the top-level one, not a
+# sub-technique's). The tier is left as it is: the tier rules decide promotions.
+evidence() {
+  [ $# -eq 5 ] || stop 2 "usage: ledger.sh evidence <name> <aided|freehand|repair|quiz> <rung> <repo> <delivery>"
+  kind=$2 rung=$3 repo=$4 delivery=$5
+  case "$kind" in aided|freehand|repair|quiz) ;; *) stop 2 "'$kind' is not an evidence kind; use aided, freehand, repair or quiz." ;; esac
+  case "$rung" in ''|*[!0-9]*) stop 2 "the rung must be a number (0 for no hints)." ;; esac
+  for v in "$repo" "$delivery"; do
+    case "$v" in ''|*[\"\\]*) stop 2 "'$v': the repo and delivery can't be empty or hold quotes or backslashes." ;; esac
+  done
+  need_learning
+  line=$(find_entry "$1")
+  [ -n "$line" ] || stop 1 "'$1' is not in the ledger."
+  name=$(printf '%s\n' "$line" | entry_name)
+  file="$ledger/techniques/$(slug "$name").json"
+  [ -f "$file" ] || stop 1 "'$name' has no technique file at $file."
+  item=$(printf '{"date": "%s", "kind": "%s", "repo": "%s", "delivery": "%s", "rung": %s}' \
+    "$(today)" "$kind" "$repo" "$delivery" "$rung")
+  tmp="$file.tmp.$$"
+  # The top-level list is the one indented by two spaces: either "evidence": [] on one
+  # line, or "evidence": [ ... ] with one item per line.
+  tr -d '\r' < "$file" | awk -v item="$item" '
+    !done && /^  "evidence": \[\],?$/ {
+      comma = ($0 ~ /,$/) ? "," : ""
+      print "  \"evidence\": ["; print "    " item; print "  ]" comma; done = 1; next
+    }
+    !done && /^  "evidence": \[$/ { inlist = 1; print; next }
+    inlist && /^  \],?$/ {
+      if (prev != "") print prev ","
+      print "    " item; print; inlist = 0; prev = ""; done = 1; next
+    }
+    inlist { if (prev != "") print prev; prev = $0; next }
+    { print }
+    END { if (!done) exit 1 }' > "$tmp" || { rm -f "$tmp"; stop 4 "could not find the evidence list in $file."; }
+  mv "$tmp" "$file"
+  say "Evidence for '$name': $kind, rung $rung ($delivery)."
+}
+
 show() {
   line=$(find_entry "$1")
   [ -n "$line" ] || stop 1 "'$1' is not in the ledger."
@@ -192,6 +233,7 @@ case "$cmd" in
   match) [ $# -eq 1 ] || stop 2 "usage: ledger.sh match <name>"; match "$1" ;;
   add) add "$@" ;;
   alias) alias_cmd "$@" ;;
+  evidence) evidence "$@" ;;
   show) [ $# -eq 1 ] || stop 2 "usage: ledger.sh show <name>"; show "$1" ;;
-  *) echo "usage: ledger.sh names | match <name> | add <name> <T0|T1|T2> [<prerequisite>...] | alias <name> <alias> | show <name>" >&2; exit 2 ;;
+  *) echo "usage: ledger.sh names | match <name> | add <name> <T0|T1|T2> [<prerequisite>...] | alias <name> <alias> | evidence <name> <kind> <rung> <repo> <delivery> | show <name>" >&2; exit 2 ;;
 esac

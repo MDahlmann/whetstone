@@ -2,7 +2,7 @@
 
 Everything about the developer lives in the learning repo, `~/learning` (or `$WHETSTONE_LEARNING_DIR`), a private git repo that syncs to their own remote (ADR-0004). Code never goes there.
 
-**Write it only through the scripts** (`ledger.sh`, `waive.sh`, `sync.sh`), never by editing files. The scripts keep a fixed layout they can read back, and they reject names that would break it. You may read the files to understand them.
+**Write it only through the scripts** (`ledger.sh`, `practice.sh`, `waive.sh`, `sync.sh`), never by editing files. The scripts keep a fixed layout they can read back, and they reject names that would break it. You may read the files to understand them.
 
 ## Layout
 
@@ -53,7 +53,7 @@ One file per technique, named after the slug of its name (`#` becomes `sharp`, `
 - `provisional`: `true` while the tier is the developer's own rating, not yet confirmed by a blank. A self-rating is at most `T2` (ADR-0006).
 - `claimed`: the date (UTC, `YYYY-MM-DD`) of the self-rating.
 - `prerequisites`: techniques to know first, by ledger name where the ledger has them.
-- `evidence`: what passed checks produced. Each item records `date`, `kind` (`aided`, `freehand`, `repair` or `quiz`), `repo` (the repo's name), `delivery` (the delivery id, `<branch>@<short sha>`) and `rung` (the highest hint rung used, `0` for none).
+- `evidence`: what passed checks produced, appended by `ledger.sh evidence` (a solved blank: `practice.sh solve`). Each item records `date`, `kind` (`aided`, `freehand`, `repair` or `quiz`), `repo` (the repo's name), `delivery` (the delivery id, `<branch>@<short sha>`) and `rung` (the highest hint rung used, `0` for none).
 - `subtechniques`: the technique's sub-techniques, each with the same fields as an entry.
 
 ## `waivers-and-bypasses.jsonl`

@@ -13,6 +13,10 @@ WHETSTONE_LEARNING_DIR=${WHETSTONE_LEARNING_DIR:-$HOME/learning}
 CLAUDE_HOOK_MATCHER="Bash|PowerShell|Edit|Write|MultiEdit|NotebookEdit"
 CLAUDE_HOOK_EXCLUDE=/.claude/settings.local.json
 
+# --- Planning ---
+# Until budgets and ranking exist, the plan proposes at most this many body blanks.
+PLAN_MAX_BLANKS=3
+
 # --- Thresholds (spec #1) ---
 BUDGET_SMALL_MIN=15
 BUDGET_MEDIUM_MIN=30

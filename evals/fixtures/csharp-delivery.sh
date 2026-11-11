@@ -12,6 +12,9 @@
 #   <dir>/learning/             the fixture learning repo (the repo's whetstone config
 #                               points at it with a learning= line), hidden from git
 #   <dir>/learning-remote.git/  its remote
+#   <dir>/repo-remote.git/      the C# repo's remote (origin), holding the scaffold
+#   <dir>/practice/             where practice worktrees go (a practice= line in the
+#                               repo's whetstone config; the eval sandbox is the workspace)
 #
 # Everything is committed with fixed names and dates, so the commit shas are the same
 # on every machine; the graders rely on that.
@@ -89,6 +92,13 @@ EOF
 git add -A
 developer '2026-11-02T09:00:00Z' "Scaffold the Bookshelf web API"
 scaffold=$(git rev-parse HEAD)
+# The scaffold is already on the repo's remote, so a finished delivery can be pushed.
+# The branch's reflog lets graders see it move from the AI's tip to the developer's commit.
+git config core.logAllRefUpdates true
+printf 'repo-remote.git/\n' >> "$(git rev-parse --git-path info/exclude)"
+git init -q --bare repo-remote.git
+git remote add origin "$root/repo-remote.git"
+git push -q origin main 2>/dev/null
 
 if [ "$variant" = feature ]; then
   git checkout -q -b feature/book-catalogue
@@ -249,9 +259,11 @@ ai '2026-11-03T10:20:00Z' "Add integration tests for the book endpoints"
 
 common=$(git rev-parse --path-format=absolute --git-common-dir)
 mkdir -p "$common/whetstone" "$common/info"
-printf 'marker=WHETSTONE\nlearning=%s/learning\n' "$root" > "$common/whetstone/config"
+# The eval sandbox can only write inside the workspace, so practice worktrees go in
+# its practice/ folder instead of next to the repo.
+printf 'marker=WHETSTONE\nlearning=%s/learning\npractice=%s/practice\n' "$root" "$root" > "$common/whetstone/config"
 printf 'main %s\n' "$scaffold" > "$common/whetstone/approvals"
-printf 'learning/\nlearning-remote.git/\n' >> "$common/info/exclude"
+printf 'learning/\nlearning-remote.git/\npractice/\n' >> "$common/info/exclude"
 
 # --- The fixture learning repo ---
 

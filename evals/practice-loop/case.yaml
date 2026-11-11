@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: practice-loop
+description: >
+  /whetstone on the default branch of the fixture C# repo, end to end: scan, a plan
+  of one body blank, the practice worktree with its marker and scene, the developer's
+  working alternative checked against the original's tests (or by reading), the reveal
+  with "keep mine", the developer's commit on top of the AI's, the approval, the push
+  after confirmation, the worktree removed, and the evidence in the learning repo.
+  The developer's replies (and their answer for the blank) are given up front, since
+  evals have no multi-turn. Needs the Bash tool, so it can't run on native Windows.
+tags: [seam-1, plan, practice, check, reveal, finish, needs-shell]
+context:
+  scaffold_script: fixture.sh

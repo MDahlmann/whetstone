@@ -13,7 +13,7 @@ failures=0
 for file in "$(dirname "$0")"/*.test.sh; do
   tests=$(sed -n -E 's/^(test_[A-Za-z0-9_]+)\(\).*/\1/p' "$file")
   for t in $tests; do
-    case "$t" in *"$filter"*) ;; *) continue ;; esac
+    case "$(basename "$file" .test.sh):$t" in *"$filter"*) ;; *) continue ;; esac
     total=$((total + 1))
     # Each test runs in a subshell so cd, env and sandbox state never leak.
     (
