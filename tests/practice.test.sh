@@ -162,6 +162,76 @@ test_a_blank_solved_with_hints_is_aided_evidence() {
   assert_contains "$(technique_json expression-bodied-members)" '"rung": 2}'
 }
 
+# --- The hint ladder ---
+
+test_hints_are_given_one_rung_at_a_time_in_order() {
+  practice_with_a_technique
+  echo "scene" | run_practice blank "Expression-bodied members" src/Greeter.cs >/dev/null
+  out=$(run_practice hint 1 2>&1)
+  STATUS=$?
+  ERR=$out
+  assert_ok
+  assert_contains "$out" "rung 1"
+  assert_contains "$out" "problem-level nudge"
+  out=$(run_practice hint 1)
+  assert_contains "$out" "rung 2"
+  assert_contains "$out" "structural nudge"
+  out=$(run_practice hint 1)
+  assert_contains "$out" "rung 3"
+  assert_contains "$out" "worked example of a different instance"
+}
+
+test_the_ladder_ends_after_the_third_rung() {
+  practice_with_a_technique
+  echo "scene" | run_practice blank "Expression-bodied members" src/Greeter.cs >/dev/null
+  run_practice hint 1 >/dev/null
+  run_practice hint 1 >/dev/null
+  run_practice hint 1 >/dev/null
+  ERR=$(run_practice hint 1 2>&1)
+  STATUS=$?
+  assert_status 2
+  assert_contains "$ERR" "all three rungs"
+}
+
+test_the_highest_rung_given_is_on_the_evidence_and_makes_it_aided() {
+  practice_with_a_technique
+  echo "scene" | run_practice blank "Expression-bodied members" src/Greeter.cs >/dev/null
+  echo "scene" | run_practice blank "C# classes" src/Other.cs >/dev/null
+  run_practice hint 1 >/dev/null
+  run_practice hint 1 >/dev/null
+  run_practice hint 2 >/dev/null
+  run_practice solve 1 >/dev/null
+  run_practice solve 2 >/dev/null
+  assert_contains "$(technique_json expression-bodied-members)" '"kind": "aided"'
+  assert_contains "$(technique_json expression-bodied-members)" '"rung": 2}'
+  assert_contains "$(technique_json csharp-classes)" '"kind": "aided"'
+  assert_contains "$(technique_json csharp-classes)" '"rung": 1}'
+}
+
+test_hints_given_from_the_practice_worktree_count_too() {
+  practice_with_a_technique
+  echo "scene" | run_practice blank "Expression-bodied members" src/Greeter.cs >/dev/null
+  (cd "$(PRACTICE_DIR)" && run_practice hint 1 >/dev/null)
+  run_practice solve 1 >/dev/null
+  assert_contains "$(technique_json expression-bodied-members)" '"rung": 1}'
+}
+
+test_hints_are_only_for_an_open_blank_asked_for_by_its_number() {
+  practice_with_a_technique
+  echo "scene" | run_practice blank "Expression-bodied members" src/Greeter.cs >/dev/null
+  ERR=$(run_practice hint 2 2>&1)
+  STATUS=$?
+  assert_status 2
+  ERR=$(run_practice hint 2>&1)
+  STATUS=$?
+  assert_status 2
+  run_practice solve 1 >/dev/null
+  ERR=$(run_practice hint 1 2>&1)
+  STATUS=$?
+  assert_status 2
+  assert_contains "$ERR" "solved"
+}
+
 # A practice with blank 1 cut, filled by the developer (who left the marker in) and solved.
 solved_greeter() {
   practice_with_a_technique

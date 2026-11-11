@@ -40,6 +40,6 @@ Scripts are in `${CLAUDE_SKILL_DIR}/scripts/`; run them from the repo's main fol
    - the practice worktree's path, to open in their editor; they may build and run the tests there as often as they like;
    - each blank: its number, its file and member, and its scene (`practice.sh scene <n>` prints it);
    - the deal: the original is one `git show` away, and in the main folder, but they agree not to look until their blanks are solved; it is revealed afterwards;
-   - to tell you when a blank is done ("blank 1 done"), or to stop for now (the worktree stays for next time).
+   - to tell you when a blank is done ("blank 1 done"), to ask for a hint on a blank by its number ("hint for blank 1"; any hint makes that blank's evidence aided), or to stop for now (the worktree stays for next time).
 
-   Stop and wait. When they say a blank is done, go to the check (`${CLAUDE_SKILL_DIR}/phases/check.md`). If they ask about a blank, you may restate or clarify its scene, but never explain the technique, show code, or say how the original does it. (The hint ladder isn't built yet: say so if they ask for a hint.)
+   Stop and wait. When they say a blank is done, go to the check (`${CLAUDE_SKILL_DIR}/phases/check.md`). When they ask for a hint, go to `${CLAUDE_SKILL_DIR}/phases/hint.md`. If they ask about a blank, you may restate or clarify its scene, but never explain the technique, show code, or say how the original does it, except as a rung of the hint ladder.

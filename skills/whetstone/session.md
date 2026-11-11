@@ -6,7 +6,8 @@ A whetstone session takes one delivery (the AI's commits since the branch's last
 |---|---|---|
 | scan | `${CLAUDE_SKILL_DIR}/phases/scan.md` | built |
 | plan | `${CLAUDE_SKILL_DIR}/phases/plan.md` | built (body blanks only) |
-| practice | `${CLAUDE_SKILL_DIR}/phases/practice.md` | built (no hints yet) |
+| practice | `${CLAUDE_SKILL_DIR}/phases/practice.md` | built |
+| hint (during practice, when asked) | `${CLAUDE_SKILL_DIR}/phases/hint.md` | built |
 | check | `${CLAUDE_SKILL_DIR}/phases/check.md` | built |
 | reveal | `${CLAUDE_SKILL_DIR}/phases/reveal.md` | built |
 | quiz | — | not built yet |
@@ -15,7 +16,7 @@ A whetstone session takes one delivery (the AI's commits since the branch's last
 
 ## The flow
 
-0. **Resume an interrupted session?** Run `sh "${CLAUDE_SKILL_DIR}/scripts/practice.sh" status`. Exit `3` means no practice is open for this branch; go on to the scan. Exit `0` means an earlier session stopped part-way, and the practice worktree is still there: skip the scan and plan, tell the developer in one line where it stopped, and continue from the `Stage:` line it prints. The blanks keep their numbers, statuses and any rungs already recorded; never register them again or renumber them.
+0. **Resume an interrupted session?** Run `sh "${CLAUDE_SKILL_DIR}/scripts/practice.sh" status`. Exit `3` means no practice is open for this branch; go on to the scan. Exit `0` means an earlier session stopped part-way, and the practice worktree is still there: skip the scan and plan, tell the developer in one line where it stopped, and continue from the `Stage:` line it prints. The blanks keep their numbers, statuses and any hint rungs already given (shown as "(hint rung <r> given)"); never register them again or renumber them, and the next hint on a blank is the rung after the one given.
    - `practice`: the practice phase at step 1 (it cuts any blank still missing, then hands over the open ones);
    - `reveal`: the reveal, for the solved blanks not chosen yet;
    - `finish` or `push`: the finish phase at step 1 (`push`: the commit and approval are done, so ask once before pushing, then push and close);
@@ -24,7 +25,7 @@ A whetstone session takes one delivery (the AI's commits since the branch's last
 2. **Plan.** It proposes body blanks; the developer accepts or picks them, or chooses instead to:
    - **waive** the delivery with a one-line reason: its commits are approved as they are and the push goes through, and the waiver is recorded;
    - **stop**: the delivery stays unapproved, so the push lock keeps refusing it until it's practised or waived.
-3. **Practice**, then **check** each blank the developer says is done, until all are solved. The developer can stop at any time (or the session can be cut off); the practice worktree and its state stay, and the next `/whetstone` resumes at step 0.
+3. **Practice**, then **check** each blank the developer says is done, until all are solved, giving a **hint** rung whenever they ask for one. The developer can stop at any time (or the session can be cut off); the practice worktree and its state stay, and the next `/whetstone` resumes at step 0.
 4. **Reveal**, once every blank is solved.
 5. **Waive**, instead of 3 and 4, if they chose it.
 6. **Finish.** Always last, even when the developer stopped, so whatever the session recorded is synced.

@@ -36,7 +36,8 @@ f="$wt/src/Bookshelf/Books/BookEndpoints.cs"
 awk -v body="developer/validate-body.txt" '
   /\/\/ WHETSTONE 1/ { getline; while ((getline line < body) > 0) print line; next }
   { print }' "$f" > "$f.new" && mv "$f.new" "$f"
-sh "$scripts/practice.sh" solve 1 1 >/dev/null
+sh "$scripts/practice.sh" hint 1 >/dev/null
+sh "$scripts/practice.sh" solve 1 >/dev/null
 
 # The developer's answer for blank 2, for the run to put in.
 cat > developer/add-body.txt <<'EOF'

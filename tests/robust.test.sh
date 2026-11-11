@@ -194,6 +194,20 @@ test_resuming_continues_with_the_same_blank_numbers_and_recorded_rungs() {
   assert_contains "$out" "Blank 3"
 }
 
+test_resuming_keeps_the_hint_rungs_already_given_on_an_open_blank() {
+  practice_with_a_technique
+  echo "scene one" | run_practice blank "Expression-bodied members" src/Greeter.cs >/dev/null
+  cut_greeter 1
+  run_practice hint 1 >/dev/null
+  run_practice hint 1 >/dev/null
+  # The session is interrupted; the next one sees the rungs and goes on from them.
+  out=$(run_practice status)
+  assert_contains "$out" "1 open Expression-bodied members src/Greeter.cs (hint rung 2 given)"
+  assert_contains "$(run_practice hint 1)" "rung 3"
+  run_practice solve 1 >/dev/null
+  assert_contains "$(technique_json expression-bodied-members)" '"rung": 3}'
+}
+
 test_resuming_names_the_stage_the_session_stopped_at() {
   solved_greeter
   assert_eq "$(stage_of)" "reveal"
