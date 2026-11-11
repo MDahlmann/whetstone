@@ -35,10 +35,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 
 common=$(git_common) || stop 1 "this is not a git repository."
 
-# A branch name as one path segment.
-branch_slug() { printf '%s\n' "$1" | sed -e 's/[^A-Za-z0-9._-]/-/g'; }
-
-state_dir() { printf '%s\n' "$common/whetstone/deliveries/$(branch_slug "$1")"; }
+state_dir() { delivery_dir "$1"; }
 
 # A key from a delivery state file.
 state_get() { tr -d '\r' < "$1/delivery" | sed -n "s/^$2=//p" | head -n 1; }

@@ -83,3 +83,77 @@ test_delivery_log_shows_the_changes_of_the_delivery_only() {
   assert_contains "$out" "+new line"
   assert_not_contains "$out" "+old"
 }
+
+test_delivery_show_gives_each_commits_authorship_clues() {
+  run_init >/dev/null
+  git checkout -q -b feature
+  git commit -q --allow-empty -m "ai work
+
+Co-Authored-By: Claude Opus <noreply@anthropic.com>"
+  GIT_AUTHOR_NAME=Dana GIT_AUTHOR_EMAIL=dana@example.invalid git commit -q --allow-empty -m "tweak by hand"
+  out=$(run_delivery show)
+  assert_contains "$out" "ai work (whetstone-test <test@example.invalid>"
+  assert_contains "$out" "co-author: Claude Opus <noreply@anthropic.com>"
+  assert_contains "$out" "tweak by hand (Dana <dana@example.invalid>"
+  hand=$(printf '%s\n' "$out" | grep "tweak by hand")
+  assert_not_contains "$hand" "co-author"
+}
+
+# A feature branch with an AI commit and the developer's own commit on top.
+ai_and_own_commits() {
+  run_init >/dev/null
+  git checkout -q -b feature
+  printf 'ai line\n' > ai.txt && git add ai.txt && commit "ai work"
+  AI=$(git rev-parse HEAD)
+  printf 'own line\n' > own.txt && git add own.txt && commit "own work"
+  OWN=$(git rev-parse HEAD)
+}
+
+test_excluded_commits_are_marked_in_the_scan_and_left_out_of_its_log() {
+  ai_and_own_commits
+  out=$(run_delivery exclude "$(git rev-parse --short "$OWN")" 2>&1)
+  STATUS=$?
+  ERR=$out
+  assert_ok
+  assert_contains "$out" "Excluded 1 commit"
+  show=$(run_delivery show)
+  assert_contains "$(printf '%s\n' "$show" | grep "own work")" "[excluded]"
+  assert_not_contains "$(printf '%s\n' "$show" | grep "ai work")" "[excluded]"
+  log=$(run_delivery log)
+  assert_contains "$log" "+ai line"
+  assert_not_contains "$log" "+own line"
+  assert_not_contains "$log" "own work"
+  # The delivery itself is unchanged: its commits, id and tip stay the same.
+  assert_eq "$(run_delivery commits)" "$AI
+$OWN"
+  assert_eq "$(run_delivery included)" "$AI"
+}
+
+test_excluding_nothing_clears_the_exclusions() {
+  ai_and_own_commits
+  run_delivery exclude "$OWN" >/dev/null
+  run_delivery exclude >/dev/null
+  assert_contains "$(run_delivery log)" "+own line"
+  assert_not_contains "$(run_delivery show)" "[excluded]"
+}
+
+test_only_commits_of_the_delivery_can_be_excluded() {
+  ai_and_own_commits
+  ERR=$(run_delivery exclude "$(git rev-parse main)" 2>&1)
+  STATUS=$?
+  assert_status 2
+  assert_contains "$ERR" "not a commit of the delivery"
+  ERR=$(run_delivery exclude nonsense 2>&1)
+  STATUS=$?
+  assert_status 2
+  assert_not_contains "$(run_delivery show)" "[excluded]"
+}
+
+test_a_delivery_whose_commits_are_all_excluded_has_nothing_to_scan() {
+  ai_and_own_commits
+  run_delivery exclude "$AI" "$OWN" >/dev/null
+  ERR=$(run_delivery log 2>&1)
+  STATUS=$?
+  assert_status 3
+  assert_contains "$ERR" "excluded"
+}
