@@ -13,25 +13,45 @@ PLUGIN_ROOT=$(cd "$(dirname "$0")/.." && pwd)
 SCRIPTS="$PLUGIN_ROOT/skills/whetstone/scripts"
 TEMPLATES="$PLUGIN_ROOT/skills/whetstone/templates"
 
+# Build the starting state every sandbox begins from, in directory $1: a fake HOME,
+# a bare remote and a work repo with one pushed commit. Each step starts a program,
+# which is slow on Windows, so run.sh builds this once and new_sandbox copies it.
+build_sandbox_template() (
+  # Keep the developer's own git config out, exactly as inside a test.
+  HOME="$1/home"
+  XDG_CONFIG_HOME="$HOME/.config"
+  export HOME XDG_CONFIG_HOME
+  mkdir -p "$HOME"
+  git init -q --bare "$1/remote.git"
+  git init -q -b main "$1/work"
+  cd "$1/work" || exit 1
+  git config core.autocrlf false
+  git remote add origin "$1/remote.git"
+  git commit -q --allow-empty -m "initial"
+  git push -q origin main 2>/dev/null
+)
+
 # Set up a fresh sandbox: $SANDBOX with a fake HOME, a bare remote and a work repo.
+# Copies $SANDBOX_TEMPLATE when run.sh has built one, else builds the state in place.
 # Leaves the shell in $WORK.
 new_sandbox() {
   SANDBOX=$(mktemp -d "${TMPDIR:-/tmp}/whetstone-test.XXXXXX")
   HOME="$SANDBOX/home"
   XDG_CONFIG_HOME="$HOME/.config"
   export HOME XDG_CONFIG_HOME
-  mkdir -p "$HOME"
   WHETSTONE_LEARNING_DIR="$SANDBOX/learning"
   export WHETSTONE_LEARNING_DIR
   REMOTE="$SANDBOX/remote.git"
   WORK="$SANDBOX/work"
-  git init -q --bare "$REMOTE"
-  git init -q -b main "$WORK"
-  cd "$WORK" || exit 1
-  git config core.autocrlf false
-  git remote add origin "$REMOTE"
-  git commit -q --allow-empty -m "initial"
-  git push -q origin main 2>/dev/null
+  if [ -n "${SANDBOX_TEMPLATE:-}" ]; then
+    cp -R "$SANDBOX_TEMPLATE/." "$SANDBOX/"
+    cd "$WORK" || exit 1
+    # The copy still points at the template's remote.
+    git config remote.origin.url "$REMOTE"
+  else
+    build_sandbox_template "$SANDBOX"
+    cd "$WORK" || exit 1
+  fi
 }
 
 commit() { git commit -q --allow-empty -m "$1"; }
