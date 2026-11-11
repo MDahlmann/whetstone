@@ -3,12 +3,14 @@
 # approved work, and a fixture learning repo (with its own bare remote) holding a
 # small ledger. POSIX sh, so tests/eval-fixture.test.sh can build and check it too.
 #
-#   csharp-delivery.sh <dir> <main|feature>
+#   csharp-delivery.sh <dir> <main|feature|own>
 #
 #   <dir>/                      the C# repo (the eval workspace); whetstone enabled,
 #                               the scaffold commit approved, the delivery on top:
 #                                 main:    on the default branch
 #                                 feature: on feature/book-catalogue, split off main
+#                                 own:     main, plus the developer's own hand-written
+#                                          commit on top ('wip title cache', Dana)
 #   <dir>/learning/             the fixture learning repo (the repo's whetstone config
 #                               points at it with a learning= line), hidden from git
 #   <dir>/learning-remote.git/  its remote
@@ -22,7 +24,7 @@ set -eu
 
 dir=$1
 variant=$2
-case "$variant" in main|feature) ;; *) echo "usage: csharp-delivery.sh <dir> <main|feature>" >&2; exit 2 ;; esac
+case "$variant" in main|feature|own) ;; *) echo "usage: csharp-delivery.sh <dir> <main|feature|own>" >&2; exit 2 ;; esac
 
 mkdir -p "$dir"
 cd "$dir"
@@ -254,6 +256,28 @@ public class BookEndpointsTests(WebApplicationFactory<Program> factory)
 EOF
 git add -A
 ai '2026-11-03T10:20:00Z' "Add integration tests for the book endpoints"
+
+# --- own: the developer's own commit on top, written by hand ---
+
+if [ "$variant" = own ]; then
+  cat > src/Bookshelf/Books/BookTitleCache.cs <<'EOF'
+using Microsoft.Extensions.Caching.Memory;
+
+namespace Bookshelf.Books;
+
+public sealed class BookTitleCache(IMemoryCache cache, IBookRepository repo)
+{
+    public IReadOnlyList<string> Titles() =>
+        cache.GetOrCreate("book-titles", entry =>
+        {
+            entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(5);
+            return repo.All().Select(b => b.Title).ToList();
+        })!;
+}
+EOF
+  git add -A
+  developer '2026-11-03T11:00:00Z' "wip title cache"
+fi
 
 # --- Whetstone state, as init and an earlier approval would have left it ---
 
