@@ -154,3 +154,59 @@ test_a_rewritten_branch_is_not_overwritten() {
   assert_eq "$(git rev-parse main)" "$moved"
   assert_no_path .git/whetstone/approvals
 }
+
+# --- Resuming ---
+
+# Each status call runs in a fresh process, as a new /whetstone session would.
+stage_of() { run_practice status | sed -n 's/^Stage: //p'; }
+
+test_with_no_practice_open_there_is_nothing_to_resume() {
+  run_init >/dev/null
+  ai_delivery
+  ERR=$(run_practice status 2>&1)
+  STATUS=$?
+  assert_status 3
+}
+
+test_resuming_continues_with_the_same_blank_numbers_and_recorded_rungs() {
+  practice_with_a_technique
+  echo "scene one" | run_practice blank "Expression-bodied members" src/Greeter.cs >/dev/null
+  echo "scene two" | run_practice blank "C# classes" src/Other.cs >/dev/null
+  cut_greeter 1
+  run_practice solve 1 2 >/dev/null
+  # The session is interrupted here; the next /whetstone picks it up.
+  out=$(run_practice status 2>&1)
+  STATUS=$?
+  ERR=$out
+  assert_ok
+  assert_contains "$out" "Stage: practice"
+  assert_contains "$out" "1 solved Expression-bodied members src/Greeter.cs"
+  assert_contains "$out" "2 open C# classes src/Other.cs"
+  [ -d "$(PRACTICE_DIR)" ] || fail "the practice worktree did not stay"
+  assert_contains "$(cat "$(PRACTICE_DIR)/src/Greeter.cs")" "WHETSTONE 1"
+  assert_eq "$(run_practice scene 2)" "scene two"
+  # The rung used on blank 1 stays recorded, and solving it again records nothing new.
+  run_practice solve 1 >/dev/null
+  assert_eq "$(technique_json expression-bodied-members | grep -c '"rung": 2}')" "1"
+  assert_eq "$(technique_json expression-bodied-members | grep -c '"date"')" "1"
+  # A further blank gets the next number, never a reused one.
+  out=$(echo "scene three" | run_practice blank "C# classes" src/Other.cs)
+  assert_contains "$out" "Blank 3"
+}
+
+test_resuming_names_the_stage_the_session_stopped_at() {
+  solved_greeter
+  assert_eq "$(stage_of)" "reveal"
+  run_practice choose 1 mine >/dev/null
+  assert_eq "$(stage_of)" "finish"
+  run_practice commit "Write the greeting as a block body" >/dev/null
+  assert_eq "$(stage_of)" "push"
+}
+
+test_resuming_after_an_unresolved_conflict_returns_to_it() {
+  moved_after_practice greeter
+  run_practice commit "Write the greeting as a block body" >/dev/null 2>&1
+  out=$(run_practice status)
+  assert_contains "$out" "Stage: conflict"
+  assert_contains "$out" "src/Greeter.cs"
+}

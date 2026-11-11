@@ -10,24 +10,32 @@
 #                                     prints its number and marker, "<WORD> <n>"
 #   practice.sh scene <n>             the blank's scene
 #   practice.sh list                  one line per blank: <n> <status> <technique> <file>
-#   practice.sh verify                check the cut (markers in place, nothing else changed)
+#   practice.sh status                where an interrupted session picks up: its stage, then
+#                                     the list
+#   practice.sh verify               check the cut (markers in place, nothing else changed)
 #   practice.sh solve <n> [<rung>]    the blank passed its check: record evidence in the ledger
 #   practice.sh choose <n> mine|original   the developer's choice at the reveal
 #   practice.sh commit "<message>"    commit the developer's version on top of the original,
-#                                     move the branch to it and approve it
-#   practice.sh push                  push the branch (only after the developer confirmed)
+#                                     rebase it onto the branch's new commits if it moved,
+#                                     move the branch to it and approve it; after a
+#                                     conflict, run it again to continue
+#   practice.sh push                 push the branch (only after the developer confirmed)
 #   practice.sh close                 remove the practice worktree and the delivery's state
 #
 # State lives in <git-common-dir>/whetstone/deliveries/<branch>/, shared by the main
 # folder and the practice worktree, never committed or synced:
 #   delivery      key=value lines: branch, id, original (the AI's tip), worktree, opened,
-#                 and practiced (the commit approved) once committed
+#                 practiced (the commit approved) once committed, and rebase_onto (the
+#                 branch's new tip) while a rebase waits on a conflict
 #   blanks        one line per blank: <n> TAB <status> TAB <file> TAB <technique>
 #   scene-<n>.md  each blank's scene
+#   commits       the delivery's commits when it was opened, oldest first
+#   excluded      the commits excluded as the developer's own work (delivery.sh exclude)
 #
 # Exit status: 0 ok, 1 not a repo, detached HEAD, or the cut isn't ready, 2 bad usage or
 # not ready for that step, 3 no delivery or no practice open, 4 something is in the
-# way (see message), 5 the push failed, 6 the branch moved while the developer practised.
+# way (see message), 5 the push failed, 6 the branch was rewritten while the developer
+# practised (it no longer holds the original), 7 a conflict with the branch's new commits.
 set -u
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -224,6 +232,31 @@ scene() {
 list() {
   load
   awk -F "$TAB" '{ print $1 " " $2 " " $4 " " $3 }' "$blanks"
+}
+
+# Where an interrupted session picks up: "Stage: <stage>", the practice worktree and
+# delivery, then the blanks as list prints them. The stage is practice (blanks to cut
+# or fill), reveal (all solved, some not chosen), finish (all chosen, nothing committed),
+# conflict (a rebase onto new commits waits for the developer), or push (committed and
+# approved; push and close are left).
+status() {
+  load
+  if rebase_in_progress; then
+    stage=conflict
+  elif [ -n "$(state_get "$state" practiced)" ]; then
+    stage=push
+  elif [ ! -s "$blanks" ] || awk -F "$TAB" '$2 == "open" { o = 1 } END { exit !o }' "$blanks"; then
+    stage=practice
+  elif awk -F "$TAB" '$2 != "mine" && $2 != "original" { u = 1 } END { exit !u }' "$blanks"; then
+    stage=reveal
+  else
+    stage=finish
+  fi
+  say "Stage: $stage"
+  say "Practice worktree: $worktree"
+  say "Delivery: $id (the original is $(git rev-parse --short "$original"))"
+  [ "$stage" = conflict ] && say "Conflicts: $(conflicted | tr '\n' ' ')"
+  list
 }
 
 # Tracked files that differ from the original but hold no blank, one per line.
@@ -491,6 +524,7 @@ case "$cmd" in
   blank) blank "$@" ;;
   scene) scene "$@" ;;
   list) list ;;
+  status) status ;;
   verify) verify ;;
-  *) echo "usage: practice.sh open | blank \"<technique>\" <file> | scene <n> | list | verify | solve <n> [<rung>] | choose <n> mine|original | commit \"<message>\" | push | close" >&2; exit 2 ;;
+  *) echo "usage: practice.sh open | blank \"<technique>\" <file> | scene <n> | list | status | verify | solve <n> [<rung>] | choose <n> mine|original | commit \"<message>\" | push | close" >&2; exit 2 ;;
 esac

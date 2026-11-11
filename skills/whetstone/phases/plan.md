@@ -5,6 +5,7 @@ Proposes the blanks for this delivery and gets the developer's go-ahead. So far 
 1. **Pick the candidates.** Work only from the techniques the scan settled, under their ledger names. For each technique whose tier is below T3 (read it with `sh "${CLAUDE_SKILL_DIR}/scripts/ledger.sh" show "<name>"`; provisional tiers count as they are), find one place in the delivery where the technique's learning lies in how the code behaves, and make that a body blank:
    - one method, constructor, property accessor, or lambda (such as a route handler), whose body shows the technique; the declaration stays;
    - never in a test file, and never a test (whetstone never writes or removes tests here);
+   - only in code the AI's commits wrote, never in code from a commit excluded at the scan as the developer's own work (`practice.sh blank` and `verify` refuse it);
    - prefer code that the original's tests exercise, so the check can run them;
    - small enough to write in a few minutes; a body of a few to about 30 lines.
 

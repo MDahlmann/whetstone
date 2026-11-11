@@ -11,7 +11,7 @@ Scripts are in `${CLAUDE_SKILL_DIR}/scripts/`; run them from the repo's main fol
    ```
 
    It creates a separate worktree next to the repo (never under the learning repo), at a detached HEAD on the branch's tip, and prints its path. The main folder stays as it is, so the developer's AI can carry on there. Work only inside that path from now on; never edit the main folder.
-   - Exit `0`. If it says "already open", the blanks were cut in an earlier session: run `practice.sh list` and continue from where it stopped (cut blanks that are still missing, or go straight to step 5).
+   - Exit `0`. If it says "already open", the session is resuming: run `practice.sh list`. The blanks listed are already registered with their numbers; never register them again. Cut any listed blank whose marker `verify` says is missing (step 3), register only blanks of the plan that aren't listed yet, then go to step 5 and hand over only the blanks still `open`.
    - Exit `3`: there is no delivery. Exit `4`: something is in the way, such as an existing folder at that path. Relay the message and end the session (go to `finish.md` only to sync).
 
 2. **Register each blank**, in the plan's order, with its scene on stdin:
@@ -34,7 +34,7 @@ Scripts are in `${CLAUDE_SKILL_DIR}/scripts/`; run them from the repo's main fol
    sh "${CLAUDE_SKILL_DIR}/scripts/practice.sh" verify
    ```
 
-   Exit `1` lists what's wrong (a marker missing or doubled, a file changed that holds no blank, a commit in the worktree); fix it and verify again. Then build the worktree as the language reference says: body blanks keep the code compiling, so a failed build means the cut is wrong. Fix it until it builds. If the build can't run on this machine (for example, no SDK), say so once and go on.
+   Exit `1` lists what's wrong (a marker missing or doubled, a file changed that holds no blank, a commit in the worktree, a cut of only code from excluded commits); fix it and verify again. Then build the worktree as the language reference says: body blanks keep the code compiling, so a failed build means the cut is wrong. Fix it until it builds. If the build can't run on this machine (for example, no SDK), say so once and go on.
 
 5. **Hand the blanks over** in one message:
    - the practice worktree's path, to open in their editor; they may build and run the tests there as often as they like;
