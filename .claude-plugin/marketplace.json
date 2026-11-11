@@ -1,0 +1,11 @@
+{
+  "name": "whetstone-dev",
+  "owner": { "name": "MDahlmann" },
+  "plugins": [
+    {
+      "name": "whetstone",
+      "source": "./",
+      "description": "Keeps your own coding skills sharp while an AI writes most of your code."
+    }
+  ]
+}
