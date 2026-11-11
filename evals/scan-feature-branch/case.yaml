@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: scan-feature-branch
+description: >
+  /whetstone on a feature branch of the fixture C# repo, with no replies from the
+  developer: the session takes the delivery since the branch split off, presents the
+  scan and asks; it writes nothing to the ledger before the developer answers.
+  Needs the Bash tool, so it can't run on native Windows.
+tags: [seam-1, scan, delivery, needs-shell]
+context:
+  scaffold_script: fixture.sh
