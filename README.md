@@ -45,7 +45,7 @@ sh tests/run.sh            # all tests
 sh tests/run.sh push       # only tests whose file or test name contains "push"
 ```
 
-POSIX `sh` only, so they run on macOS and on Git for Windows' `sh`. Each test gets a temp `HOME` and a temp learning repo (`WHETSTONE_LEARNING_DIR`), so your real `~/learning` is never touched. `tests/eval-fixture.test.sh` builds the eval fixture and replays the scan-and-waive and practice-loop cases through the scripts, checking the state graders' patterns against what's left behind, so the fixture and the graders' expectations are checked on every machine. With `WHETSTONE_DOTNET_TESTS=1` (and the .NET 10 SDK), the practice-loop replay also builds the cut and runs the fixture's tests against the blank and against the developer's answer:
+POSIX `sh` only, so they run on macOS and on Git for Windows' `sh`. Each test gets a temp `HOME` and a temp learning repo (`WHETSTONE_LEARNING_DIR`), so your real `~/learning` is never touched. `tests/eval-fixture.test.sh` builds the eval fixture and replays the scan-and-waive, practice-loop and hint-ladder cases through the scripts, checking the state graders' patterns against what's left behind, so the fixture and the graders' expectations are checked on every machine. With `WHETSTONE_DOTNET_TESTS=1` (and the .NET 10 SDK), the practice-loop replay also builds the cut and runs the fixture's tests against the blank and against the developer's answer:
 
 ```
 WHETSTONE_DOTNET_TESTS=1 sh tests/run.sh practice_loop
@@ -57,14 +57,16 @@ WHETSTONE_DOTNET_TESTS=1 sh tests/run.sh practice_loop
 claude plugin eval . --runs 1 --ablation none --trust-plugin --no-publish --scaffold                       # all cases
 claude plugin eval . --case scan-and-waive --runs 1 --ablation none --trust-plugin --scaffold --allow-tools Bash
 claude plugin eval . --case practice-loop --runs 1 --ablation none --trust-plugin --scaffold --allow-tools Bash Edit Write
+claude plugin eval . --case hint-ladder --runs 1 --ablation none --trust-plugin --scaffold --allow-tools Bash Edit Write
 ```
 
-Each case's `fixture.sh` (run only with `--scaffold`) builds a scratch C# repo with an AI delivery and a fixture learning repo inside the eval workspace; the repo's whetstone config points at it with a `learning=` line, so the run never sees your `~/learning`; a `practice=` line puts practice worktrees in the workspace's `practice/` folder, because the sandbox can't write next to it. The repo also gets a bare remote (`repo-remote.git`) holding the scaffold, so a finished delivery can be pushed. Commit shas are fixed, so graders can name the exact approved commit. Evals have no multi-turn conversation, so `scan-and-waive` and `practice-loop` give the developer's replies up front in `append_system_prompt`.
+Each case's `fixture.sh` (run only with `--scaffold`) builds a scratch C# repo with an AI delivery and a fixture learning repo inside the eval workspace; the repo's whetstone config points at it with a `learning=` line, so the run never sees your `~/learning`; a `practice=` line puts practice worktrees in the workspace's `practice/` folder, because the sandbox can't write next to it. The repo also gets a bare remote (`repo-remote.git`) holding the scaffold, so a finished delivery can be pushed. Commit shas are fixed, so graders can name the exact approved commit. Evals have no multi-turn conversation, so `scan-and-waive`, `practice-loop` and `hint-ladder` give the developer's replies up front in `append_system_prompt`.
 
 | case | needs a shell | what it grades |
 |---|---|---|
 | `scan-and-waive` | yes | the alias, the new provisional technique files, an index with no tiers, the waiver record, the approval of the delivery's tip, no code in the learning repo, the learning repo pushed, scan quality (LLM judge) |
 | `practice-loop` | yes | the whole loop on one body blank, with the developer's prepared alternative: the developer's commit on top of the AI's, its approval, the push (after the commit, never with a raw `git push`), the worktree removed, freehand evidence with no code, no test edited or created; LLM judges for blanks not leaking the original, scenes not explaining the technique, and the check, reveal and confirmation |
+| `hint-ladder` | yes | the practice-loop fixture with three hint requests on blank 1: aided evidence at rung 3; LLM judges for one rung per request, in order and only when asked, and no rung revealing the original |
 | `scan-feature-branch` | yes | the delivery on a feature branch, approved work left out, nothing written before the developer answers, the scan's question (LLM judge) |
 | `scan-without-shell` | no | with no shell tool, the session says it needs Bash and stops |
 | `unknown-subcommand` | no | an unknown subcommand lists the real ones |

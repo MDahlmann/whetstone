@@ -6,7 +6,8 @@ A whetstone session takes one delivery (the AI's commits since the branch's last
 |---|---|---|
 | scan | `${CLAUDE_SKILL_DIR}/phases/scan.md` | built |
 | plan | `${CLAUDE_SKILL_DIR}/phases/plan.md` | built (body blanks only) |
-| practice | `${CLAUDE_SKILL_DIR}/phases/practice.md` | built (no hints yet) |
+| practice | `${CLAUDE_SKILL_DIR}/phases/practice.md` | built |
+| hint (during practice, when asked) | `${CLAUDE_SKILL_DIR}/phases/hint.md` | built |
 | check | `${CLAUDE_SKILL_DIR}/phases/check.md` | built |
 | reveal | `${CLAUDE_SKILL_DIR}/phases/reveal.md` | built |
 | quiz | — | not built yet |
@@ -20,7 +21,7 @@ A whetstone session takes one delivery (the AI's commits since the branch's last
 2. **Plan.** It proposes body blanks; the developer accepts or picks them, or chooses instead to:
    - **waive** the delivery with a one-line reason: its commits are approved as they are and the push goes through, and the waiver is recorded;
    - **stop**: the delivery stays unapproved, so the push lock keeps refusing it until it's practised or waived.
-3. **Practice**, then **check** each blank the developer says is done, until all are solved. The developer can stop at any time; the practice worktree stays for the next session.
+3. **Practice**, then **check** each blank the developer says is done, until all are solved, giving a **hint** rung whenever they ask for one. The developer can stop at any time; the practice worktree stays for the next session.
 4. **Reveal**, once every blank is solved.
 5. **Waive**, instead of 3 and 4, if they chose it.
 6. **Finish.** Always last, even when the developer stopped, so whatever the session recorded is synced.

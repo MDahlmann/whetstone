@@ -18,6 +18,6 @@ Decides whether a blank the developer says is done is solved. Whetstone teaches;
    sh "${CLAUDE_SKILL_DIR}/scripts/practice.sh" solve <n>
    ```
 
-   It records the blank as evidence in the ledger (freehand, as no hints were used; never any code). Tell them in one line that blank `<n>` is solved and how it was checked (by the tests, or by reading).
+   It records the blank as evidence in the ledger (never any code): freehand if no hint was given, else aided, with the highest rung given by `practice.sh hint` (it knows; don't pass a rung). Tell them in one line that blank `<n>` is solved and how it was checked (by the tests, or by reading).
 
 5. **Next.** If blanks are still open, go back to waiting (practice step 5). When every blank is solved, go to the reveal (`${CLAUDE_SKILL_DIR}/phases/reveal.md`).
