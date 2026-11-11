@@ -34,7 +34,7 @@ claude plugin install whetstone@whetstone-dev
 
 ```
 sh tests/run.sh            # all tests
-sh tests/run.sh push       # only tests whose name contains "push"
+sh tests/run.sh push       # only tests whose file or test name contains "push"
 ```
 
 POSIX `sh` only, so they run on macOS and on Git for Windows' `sh`. Each test gets a temp `HOME` and a temp learning repo (`WHETSTONE_LEARNING_DIR`), so your real `~/learning` is never touched. `tests/eval-fixture.test.sh` builds the eval fixture and replays the scan-and-waive case through the scripts, so the fixture and the graders' expectations are checked on every machine.

@@ -114,6 +114,59 @@ test_a_technique_name_with_json_special_characters_is_refused() {
   assert_no_path "$WHETSTONE_LEARNING_DIR/ledger/index.json"
 }
 
+valid_json() {
+  { command -v perl >/dev/null 2>&1 && perl -MJSON::PP -e 1 2>/dev/null; } || return 0
+  perl -MJSON::PP -0777 -ne 'decode_json($_)' "$1" 2>/dev/null || fail "$1 is not valid JSON: $(cat "$1")"
+}
+
+test_evidence_is_appended_to_the_technique_without_changing_its_tier() {
+  run_init >/dev/null
+  run_ledger add "C# records" T1 >/dev/null
+  WHETSTONE_TODAY=2026-11-12 run_ledger evidence "c# Records" freehand 0 bookshelf "main@abc1234" >/dev/null
+  STATUS=$?
+  assert_ok
+  f=$(technique_file csharp-records)
+  assert_contains "$(cat "$f")" '{"date": "2026-11-12", "kind": "freehand", "repo": "bookshelf", "delivery": "main@abc1234", "rung": 0}'
+  assert_contains "$(cat "$f")" '"tier": "T1"'
+  assert_contains "$(cat "$f")" '"provisional": true'
+  valid_json "$f"
+  run_ledger evidence "C# records" aided 2 bookshelf "feature/x@def5678" >/dev/null
+  assert_contains "$(cat "$f")" '"kind": "aided", "repo": "bookshelf", "delivery": "feature/x@def5678", "rung": 2}'
+  assert_eq "$(grep -c '"date"' "$f")" "2"
+  valid_json "$f"
+}
+
+test_evidence_is_appended_to_a_hand_laid_out_evidence_list() {
+  run_init >/dev/null
+  mkdir -p "$WHETSTONE_LEARNING_DIR/ledger/techniques"
+  printf '{\n  "techniques": [\n    {"name": "LINQ", "aliases": [], "parent": null}\n  ]\n}\n' > "$WHETSTONE_LEARNING_DIR/ledger/index.json"
+  f=$(technique_file linq)
+  printf '{\n  "name": "LINQ",\n  "tier": "T2",\n  "provisional": false,\n  "claimed": "2026-10-01",\n  "prerequisites": [],\n  "evidence": [\n    {"date": "2026-10-20", "kind": "aided", "repo": "a", "delivery": "main@1", "rung": 1}\n  ],\n  "subtechniques": []\n}\n' > "$f"
+  run_ledger evidence LINQ freehand 0 b "main@2" >/dev/null
+  STATUS=$?
+  assert_ok
+  assert_eq "$(grep -c '"date"' "$f")" "2"
+  valid_json "$f"
+}
+
+test_evidence_needs_a_known_technique_and_a_valid_kind_and_rung() {
+  run_init >/dev/null
+  run_ledger add "C# records" T1 >/dev/null
+  ERR=$(run_ledger evidence "LINQ" freehand 0 r "main@1" 2>&1)
+  STATUS=$?
+  assert_status 1
+  ERR=$(run_ledger evidence "C# records" lucky 0 r "main@1" 2>&1)
+  STATUS=$?
+  assert_status 2
+  ERR=$(run_ledger evidence "C# records" aided x r "main@1" 2>&1)
+  STATUS=$?
+  assert_status 2
+  ERR=$(run_ledger evidence "C# records" aided 1 'r"' "main@1" 2>&1)
+  STATUS=$?
+  assert_status 2
+  assert_contains "$(cat "$(technique_file csharp-records)")" '"evidence": []'
+}
+
 test_the_ledger_needs_the_learning_repo() {
   ERR=$(run_ledger add "LINQ" T1 2>&1)
   STATUS=$?
