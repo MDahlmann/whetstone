@@ -25,11 +25,11 @@ A delivery's working state lives only inside the repo's `.git`, never committed 
 - `original`: the delivery's last commit, set when the practice worktree is opened. `worktree`: its absolute path. `opened`: the date.
 - `practiced`: the sha of the developer's commit once committed (or of the original/new tip if nothing of theirs ships). `rebase_onto`: the branch's new tip while a rebase waits on a conflict.
 - `blanks`: one object per blank, in the order registered:
-  `{"n": 1, "status": "open", "file": "src/Foo.cs", "technique": "<ledger name>", "rung": 0}`
+  `{"n": 1, "status": "open", "file": "src/Foo.cs", "technique": "<ledger name>", "rung": 0, "scene": "<one line>"}`
   - `n`: the blank's number. It never changes and is never reused while the delivery is open: the next blank is the highest `n` plus one.
   - `status`: `open`, then `solved`, then `mine` or `original` once the developer has chosen at the reveal.
   - `file`: path relative to the repo root. `rung`: the highest hint rung given (0 to 3).
-- `scene-<n>.md` next to it: blank n's scene, plain text.
+- `scene`: blank n's scene (see `phases/practice.md`) as one line of plain text inside the blank object, with no quotes, backslashes, backticks or `$` in it. It lives in `delivery.json` because Claude Code only lets a plain shell write create `.json` files under `.git`.
 
 ## Is a practice open?
 
@@ -58,7 +58,7 @@ Check in this order:
 1. The technique must be in the ledger (matched by name, `ledger.md`). The file must exist in the original (`git cat-file -e <original>:<file>`), relative to the repo root with no `..`.
 2. If any commit is excluded, the file must have been changed by an included commit: `git diff-tree --no-commit-id --name-only -r <included sha>` lists it for at least one included sha. Blanks come only from the AI's commits.
 3. The scene is not empty (see `phases/practice.md`).
-4. Add the blank object to `delivery.json` with the next `n` and `"status": "open"`, `"rung": 0`; write `scene-<n>.md`.
+4. Add the blank object to `delivery.json` with the next `n` and `"status": "open"`, `"rung": 0`; its `scene` is the scene.
 
 The marker for blank n is `<WORD> <n>` with the repo's marker word (`config`); the language reference says how it is written in code.
 
@@ -78,4 +78,4 @@ Rungs go up one at a time, only when the developer asks: 1 a problem-level nudge
 
 ## Resuming
 
-When the session starts and a practice is open, skip the scan and plan. Tell the developer in one line where it stopped. Blanks keep their numbers, statuses and rungs; never register them again or renumber them. Cut any open blank whose marker is missing from the worktree (the cut check says which), and hand over only the blanks still `open`. The next hint on a blank is the rung after the one already given. Continue from the stage (`session.md`).
+When the session starts and a practice is open, skip the scan and plan. Tell the developer in one line where it stopped. Blanks keep their numbers, statuses and rungs; never register them again or renumber them. Cut an open blank only if its file in the worktree is still exactly the original's (`git -C "<worktree>" diff --quiet <original> -- <file>` succeeds): a blank whose marker is gone but whose file differs has been filled by the developer, so never cut it again or touch it; it waits for "blank n done". Hand over only the blanks still `open` that are not filled. The next hint on a blank is the rung after the one already given. Continue from the stage (`session.md`).

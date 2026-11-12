@@ -2,6 +2,8 @@
 
 A whetstone session takes one delivery (the AI's commits since the branch's last approval, or since it split off) through these phases, in order. Read each phase's file when you enter that phase, not before, and follow it.
 
+**First, always, before running any git command or acting on what the developer said: do step 0 below** (read `references/practice-state.md` and find whether a practice is open). Whatever the developer's message asks depends on the saved state, and you must not guess the state from the repo's status or log.
+
 | phase | file | status |
 |---|---|---|
 | scan | `${CLAUDE_SKILL_DIR}/phases/scan.md` | built |
@@ -21,6 +23,13 @@ A whetstone session takes one delivery (the AI's commits since the branch's last
    - `reveal`: the reveal, for the solved blanks not chosen yet;
    - `finish` or `push`: the finish phase at step 1 (`push`: the commit and approval are done, so ask once before pushing, then push and close);
    - `conflict`: the finish phase at step 1, where a rebase onto the branch's new commits waits for the developer to resolve the files it lists.
+
+   **The developer's message.** What comes with `/whetstone`, or after it in the same turn, is their reply to whatever the saved state is waiting on, not a subcommand: read the state first, then apply the message to the stage before saying anything else, once:
+   - `practice`: "hint for blank n" goes to the hint phase, "blank n done" to the check; the open blanks are not handed over again;
+   - `reveal`: a choice per blank ("keep mine", "take the original for 2") is recorded (`reveal.md` step 2) and the session goes on to the finish; the reveal is not shown again. With no choice in the message, show the reveal;
+   - `finish`: a message that gives a commit message and says yes to the push is the confirmation `finish.md` step 1.2 asks for (use their wording, check it as `finishing.md` §1 says); without that, propose the message and ask;
+   - `conflict`: the message says how they resolved it or what to keep (`finishing.md` §4);
+   - no message: say where it stopped and hand over, as above.
 1. **Scan.** Always first, unless step 0 resumed. It also settles which commits are the developer's own work and stay out of the session.
 2. **Plan.** It proposes body blanks; the developer accepts or picks them, or chooses instead to:
    - **waive** the delivery with a one-line reason: its commits are approved as they are and the push goes through, and the waiver is recorded;
@@ -43,6 +52,7 @@ Load these only when a phase file says so:
 
 ## Rules for the whole session
 
+- Shell use: one simple command per Bash call where practical. Don't chain long `set -e`, `$(...)` or `&&` sequences and don't run inline scripts; that is what draws permission prompts and failures. JSON files in the learning repo (ledger, waiver lines) are written and edited with the Write and Edit tools. The delivery's working state under `.git` is out of their reach (they refuse `.git`): rewrite the whole file with one Bash call per file, `cat > <file> <<'EOF'` holding the complete JSON and nothing else in that call (not `sed -i`, which Claude Code refuses there). Keep the text of such a heredoc (and of every scene) plain: no backticks and no `$`, or the call is refused.
 - Only the developer can start a session. Ask, and wait for their answer, wherever a phase says to ask; never answer for them.
 - Nothing code-related ever enters the learning repo (ADR-0004): no code, file paths, class or method names from the delivery. Technique names describe the technique, never this code.
 - Whetstone teaches; it does not review (ADR-0005). Never comment on the quality of the AI's original.

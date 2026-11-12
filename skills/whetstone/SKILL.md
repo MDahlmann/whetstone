@@ -14,12 +14,12 @@ The developer ran `/whetstone $ARGUMENTS`. Dispatch on the first word, `$0`:
 | empty | `${CLAUDE_SKILL_DIR}/session.md`, the main whetstone session |
 | `init` | `${CLAUDE_SKILL_DIR}/init.md` |
 | `approve` | `${CLAUDE_SKILL_DIR}/approve.md` |
-| anything else | say which subcommands exist (`/whetstone`, `/whetstone init`, `/whetstone approve`) and stop. |
+| anything else | the developer's message to an open session (for example "hint for blank 1", "blank 2 done", "keep mine"): `${CLAUDE_SKILL_DIR}/session.md`, which reads the saved state and applies the message to it. With no practice open, run the session from the scan and use the message as the developer's answer wherever a phase asks something it answers (the plan, a waiver's reason). If it answers nothing, it is an unknown subcommand: say which subcommands exist (`/whetstone`, `/whetstone init`, `/whetstone approve`) and stop. |
 
 Rules for every subcommand:
 
 - Use the domain words from the project's glossary: delivery, approval, push lock, blank marker, ledger, technique, tier, provisional, scan, waiver, blank, body blank, scene, original, practice worktree, evidence.
-- You work with plain git and by writing small JSON files, with the **Bash tool** (not PowerShell). If the Bash tool isn't available, say that whetstone needs the Bash tool, and stop. Do not work out a delivery or a ledger match by reading files by hand.
+- You work with plain git in the **Bash tool** (not PowerShell). The learning repo's JSON files are written with the Write and Edit tools; the delivery's working state under `.git` with simple Bash calls (`session.md` has the shell rule). If the Bash tool isn't available, say that whetstone needs the Bash tool, and stop. Do not work out a delivery or a ledger match by reading files by hand.
 - Only three things are scripts, in `${CLAUDE_SKILL_DIR}/scripts/`: `init.sh` (init), and `approve.sh` (listing unapproved commits and recording an approval, the one format the pre-push hook also reads). Run them as `sh "<path>" ...`. Everything else is git and the file formats in the references.
 - Defaults and thresholds live in `${CLAUDE_SKILL_DIR}/references/settings.md`. Read them there; never use values from memory.
 - Never edit, delete or work around the pre-push hook, never set `core.hooksPath`, and never push with `--no-verify`.

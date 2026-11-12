@@ -6,7 +6,7 @@ Gives the developer one rung of the hint ladder on a blank, when they ask for it
 
 2. **Take the next rung.** In `delivery.json` the blank's `rung` is the highest given so far; the next is that plus one. Write it back to the blank's `rung` **before** giving the hint. Give exactly that rung, never a later one, even if the developer asks to skip ahead; they can ask again for the next. After rung 3 the ladder is used up: say so (they can keep trying, or stop for now) and give nothing more. Never go beyond rung 3 by showing more.
 
-3. **Give the rung**, in a few sentences, about this blank's problem as its scene states it (`scene-<n>.md`):
+3. **Give the rung**, in a few sentences, about this blank's problem as its scene states it (its `scene` in `delivery.json`):
    - **Rung 1, a problem-level nudge**: reframe what the blank must achieve, or point at the part of the problem they may be missing (an input that matters, a case the tests exercise, a property the result must have). No code, no API names, no steps. When the blank's technique is at T2 or above (its ledger file), rung 1 is also where its primer belongs: what the technique is for and why it exists, without how it's built.
    - **Rung 2, a structural nudge**: the shape of a solution in words: the parts it has and how they relate (for example "one pass that accumulates, then a check on the result"). Still no code and no names from the original.
    - **Rung 3, a worked example of a different instance**: a short, complete code example of the same technique applied to a clearly different problem, with different names, types and domain, that they can learn from and then transfer. It must not be the original with things renamed: a different input, output and purpose.
