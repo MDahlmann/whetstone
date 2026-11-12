@@ -8,8 +8,9 @@ Chooses the budget, ranks the candidates, proposes the blanks and gets the devel
 
 3. **Pick the candidates.** A technique is a candidate when its tier is below T3 or it is near dulling. For each, choose the kind by where its learning lies (`tier-rules.md` section 5), find one place in the delivery for it, and shape the blank by the tier (`tier-rules.md` section 1: T0 test part and core piece, T1 and T2 the core mechanism, T3 and above as T2).
    - **Structural** where the learning lies in the shape of the code and code outside the blank uses its names (section 5 says what the marker may state, when to widen to the callers, and when to fall back to a body blank). Work out the contract and any widening now; the plan names the files, never the contract's content or the design.
-   - **Body** otherwise:
-   - one method, constructor, property accessor, or lambda (such as a route handler), whose body shows the technique; the declaration stays;
+   - **Body** otherwise: one method, constructor, property accessor, or lambda (such as a route handler), whose body shows the technique; the declaration stays.
+
+   For every blank:
    - never a test, except the test part of a T0 blank, which `tier-rules.md` defines (a T0 plan says whether the test part is dropped because the original has no tests);
    - only in code the AI's commits wrote, never in code from a commit excluded at the scan as the developer's own work (the cut check in `practice-state.md` refuses it);
    - prefer code that the original's tests exercise, so the check can run them;
