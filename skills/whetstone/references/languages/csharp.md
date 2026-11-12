@@ -65,4 +65,11 @@ Where the learning is in the shape of the code (`tier-rules.md` section 5). In C
 
 ## Repairs
 
-Not built yet: how to plant a repair comes with a later phase.
+Plant a repair (`tier-rules.md` section 6) in the practice worktree before any other blank is cut:
+
+1. **Prove the tests run, on the original.** `dotnet test <solution or test project>` from the worktree root, as in "Check" above. They must build and **all pass**. If they can't run (see "Check") or any fails, there is no repair: a repair is solved when the tests pass *again*.
+2. **Plant the one bug** with the Edit tool, inside the member, as a single small change that compiles: a flipped comparison (`<=` for `<`), an off-by-one bound, an inverted `if`, a dropped `!`, swapped arguments, a removed `await` or null check, a wrong default. Change no test, no `using`, no declaration and no comment.
+3. **Prove it is caught.** Run `dotnet test` again: at least one test must fail and the build must pass. If every test still passes, undo the change and plant a different bug (at most the attempts `settings.md` gives); then drop the repair.
+4. **Mark it.** Put `// WHETSTONE <n>` on its own line directly above the member's declaration (above its attributes, if it has any), indented like the member. Set `bug` in `delivery.json`.
+
+The check later is the same `dotnet test`; tests that fail only because another blank is still open do not count against the repair.

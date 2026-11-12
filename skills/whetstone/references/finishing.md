@@ -14,6 +14,8 @@ Do this only when every blank is `mine` or `original`:
 2. **Take the original** where chosen: for each file whose blanks are all `original`, `git -C "<wt>" checkout <original> -- <file>`. If a file also holds a blank the developer keeps (`mine`), put the original's code back into that blank's place yourself with the Edit tool, exactly as the original has it, and only there.
 3. **Take the markers out**: delete every line that is only `// <WORD> <n>` (or `# <WORD> <n>`), and any such comment at the end of a line of code. Then `grep -rnE '(^|[^A-Za-z0-9_])<WORD> [0-9]+' <the files from step 1>` must find nothing.
 
+4. **A repair never ships its bug.** If the delivery has a repair blank (`kind` `repair`) and any of them is `mine`, run the original's tests on the prepared tree as the language reference says, before committing. If any fails (or they can't run now), commit nothing: tell the developer, leave everything as it is, and go to the sync. A repair taken as `original` already has the original's code (step 2); no repair is ever committed while its blank is `open`.
+
 ## 3. Commit
 
 First `git add` the new source files the developer wrote for a structural blank they kept (`mine`; see `git -C "<wt>" status --porcelain` for `??` lines; never build output, and nothing for a blank that took the original). Then `git -C "<wt>" commit -q -a -m "<message>"` (build output is untracked and never goes in). Whetstone adds no file of its own: no adapter, stub or glue. Set `practiced` to `git -C "<wt>" rev-parse HEAD`. If nothing differs from the original (every blank took the original), there is nothing to commit: say so, `practiced` is the original, and the original itself is approved and pushed.

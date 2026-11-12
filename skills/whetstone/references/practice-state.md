@@ -36,7 +36,7 @@ A delivery's working state lives only inside the repo's `.git`, never committed 
   `{"n": 1, "status": "open", "kind": "body", "file": "src/Foo.cs", "technique": "<ledger name>", "rung": 0, "scene": "<one line>"}`
   - `n`: the blank's number. It never changes and is never reused while the delivery is open: the next blank is the highest `n` plus one.
   - `status`: `open`, then `solved`, then `mine` or `original` once the developer has chosen at the reveal.
-  - `kind`: `body` or `structural` (`tier-rules.md` section 5); a blank without it is `body`. A structural blank also has `"parts": ["src/Program.cs", ...]`: the other files cut as parts of it (declarations of the same blank, or widened callers), each with the blank's marker once.
+  - `kind`: `body`, `structural` (`tier-rules.md` section 5) or `repair` (section 6); a blank without it is `body`. A repair also has `"bug": "<one plain line>"`, set when the bug is planted (no quotes, backslashes, backticks or `$`). A structural blank also has `"parts": ["src/Program.cs", ...]`: the other files cut as parts of it (declarations of the same blank, or widened callers), each with the blank's marker once.
   - `file`: path relative to the repo root (the core piece's or mechanism's file). A T0 blank with a test part also has `"tests": ["tests/FooTests.cs", ...]`: the test files whose cut test members are parts of this blank (`tier-rules.md` section 1). Every cut member in a blank, test or not, carries the blank's marker. `rung`: the highest hint rung given (0 to 3).
 - `scene`: blank n's scene (see `phases/practice.md`) as one line of plain text inside the blank object, with no quotes, backslashes, backticks or `$` in it. It lives in `delivery.json` because Claude Code only lets a plain shell write create `.json` files under `.git`.
 
@@ -81,6 +81,7 @@ The blanks are uncommitted changes on the original in the practice worktree. Bef
 3. `git -C "<worktree>" diff --name-only <original>` lists only files that hold a blank (its `file`, one of its `tests` or one of its `parts`). Untracked files (build output) never count and are never committed.
 4. If any commit is excluded: the cut removes at least one line an included commit wrote. For each hunk `git -C "<worktree>" diff -U0 <original> -- <file>` shows with removed lines (`@@ -start,len`), `git -C "<worktree>" blame --porcelain -L start,+len <original> -- <file>` names the commits; at least one must be an included sha.
 5. Build it as the language reference says. Body blanks keep the code compiling, so a failed build means the cut is wrong. A structural blank breaks the build on purpose (the plan said so): the build must fail, and only with errors about the names the blank removed (missing types, members or registrations), never a syntax error or an error in code outside the blank. A build that passes with a structural blank in means a declaration is still there: cut again. If the build can't run on this machine, say so once and go on.
+6. A repair: the build passes, and the language reference's repair proof holds (the tests passed before the bug was planted, and at least one fails with it).
 
 ## Hint rungs
 

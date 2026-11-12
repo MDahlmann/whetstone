@@ -63,6 +63,15 @@ Not all are used yet; they are fixed here so later phases read them from one pla
 | primer length | 3 to 5 sentences, for a technique and a sub-technique alike |
 | provisional settlement by the first blank | freehand: T3; confirm range (hint rungs 1 to 2): confirmed T2; hint rung 3: corrected T1 |
 
+## Repairs and T4 (rules: `tier-rules.md` sections 3b and 6)
+
+| setting | value |
+|---|---|
+| bugs planted per repair | 1 |
+| a repair is offered for a technique that is | earned (not provisional) T3 or above |
+| attempts to plant a bug that a test of the original catches | 2, then the repair is dropped |
+| T4 needs | 3 freehand solves in different deliveries, at least 1 of them a repair |
+
 ## Quiz (rules: `phases/quiz.md`, `tier-rules.md` section 4)
 
 | setting | value |

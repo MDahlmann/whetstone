@@ -11,6 +11,8 @@ Gives the developer one rung of the hint ladder on a blank, when they ask for it
    - **Rung 2, a structural nudge**: the shape of a solution in words: the parts it has and how they relate (for example "one pass that accumulates, then a check on the result"). Still no code and no names from the original.
    - **Rung 3, a worked example of a different instance**: a short, complete code example of the same technique applied to a clearly different problem, with different names, types and domain, that they can learn from and then transfer. It must not be the original with things renamed: a different input, output and purpose.
 
+   **A repair** (the blank's `kind`) has no code to write, so its rungs are: 1, which behaviour is wrong, as the failing tests show it, in words, without saying where; 2, the part of the member where the result first goes wrong, without saying what is wrong with it; 3, a worked example of a different instance: a bug of the same kind in clearly different code, found and fixed. Never state the blank's `bug`.
+
 4. **Never reveal the original**, at any rung: don't show, quote or paraphrase its code; don't use its identifiers, literals, helper names or its particular order of steps; don't say "the original does…". If a rung can't be given without giving the original away, give less, and say that the reveal will show it once the blank is solved.
 
 5. **Back to waiting** (practice step 5). The rung counts once given: the blank's evidence will be aided, at the highest rung used, however it's solved. Tell them that once, the first time they ask for a hint on a blank.

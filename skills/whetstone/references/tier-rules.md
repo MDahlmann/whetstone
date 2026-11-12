@@ -14,7 +14,7 @@ A blank's shape is the tier its technique has when the plan is made.
 | T1 | the **core mechanism**: the body of the member where the technique does its work | primer, tests visible, one stub hint |
 | T2 | the same scope as T1 | tests sealed, no stub hint; the primer is hint rung 1 |
 
-T3 and above are never proposed by the ranking unless the technique is near dulling (`settings.md`), but the developer may pick one (`phases/plan.md`). Until the dulling rules say otherwise, such a blank has the T2 shape (same scope, tests sealed, no stub hint, the primer as hint rung 1); section 3 gives it no tier change.
+T3 and above are never proposed by the ranking unless the technique is near dulling (`settings.md`), but the developer may pick one (`phases/plan.md`). Until the dulling rules say otherwise, such a blank has the T2 shape (same scope, tests sealed, no stub hint, the primer as hint rung 1); section 3 gives it no tier change (except T3 to T4). A **repair** is a different kind of blank (section 6).
 
 - **Test part (T0).** The number of core tests is in `settings.md`. Pick tests of the original that exercise the core piece's behaviour; the developer writes them back. Cut each as a body blank (`phases/practice.md` step 3) in the test file, as parts of the same blank as the core piece. **If the original has no tests for the code, drop the test part**: the T0 blank is the core piece alone, and the plan says so.
 - **Core piece (T0).** The smallest member whose body shows the technique's point, cut as a body blank.
@@ -52,7 +52,11 @@ This applies whatever the self-rating was, and it replaces 3b for this check.
 | T1 | any passed check, hints allowed (the T0 half was owned to get to T1, or claimed by a T1 rating; with this T1 mechanism, both halves are owned) | T2 |
 | T2 | a freehand solve (`kind` `freehand`) | T3 |
 | T2 | an aided solve | no change |
-| T3 or above | no rule here yet | no change |
+| T3 | a freehand solve (`kind` `freehand`, or `repair` with `rung` 0) that, counted with the technique's other evidence, makes the T4 count below | T4 |
+| T3 | any other solve (aided, or a freehand one that does not make the T4 count) | no change |
+| T4 | no rule here yet | no change |
+
+**The T4 count (`settings.md`).** Look at the technique's own evidence list, the new item included. A freehand item is `kind` `freehand`, or `kind` `repair` with `rung` 0. Count the distinct `delivery` values of the freehand items (two items of one delivery count once; the solve that earned T3 counts like any other). The count makes T4 when it reaches the number `settings.md` gives **and** at least one of those items is a repair (`kind` `repair`, `rung` 0). Three freehand solves with no repair among them leave the technique at T3; the next freehand repair then makes T4.
 
 A tier never changes on anything else: not on a waiver, not on a hint, not on a failed check, not on an unsolved blank.
 
@@ -72,7 +76,7 @@ Applied by `phases/quiz.md` step 4, once per quizzed technique (a technique that
 
 ## 5. Structural blanks
 
-A blank has one of two kinds. A **body blank** (section 1) removes the inside of a member and keeps its declaration, so the code compiles. A **structural blank** removes declarations too (types, members, the registration that wires them) and so **breaks the build until it is filled**. It stands in for the core piece (T0) or the core mechanism (T1, T2); a T0 test part stays a body blank.
+A blank has one of two kinds (a repair, section 6, is a third). A **body blank** (section 1) removes the inside of a member and keeps its declaration, so the code compiles. A **structural blank** removes declarations too (types, members, the registration that wires them) and so **breaks the build until it is filled**. It stands in for the core piece (T0) or the core mechanism (T1, T2); a T0 test part stays a body blank.
 
 **Which kind (the plan's choice, per technique).** By where the technique's learning lies:
 - in how a member behaves (an algorithm, a check, a query): body blank;
@@ -90,3 +94,21 @@ A structural blank needs code outside the blank that stays and already uses the 
 **The cut.** Whetstone deletes declarations and writes the marker with the contract under it; it never writes code of its own: no placeholder, stub, interface, adapter or glue, in the blank or anywhere else. A structural blank has no stub hint at any tier: the contract is the only comment it leaves. The plan flags every structural blank as breaking the build, and the hand-over says the build fails until it is filled.
 
 **Checking and alternatives.** A structural blank is solved when the whole solution builds with the code outside the blank unchanged and the tests that reach it pass. Any design behind the contract is accepted (shown at the reveal as an alternative). A design that changes the contract (it needs a change to the outside code or a test, renames a name the outside code uses, or changes a call shape) is not accepted as the solution: the check says which name or call shape is not met, and the blank stays open. **No adapter is ever written** to make such a design fit, by whetstone or at its suggestion. The reveal discusses that design and what it would change for the callers.
+
+## 6. Repairs
+
+A **repair** is a blank where whetstone plants one plausible bug in the original instead of removing code. The developer finds and fixes it until the original's tests pass again. It is the only blank whose evidence has `kind` `repair`, and the repair is the solve that T4 needs among its three (section 3b).
+
+**Offered when** both hold; otherwise it is neither proposed nor accepted as a pick (say why, and offer a body or structural blank for the technique):
+- the technique is an earned (not provisional) T3 or above (`settings.md`). T3 and above are never ranked in, so a repair comes from the developer's pick (`phases/plan.md`);
+- the original has **runnable tests** that exercise the member: a test project covers it and the language reference's conditions for running tests hold on this machine. Check this at the plan; the cut proves it (the language reference says how).
+
+**The planted bug.** The number of bugs `settings.md` gives: one edit inside one member of code an included commit wrote (never a test, never a second place), shaped like a mistake a developer might really make: an off-by-one or inclusive/exclusive bound, an inverted or dropped condition, a wrong operator, swapped arguments, a missing `await` or null check, a wrong default. It must compile, carry no comment or naming that gives it away, and make at least one test of the original fail. A bug no test catches is not planted. Whetstone changes nothing else in the file.
+
+**The marker and the record.** The marker `<WORD> <n>` goes on its own line directly above the member's declaration and nothing else is added: it shows where to look, not what is wrong. The blank's `bug` field in `delivery.json` holds one plain line saying what was changed ("the upper bound of the year check was made exclusive"), for the reveal. The scene says what the member must achieve and which tests exercise it, never what is wrong.
+
+**Support.** No primer and no stub hint. The tests are visible and may be run as often as the developer likes; they are how the repair is checked. Hints: `phases/hint.md`.
+
+**Solved** when the original's tests pass again with the developer's code (or, if they cannot run at the check, reading shows the same) and the planted bug is gone in essence (`phases/check.md`). The evidence item has `kind` `repair` and `rung` the highest hint rung used (0 if none); only `rung` 0 counts as freehand (section 3b).
+
+**The bug never ships.** The planted bug exists only in the practice worktree, uncommitted. A repair is never committed open: at the reveal it ends as `mine` (their fix) or `original`, and `references/finishing.md` section 2 re-runs the tests before a `mine` repair is committed.
