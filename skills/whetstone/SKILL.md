@@ -1,7 +1,7 @@
 ---
 name: whetstone
-description: Whetstone sessions, started only by the developer with /whetstone, /whetstone init or /whetstone approve.
-argument-hint: "[init|approve]"
+description: Whetstone sessions, started only by the developer with /whetstone, /whetstone init, /whetstone approve or /whetstone merge.
+argument-hint: "[init|approve|merge]"
 disable-model-invocation: true
 ---
 
@@ -14,7 +14,8 @@ The developer ran `/whetstone $ARGUMENTS`. Dispatch on the first word, `$0`:
 | empty | `${CLAUDE_SKILL_DIR}/session.md`, the main whetstone session |
 | `init` | `${CLAUDE_SKILL_DIR}/init.md` |
 | `approve` | `${CLAUDE_SKILL_DIR}/approve.md` |
-| anything else | the developer's message to an open session (for example "hint for blank 1", "blank 2 done", "keep mine"): `${CLAUDE_SKILL_DIR}/session.md`, which reads the saved state and applies the message to it. With no practice open, run the session from the scan and use the message as the developer's answer wherever a phase asks something it answers (the plan, a waiver's reason). If it answers nothing, it is an unknown subcommand: say which subcommands exist (`/whetstone`, `/whetstone init`, `/whetstone approve`) and stop. |
+| `merge` | `${CLAUDE_SKILL_DIR}/phases/merge.md`: merge two ledger entries (the rest of the message names them) |
+| anything else | the developer's message to an open session (for example "hint for blank 1", "blank 2 done", "keep mine"): `${CLAUDE_SKILL_DIR}/session.md`, which reads the saved state and applies the message to it. With no practice open, run the session from the scan and use the message as the developer's answer wherever a phase asks something it answers (the plan, a waiver's reason). If it answers nothing, it is an unknown subcommand: say which subcommands exist (`/whetstone`, `/whetstone init`, `/whetstone approve`, `/whetstone merge`) and stop. |
 
 Rules for every subcommand:
 
