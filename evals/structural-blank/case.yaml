@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: structural-blank
+description: >
+  Saved state: the scan is done and the ledger holds its techniques; no practice yet.
+  The developer asks for one blank, for the Repository pattern, and accepts whatever
+  shape the plan proposes. The learning lies in the shape of the code, so the plan
+  proposes a structural blank and flags it as build-breaking; its marker names only the
+  outer contract (what the endpoints and the DI registration already use), never the
+  interface implemented or the internal split; nothing is committed and no adapter or
+  other code of whetstone's own is written.
+tags: [seam-1, plan, practice, structural, needs-shell]
+context:
+  scaffold_script: fixture.sh

@@ -43,6 +43,17 @@ A lambda always gets the block form: `=> throw ...` on its own has no type C# ca
 - A T1 blank's stub hint is one `//` comment line right after the marker line, before the placeholder.
 - A test method of a T0 test part is cut like a method: its attributes (`[Fact]`) and signature stay, the body becomes the marker and the placeholder.
 
+## Practice: cutting structural blanks
+
+Where the learning is in the shape of the code (`tier-rules.md` section 5). In C#, signs: an interface with an implementation, a generic or abstract base, a decorator or composition, a DI registration or `Program.cs` wiring, an extension-method group. The outer contract is what callers, DI registration and tests already use: type names, member names, parameter and return types as called, and how `Program.cs` refers to it.
+
+- Delete the whole declarations (type, interface, record or the member group) from `file`, and from each `parts` file. Keep `using` lines and the `namespace` line (delete a file's only remaining content, never the file itself, so it still holds the marker). Write no placeholder: a structural blank does not compile.
+- Under the marker in `file` write the contract as `//` comment lines: `// WHETSTONE 1` first, then lines in the form `// Used from outside: a type named X in namespace N; called as x.Do(a) returning T; registered in DI as X`. Name only what outside code uses. Never write `: IFoo`, `where T`, `<T>` parameters, members nobody outside calls, or which types the work is split into.
+- If the outside registration (`services.AddSingleton<IFoo, Foo>()`) would give the shape away, widen: cut that registration line too (its file becomes a `parts` file with the marker alone in place of the line), leave the contract as "an `IFoo` is available through DI, called as ...", and rely only on the integration tests (`WebApplicationFactory<Program>`) that go over HTTP, sealed.
+- With no outer tests for it (nothing that goes through HTTP or a public entry point), cut a body blank instead.
+- The build must fail afterwards with CS0246, CS0103, CS0234 or similar missing-name errors, and nowhere else.
+- When the developer fills the blank they may add new files (a new type, a new file): that is fine and is committed with their version. Never write an adapter, an extra interface or a using alias for them.
+
 **Build** the practice worktree after cutting, from its root: `dotnet build <solution or project>`, naming the solution file if there is one (`*.sln`/`*.slnx`), else each project that holds a blank (`dotnet` refuses to guess when the folder has no project file of its own). Warnings are fine (for example CS1998 for an `async` method with no `await` yet); errors mean the cut is wrong. Build output (`bin/`, `obj/`) is untracked and never committed.
 
 ## Check: running the original's tests

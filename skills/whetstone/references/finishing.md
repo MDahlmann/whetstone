@@ -16,7 +16,7 @@ Do this only when every blank is `mine` or `original`:
 
 ## 3. Commit
 
-`git -C "<wt>" commit -q -a -m "<message>"` (tracked files only; build output is untracked and never goes in). Set `practiced` to `git -C "<wt>" rev-parse HEAD`. If nothing differs from the original (every blank took the original), there is nothing to commit: say so, `practiced` is the original, and the original itself is approved and pushed.
+First `git add` the new source files the developer wrote for a structural blank they kept (`mine`; see `git -C "<wt>" status --porcelain` for `??` lines; never build output, and nothing for a blank that took the original). Then `git -C "<wt>" commit -q -a -m "<message>"` (build output is untracked and never goes in). Whetstone adds no file of its own: no adapter, stub or glue. Set `practiced` to `git -C "<wt>" rev-parse HEAD`. If nothing differs from the original (every blank took the original), there is nothing to commit: say so, `practiced` is the original, and the original itself is approved and pushed.
 
 ## 4. The branch moved while they practised
 

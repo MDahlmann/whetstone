@@ -7,7 +7,7 @@ A whetstone session takes one delivery (the AI's commits since the branch's last
 | phase | file | status |
 |---|---|---|
 | scan | `${CLAUDE_SKILL_DIR}/phases/scan.md` | built |
-| plan | `${CLAUDE_SKILL_DIR}/phases/plan.md` | built (budget, ranking, focus, quick pass; T0 to T2 shapes) |
+| plan | `${CLAUDE_SKILL_DIR}/phases/plan.md` | built (budget, ranking, focus, quick pass; T0 to T2 shapes, body and structural blanks) |
 | practice | `${CLAUDE_SKILL_DIR}/phases/practice.md` | built |
 | hint (during practice, when asked) | `${CLAUDE_SKILL_DIR}/phases/hint.md` | built |
 | check | `${CLAUDE_SKILL_DIR}/phases/check.md` | built |
@@ -33,7 +33,7 @@ A whetstone session takes one delivery (the AI's commits since the branch's last
    - `conflict`: the message says how they resolved it or what to keep (`finishing.md` §4);
    - no message: say where it stopped and hand over, as above.
 1. **Scan.** Always first, unless step 0 resumed. It also settles which commits are the developer's own work and stay out of the session.
-2. **Plan.** It suggests a budget (small, medium or large), ranks the candidates and proposes body blanks that fit it; the developer chooses the budget and accepts or picks the blanks (the choice is recorded), or chooses instead to:
+2. **Plan.** It suggests a budget (small, medium or large), ranks the candidates and proposes body or structural blanks (a structural one flagged as build-breaking) that fit it; the developer chooses the budget and accepts or picks the blanks (the choice is recorded), or chooses instead to:
    - **waive** the delivery with a one-line reason: its commits are approved as they are and the push goes through, and the waiver is recorded;
    - **stop**: the delivery stays unapproved, so the push lock keeps refusing it until it's practised or waived.
 
