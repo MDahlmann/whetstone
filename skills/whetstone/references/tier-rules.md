@@ -19,7 +19,7 @@ T3 and above have no shape yet.
 - **Test part (T0).** The number of core tests is in `settings.md`. Pick tests of the original that exercise the core piece's behaviour; the developer writes them back. Cut each as a body blank (`phases/practice.md` step 3) in the test file, as parts of the same blank as the core piece. **If the original has no tests for the code, drop the test part**: the T0 blank is the core piece alone, and the plan says so.
 - **Core piece (T0).** The smallest member whose body shows the technique's point, cut as a body blank.
 - **Core mechanism (T1, T2).** One body blank, picked as the plan phase says. Nothing else is cut.
-- **Stub hint (T1).** The placeholder holds one extra comment line under the marker: in words, the first thing the body has to do. Not code, not the original's names. It is the only comment a cut leaves.
+- **Stub hint (T1).** The placeholder holds one extra comment line under the marker: in plain words, a short question the body starts from (for example "what makes an input acceptable here?"), not a step of the solution and not a list of the original's conditions, fields or values. No identifiers, types or API names, nothing from the original, no code. It is the only comment a cut leaves.
 - **Tests visible (T0, T1).** The scene names the tests and the developer may read them.
 - **Tests sealed (T2).** The developer may run the tests, but the scene names them only, the check reports each test's name and pass or fail and nothing more, and neither you nor the scene say what a test sets up or asserts. Tell the developer at the hand-over not to open the test files.
 

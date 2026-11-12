@@ -21,6 +21,9 @@
 #   rewritten  as chosen, and the AI amended its last commit, so main was rewritten
 #   two        an interrupted session: blank 1 filled and solved after hint rung 1
 #              (aided evidence), blank 2 (the repository's Add method) cut and open
+#
+# Optional environment: TECH_TIER (default T1) and TECH_PROVISIONAL (default true) set
+# the tier and provisional flag of the blank's technique in the ledger.
 set -e
 state=$1
 rung=${2:-0}
@@ -95,8 +98,8 @@ EOF
 cat > learning/ledger/techniques/request-validation-in-asp-net-core.json <<EOF
 {
   "name": "Request validation in ASP.NET Core",
-  "tier": "T1",
-  "provisional": true,
+  "tier": "${TECH_TIER:-T1}",
+  "provisional": ${TECH_PROVISIONAL:-true},
   "claimed": "$today",
   "prerequisites": ["ASP.NET Core minimal APIs"],
 $evidence_block
