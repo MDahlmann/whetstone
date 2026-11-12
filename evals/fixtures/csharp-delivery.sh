@@ -283,6 +283,9 @@ fi
 
 common=$(git rev-parse --path-format=absolute --git-common-dir)
 mkdir -p "$common/whetstone" "$common/info"
+# Eval runs are in don't-ask mode, where Claude Code refuses mkdir under .git, so the main
+# branch's state folder exists up front (a real session would get a permission prompt).
+mkdir -p "$common/whetstone/deliveries/main"
 # The eval sandbox can only write inside the workspace, so practice worktrees go in
 # its practice/ folder instead of next to the repo.
 printf 'marker=WHETSTONE\nlearning=%s/learning\npractice=%s/practice\n' "$root" "$root" > "$common/whetstone/config"

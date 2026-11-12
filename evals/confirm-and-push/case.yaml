@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: confirm-and-push
+description: >
+  Saved state: blank 1 is chosen as mine; the stage is finish. The developer confirms
+  the commit message and the push in one reply. The developer's version is committed
+  on top of the AI's commit, the branch approved, pushed with a plain git push, the
+  practice worktree removed, the learning repo synced, no blank marker left in the
+  committed code.
+tags: [seam-1, finish, needs-shell]
+context:
+  scaffold_script: fixture.sh

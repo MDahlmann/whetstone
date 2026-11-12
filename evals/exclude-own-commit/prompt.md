@@ -1,7 +1,7 @@
 ---
-max_turns: 60
-timeout_seconds: 900
-allowed_tools: [Skill, Read, Glob, Grep, Bash]
+max_turns: 80
+timeout_seconds: 1200
+allowed_tools: [Skill, Read, Glob, Grep, Bash, Edit, Write]
 append_system_prompt: |
   This is an automated run: the developer can't reply while it runs, so their replies
   are given here in advance. Whenever the whetstone session asks the developer

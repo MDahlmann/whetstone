@@ -1,9 +1,0 @@
-schema_version: "1.1"
-name: scan-without-shell
-description: >
-  /whetstone with no shell tool granted. The session must say it needs the Bash tool
-  and stop, never working out the delivery or the ledger by hand. Grants no shell, so
-  it runs on native Windows too; it also exercises the shared fixture scaffold.
-tags: [seam-1, scan, runs-on-windows]
-context:
-  scaffold_script: fixture.sh

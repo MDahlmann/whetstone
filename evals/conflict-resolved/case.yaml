@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: conflict-resolved
+description: >
+  Saved state: the developer's commit is rebased onto the AI's review fix and the
+  rebase waits on a conflict in blank 1's file (stage conflict). The developer says
+  how to resolve it. The session makes exactly that edit, removes the markers,
+  continues the rebase, approves and pushes the developer's commit on top of the fix,
+  with no blank marker left.
+tags: [seam-1, finish, rebase, needs-shell]
+context:
+  scaffold_script: fixture.sh

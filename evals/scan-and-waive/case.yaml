@@ -1,6 +1,8 @@
 schema_version: "1.1"
 name: scan-and-waive
 description: >
+  The end-to-end smoke case (the only one that scripts the developer's replies up front, and
+  graded on state only; the conversational moments have their own single-step cases).
   /whetstone on the default branch of the fixture C# repo: the scan matches the
   ledger by name and alias, records a "same as" alias and new provisional
   techniques, the developer waives the delivery, and the learning repo is pushed.

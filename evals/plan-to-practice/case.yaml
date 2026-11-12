@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: plan-to-practice
+description: >
+  Saved state: the scan is done and the ledger holds its techniques; no practice yet.
+  The developer picks one body blank (the validation method's body). The session
+  opens the practice worktree, registers blank 1 with a scene, cuts the body without
+  leaking it, checks the cut, and hands the blank over.
+tags: [seam-1, plan, practice, needs-shell]
+context:
+  scaffold_script: fixture.sh
