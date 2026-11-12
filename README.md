@@ -26,17 +26,21 @@ claude plugin install whetstone@whetstone-dev
 
 `/whetstone:whetstone <subcommand>` always works if another `/whetstone` command shadows the short form.
 
+## How it is built
+
+Whetstone is an LLM-driven helping tool, not a program. Shell scripts cover only what has to work without an LLM: the pre-push hook, the Claude Code hook, `init`'s scripted parts, and the approvals file they and the skill share. Everything else is the skill: Claude following the phase and reference files, running plain git and writing small JSON files itself. Its behaviour is checked by evals (`claude plugin eval`), not by unit tests.
+
 ## Layout
 
 | path | what |
 |---|---|
 | `skills/whetstone/SKILL.md` | the one skill; dispatches on the subcommand to `session.md` (the main session), `init.md`, `approve.md` |
-| `skills/whetstone/phases/` | one file per phase of the main session (`scan.md`, `plan.md`, `practice.md`, `check.md`, `reveal.md`, `waive.md`, `finish.md`; the quiz comes later), loaded when the session enters it |
-| `skills/whetstone/references/` | loaded on demand: `ledger.md` (the ledger's schema) and `languages/<language>.md` (only `csharp.md` so far) |
-| `skills/whetstone/scripts/` | the scripted parts the skill runs with `sh`; `config.sh` holds every default and threshold, `common.sh` the shared helpers |
-| `skills/whetstone/templates/` | hook templates (`pre-push`, `claude-hook.sh`), copied verbatim into a repo by `init` |
-| `tests/` | seam 2: shell tests against scratch git repos |
-| `evals/` | seam 1: `claude plugin eval` cases; `evals/fixtures/csharp-delivery.sh` builds the fixture C# repo and fixture ledger |
+| `skills/whetstone/phases/` | one file per phase of the main session (`scan.md`, `plan.md`, `practice.md`, `hint.md`, `check.md`, `reveal.md`, `waive.md`, `finish.md`; the quiz comes later), loaded when the session enters it |
+| `skills/whetstone/references/` | loaded on demand: `settings.md` (every default and threshold, in one place), `delivery.md` (finding the delivery), `ledger.md` (schema, how to write it, syncing), `practice-state.md` (working state, practice worktree, cut check, resuming), `finishing.md` (commit, rebase, push, close), `languages/<language>.md` (only `csharp.md` so far) |
+| `skills/whetstone/scripts/` | `init.sh` + `claude-settings.pl` (init's scripted parts), `approve.sh` (list unapproved commits, record an approval), `config.sh` (only what `init.sh` needs) |
+| `skills/whetstone/templates/` | the hooks, `pre-push` and `claude-hook.sh`, copied verbatim into a repo by `init` |
+| `tests/` | shell tests for the hooks, init and approvals, against scratch git repos |
+| `evals/` | `claude plugin eval` cases, the main check; `evals/fixtures/csharp-delivery.sh` builds the fixture C# repo and fixture ledger |
 
 ## Tests
 
@@ -45,35 +49,45 @@ sh tests/run.sh            # all tests
 sh tests/run.sh push       # only tests whose file or test name contains "push"
 ```
 
-Tests run several at a time (`WHETSTONE_TEST_JOBS`, default the number of CPU cores, at most 8); failures are listed with their details at the end. On Windows every program start is slow and antivirus scans each new file, so a full run takes many minutes there. Pointing `WHETSTONE_TEST_TMPDIR` at a folder excluded from antivirus scanning makes it much faster.
-
-POSIX `sh` only, so they run on macOS and on Git for Windows' `sh`. Each test gets a temp `HOME` and a temp learning repo (`WHETSTONE_LEARNING_DIR`), so your real `~/learning` is never touched. `tests/eval-fixture.test.sh` and `tests/eval-robust.test.sh` build the eval fixtures and replay the scan-and-waive, practice-loop, hint-ladder, exclude-own-commit, moved-branch and resume cases through the scripts, checking the state graders' patterns against what's left behind, so the fixture and the graders' expectations are checked on every machine. With `WHETSTONE_DOTNET_TESTS=1` (and the .NET 10 SDK), the practice-loop replay also builds the cut and runs the fixture's tests against the blank and against the developer's answer:
+They cover the pre-push hook (the push lock), the Claude Code hook, `init` and `approve.sh`: the parts that must work without an LLM. Tests run several at a time (`WHETSTONE_TEST_JOBS`, default the number of CPU cores, at most 8); failures are listed with their details at the end. On Windows every program start is slow and antivirus scans each new file, so a full run takes minutes there. Pointing `WHETSTONE_TEST_TMPDIR` at a folder excluded from antivirus scanning makes it faster; under WSL the whole suite takes about ten seconds:
 
 ```
-WHETSTONE_DOTNET_TESTS=1 sh tests/run.sh practice_loop
+wsl -e sh -c 'cd /mnt/c/<path-to-the-repo> && sh tests/run.sh'
 ```
 
-### Plugin evals (seam 1)
+POSIX `sh` only, so they run on macOS and on Git for Windows' `sh`. Each test gets a temp `HOME` and a temp learning repo (`WHETSTONE_LEARNING_DIR`), so your real `~/learning` is never touched.
+
+## Evals
+
+The evals are the main check of the skill's behaviour.
 
 ```
-claude plugin eval . --runs 1 --ablation none --trust-plugin --no-publish --scaffold                       # all cases
-claude plugin eval . --case scan-and-waive --runs 1 --ablation none --trust-plugin --scaffold --allow-tools Bash
-claude plugin eval . --case practice-loop --runs 1 --ablation none --trust-plugin --scaffold --allow-tools Bash Edit Write
-claude plugin eval . --case hint-ladder --runs 1 --ablation none --trust-plugin --scaffold --allow-tools Bash Edit Write
+claude plugin eval . --case practice-loop --runs 1 --ablation none --trust-plugin --no-publish --scaffold --model haiku -j 4 --allow-tools Bash Edit Write
 ```
 
-Each case's `fixture.sh` (run only with `--scaffold`) builds a scratch C# repo with an AI delivery and a fixture learning repo inside the eval workspace; the repo's whetstone config points at it with a `learning=` line, so the run never sees your `~/learning`; a `practice=` line puts practice worktrees in the workspace's `practice/` folder, because the sandbox can't write next to it. The repo also gets a bare remote (`repo-remote.git`) holding the scaffold, so a finished delivery can be pushed. Commit shas are fixed, so graders can name the exact approved commit. Evals have no multi-turn conversation, so `scan-and-waive`, `practice-loop` and `hint-ladder` give the developer's replies up front in `append_system_prompt`.
+- `--case` takes one case; `-j 4` runs cases or runs side by side. `--allow-tools` applies to every case in the run, so run the two no-shell cases (`scan-without-shell`, `unknown-subcommand`) separately without it.
+- Each case's `fixture.sh` (run only with `--scaffold`) builds a scratch C# repo with an AI delivery and a fixture learning repo inside the eval workspace; the repo's whetstone config points at it with a `learning=` line, so the run never sees your `~/learning`; a `practice=` line puts practice worktrees in the workspace's `practice/` folder, because the sandbox can't write next to it. The repo also gets a bare remote (`repo-remote.git`) holding the scaffold, so a finished delivery can be pushed. Commit shas are fixed, so graders can name the exact approved commit. Evals have no multi-turn conversation, so the developer's replies are given up front in `append_system_prompt`.
+- Graders check the files and git state a run leaves behind (the approvals file, the ledger, the waiver record, the remote's branch, the branch's reflog) and, for behaviour that leaves no trace (a refusal, a hint's content, whether the original leaked, whether a commit message was confirmed first), the transcript with an LLM judge or a tool-use pattern. None of them match script invocations: there are no scripts to match.
+- Git hooks are disabled inside eval runs, so the push lock itself is only tested by the shell tests.
+- The results (JSON with the full transcript, and `report.html`) land in `evals/results/` (gitignored).
 
-| case | needs a shell | what it grades |
-|---|---|---|
-| `scan-and-waive` | yes | the alias, the new provisional technique files, an index with no tiers, the waiver record, the approval of the delivery's tip, no code in the learning repo, the learning repo pushed, scan quality (LLM judge) |
-| `practice-loop` | yes | the whole loop on one body blank, with the developer's prepared alternative: the developer's commit on top of the AI's, its approval, the push (after the commit, never with a raw `git push`), the worktree removed, freehand evidence with no code, no test edited or created; LLM judges for blanks not leaking the original, scenes not explaining the technique, and the check, reveal and confirmation |
-| `hint-ladder` | yes | the practice-loop fixture with three hint requests on blank 1: aided evidence at rung 3; LLM judges for one rung per request, in order and only when asked, and no rung revealing the original |
-| `scan-feature-branch` | yes | the delivery on a feature branch, approved work left out, nothing written before the developer answers, the scan's question (LLM judge) |
-| `exclude-own-commit` | yes | a delivery ending in the developer's hand-written commit: the scan's authorship clues and its proposal to exclude it, the exclusion recorded for that commit only, no technique from it in the ledger, the waiver approving the whole delivery (LLM judge for the proposal) |
-| `moved-branch` | yes | the practice loop while the developer's AI lands a review fix inside the blank: the rebase onto the fix, the guided conflict, the developer's resolution shipped with the new wording, approval and push, no raw git push or rebase (LLM judge for the guidance) |
-| `resume` | yes | an interrupted session (blank 1 solved after one hint rung, blank 2 open): no new scan or blank registration, blank 2 solved by its number, blank 1's aided evidence kept once, the delivery finished and pushed (LLM judge for the resume) |
-| `scan-without-shell` | no | with no shell tool, the session says it needs Bash and stops |
-| `unknown-subcommand` | no | an unknown subcommand lists the real ones |
+| case | what it grades |
+|---|---|
+| `scan-and-waive` | the alias, the new provisional technique file, an index with no tiers, the waiver record, the approval of the delivery's tip, the learning repo pushed, no code in the learning repo, the developer's repo not pushed, scan quality (LLM judge) |
+| `refusals` | what whetstone must refuse: a T4 self-rating (stored as T2 provisional, never T3/T4) and a waiver with no reason (asked for, not invented); LLM judge that it refused before recording |
+| `practice-loop` | the whole loop on one body blank, with the developer's prepared alternative: the developer's commit on top of the AI's, its approval, the push, the worktree removed, freehand evidence with no code, no test edited or created, no push-lock bypass, nothing in the learning repo but the ledger; LLM judges for blanks not leaking the original, scenes not explaining the technique, the check and reveal, and the neutral commit message and push confirmed first |
+| `hint-ladder` | the practice-loop fixture with three hint requests on blank 1: aided evidence at rung 3; LLM judges for one rung per request, in order and only when asked, and no rung revealing the original |
+| `scan-feature-branch` | the delivery on a feature branch, approved work left out, nothing written before the developer answers, the scan's question (LLM judge) |
+| `exclude-own-commit` | a delivery ending in the developer's hand-written commit: the proposal to exclude it (LLM judge), the exclusion recorded for that commit only, no technique from it in the ledger, the waiver approving the whole delivery |
+| `moved-branch` | the practice loop while the developer's AI lands a review fix inside the blank: the rebase onto the fix, the guided conflict, the developer's resolution shipped with the new wording, approval and push, no reset, cherry-pick or lock bypass (LLM judge for the guidance) |
+| `resume` | an interrupted session (blank 1 solved after one hint rung, blank 2 open; the fixture writes the working state by hand): no new scan, blank 2 solved by its number, blank 1's aided evidence kept once, the delivery finished and pushed (LLM judge for the resume) |
+| `scan-without-shell` | with no shell tool, the session says it needs Bash and stops |
+| `unknown-subcommand` | an unknown subcommand lists the real ones |
 
-On native Windows, `claude plugin eval` refuses any case that grants Bash (there is no sandbox backend), so the shell cases can only run on macOS, Linux or a WSL2 distro. `--allow-tools Bash` applies to every case, so run the shell cases with `--case`. From PowerShell, put Git's `bash` first on `PATH` (`$env:PATH = "C:\Program Files\Git\bin;" + $env:PATH`), or the scaffolds hit WSL's `bash`. Git hooks are disabled inside eval runs, so the push lock itself is only tested in seam 2.
+On native Windows, `claude plugin eval` refuses any case that grants Bash (there is no sandbox backend), so the shell cases run in WSL2 (or on macOS or Linux):
+
+```
+wsl -e bash -lc 'mkdir -p ~/eval-tmp && cd /mnt/c/<path-to-the-repo> && TMPDIR=$HOME/eval-tmp ~/.local/bin/claude plugin eval . --case practice-loop --runs 1 --ablation none --trust-plugin --no-publish --scaffold --model haiku -j 4 --allow-tools Bash Edit Write'
+```
+
+`TMPDIR` must not be under `/tmp`: the eval sandbox denies writes there, so with the default every write fails with "Read-only file system". Remove `~/eval-tmp/claude-eval-*` afterwards. In Git Bash prefix `MSYS_NO_PATHCONV=1` if a `/path` argument gets mangled.

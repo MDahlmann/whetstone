@@ -18,6 +18,8 @@ The one place every default and threshold lives. Read the value here; never use 
 marker=WHETSTONE
 ```
 
+If `<common>/whetstone/config` doesn't exist, the repo isn't enabled: tell the developer to run `/whetstone init`, and stop.
+
 Two optional lines exist for eval fixtures, whose sandbox can only write inside the workspace: `learning=<dir>` (the learning repo) and `practice=<dir>` (the folder practice worktrees go in). The default marker word and the default learning repo for `init` are in `scripts/config.sh`, the only scripted settings.
 
 A **branch slug** is the branch name with every character outside `A-Za-z0-9._-` replaced by `-`.

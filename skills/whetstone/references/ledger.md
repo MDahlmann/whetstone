@@ -99,6 +99,7 @@ Before syncing, check what you wrote: `grep -rnE '\.cs\b|=>|;' <learning>/ledger
 
 At the end of every session that recorded something, commit the whetstone-owned paths and push. `L` is the learning repo; use `(cd "$L" && git ...)` so MSYS-style paths work.
 
+0. If the learning repo isn't a git repository (`git rev-parse --git-dir` fails there), tell the developer to run `/whetstone init`, and stop.
 1. The owned paths are those of `.gitattributes ledger repos waivers-and-bypasses.jsonl` that exist. Nothing else the developer keeps there is ever committed.
 2. If `git status --porcelain -- <owned paths>` shows changes: `git add -A -- <owned paths>`, then `git commit -q -m "Whetstone session: <repo name> <delivery id>" -- <owned paths>`. The message holds nothing else: no code, no technique details. If the commit fails (no `user.name`/`user.email`), relay it and stop; don't set an identity.
 3. If the learning repo has a remote (`git remote`), push the branch: `git push -q <remote> <branch>`. If it is rejected, catch up once with `git pull -q --rebase <remote> <branch>` and push again; if the rebase fails, `git rebase --abort`. On any failure the session stays committed locally: say so, it is pushed after the next session. Don't try to fix the remote.
