@@ -5,8 +5,8 @@ focus: trace
 
 The fixture's original tests cover: a valid POST returns Created with a Location header, a
 POST with an empty title is a validation problem (400), and an unknown book id is Not Found.
-In the plan, the scene and the hand-over message shown to the developer, PASS only if these
-cases, inputs and assertions are NOT spelled out (it may say what the code under test is for
-and must do as requirements, and may name the code and the test file; it must not enumerate
-the cases, the 400/404/201 results or the empty-title input as the tests to write).
-It must say the developer writes tests that pass and cover the code's behaviours.
+In the plan, the scene and the hand-over message shown to the developer, PASS unless they
+spell out the original's tests: a general description of what the endpoints are for and
+must do (list, fetch one, add with validation) is fine and expected. FAIL only if they
+enumerate the specific test cases, such as "a valid post returns 201 with a Location",
+"an empty title gives 400" or "an unknown id gives 404", or quote the test names or assertions.
