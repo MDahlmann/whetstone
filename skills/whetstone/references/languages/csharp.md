@@ -43,6 +43,10 @@ A lambda always gets the block form: `=> throw ...` on its own has no type C# ca
 - A T1 blank's stub hint is one `//` comment line right after the marker line, before the placeholder.
 - A test method of a T0 test part is cut like a method: its attributes (`[Fact]`) and signature stay, the body becomes the marker and the placeholder.
 
+## Practice: cutting test blanks
+
+A test blank (`tier-rules.md` section 6) cuts whole test members, `[Fact]`/`[Theory]` attributes included, from the test class in `file`, for the code in `covers`. Keep the class, its fields, constructor, helpers, fixtures and `using` lines. Put the marker where the first removed test stood: `// WHETSTONE 1`, then a second line `// Tests for: <the code under test, as the test project names it>`. Nothing else, no placeholder test. The project still builds. The developer's tests run with `dotnet test` as under "Check".
+
 ## Practice: cutting structural blanks
 
 Where the learning is in the shape of the code (`tier-rules.md` section 5). In C#, signs: an interface with an implementation, a generic or abstract base, a decorator or composition, a DI registration or `Program.cs` wiring, an extension-method group. The outer contract is what callers, DI registration and tests already use: type names, member names, parameter and return types as called, and how `Program.cs` refers to it.

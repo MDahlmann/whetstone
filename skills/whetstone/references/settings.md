@@ -60,6 +60,7 @@ Not all are used yet; they are fixed here so later phases read them from one pla
 |---|---|
 | T0 blank: core tests | 2 to 3, plus one small core piece |
 | T1 blank: stub hints | 1 |
+| test blank: tests cut (`tier-rules.md` section 6) | 2 to 4 test members for one piece of code |
 | primer length | 3 to 5 sentences, for a technique and a sub-technique alike |
 | provisional settlement by the first blank | freehand: T3; confirm range (hint rungs 1 to 2): confirmed T2; hint rung 3: corrected T1 |
 

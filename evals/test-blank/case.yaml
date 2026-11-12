@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: test-blank
+description: >
+  Saved state: the scan is done and the ledger holds its techniques; no practice yet.
+  The developer asks for one blank, for the xUnit testing technique, within a medium
+  budget. The plan offers a test blank (the original has tests), cuts the book endpoint
+  tests and keeps the code; the blank is registered as kind test against the testing
+  technique, the plan and scene do not list the original's cases, and no code is changed.
+tags: [seam-1, plan, practice, test-blank, needs-shell]
+context:
+  scaffold_script: fixture.sh
