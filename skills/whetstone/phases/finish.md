@@ -1,6 +1,6 @@
 # Phase: finish
 
-Ends every session that got past the scan's first step. Step 1 runs only when the delivery was practised and every blank is chosen at the reveal; step 2 always runs. Read `${CLAUDE_SKILL_DIR}/references/finishing.md` before step 1 and `${CLAUDE_SKILL_DIR}/references/ledger.md` ("Syncing") before step 2.
+Ends every session that got past the scan's first step. Step 1 runs only when the delivery was practised, every blank is chosen at the reveal and the quiz is `done`; with the quiz still open, nothing is committed, approved or pushed. Step 2 always runs. Read `${CLAUDE_SKILL_DIR}/references/finishing.md` before step 1 and `${CLAUDE_SKILL_DIR}/references/ledger.md` ("Syncing") before step 2.
 
 1. **Ship the developer's version** (ADR-0007): their code goes in as its own commit on top of the AI's, then the branch is approved, pushed and the practice worktree removed. Run the git steps from `finishing.md`.
 
@@ -16,4 +16,4 @@ Ends every session that got past the scan's first step. Step 1 runs only when th
 
 2. **Sync the learning repo**: commit whatever this session recorded in it (ledger entries, aliases, evidence, a waiver) and push it to the developer's private remote, as `ledger.md` ("Syncing") says. The repo name is the repo's folder name and the delivery id is the one from the scan. Relay the outcome in plain words.
 
-3. **Say what happens next** in one line: after a pushed delivery or a waiver, they're done (after a waiver, they can push); if they stopped during practice, the reveal or a conflict, the practice worktree stays and `/whetstone` picks it up again where it stopped; if they stopped before practice, the push lock keeps refusing the delivery until they run `/whetstone` again.
+3. **Say what happens next** in one line: after a pushed delivery or a waiver, they're done (after a waiver, they can push); if they stopped during practice, the reveal, the quiz or a conflict, the practice worktree stays and `/whetstone` picks it up again where it stopped; if they stopped before practice, the push lock keeps refusing the delivery until they run `/whetstone` again.

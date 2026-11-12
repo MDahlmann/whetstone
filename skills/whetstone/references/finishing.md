@@ -50,7 +50,7 @@ Move `<branch>` to `practiced`:
 - If the branch is checked out in a worktree (`git worktree list --porcelain`: the `worktree` line above `branch refs/heads/<branch>`), run `git -C "<that worktree>" merge -q --ff-only <practiced>`. If it fails because local changes are in the way, tell the developer: their commit is safe in the practice worktree; they clear the way and you run this again. Go to the sync.
 - Otherwise `git update-ref refs/heads/<branch> <practiced> <tip>`.
 
-Then record the approval, from the main folder: `sh "${CLAUDE_SKILL_DIR}/scripts/approve.sh" record <practiced> <branch>`. Set `practiced` in `delivery.json` if not set yet.
+The approval is recorded only once the quiz is done (`delivery.json` `quiz.status` is `done`); if it is not, record nothing. Then record the approval, from the main folder: `sh "${CLAUDE_SKILL_DIR}/scripts/approve.sh" record <practiced> <branch>`. Set `practiced` in `delivery.json` if not set yet.
 
 ## 6. Push, only after the developer's yes
 

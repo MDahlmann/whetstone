@@ -52,3 +52,11 @@ Not all are used yet; they are fixed here so later phases read them from one pla
 | T1 blank: stub hints | 1 |
 | primer length | 3 to 5 sentences, for a technique and a sub-technique alike |
 | provisional settlement by the first blank | freehand: T3; confirm range (hint rungs 1 to 2): confirmed T2; hint rung 3: corrected T1 |
+
+## Quiz (rules: `phases/quiz.md`, `tier-rules.md` section 4)
+
+| setting | value |
+|---|---|
+| quiz length | the "quiz questions" row above for the budget size, at most 5, at most one per technique |
+| quiz time limit | 5 minutes from the first question, separate from the budget |
+| follow-ups per miss | 1 |
