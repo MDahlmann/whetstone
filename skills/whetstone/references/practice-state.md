@@ -28,7 +28,7 @@ A delivery's working state lives only inside the repo's `.git`, never committed 
   `{"n": 1, "status": "open", "file": "src/Foo.cs", "technique": "<ledger name>", "rung": 0, "scene": "<one line>"}`
   - `n`: the blank's number. It never changes and is never reused while the delivery is open: the next blank is the highest `n` plus one.
   - `status`: `open`, then `solved`, then `mine` or `original` once the developer has chosen at the reveal.
-  - `file`: path relative to the repo root. `rung`: the highest hint rung given (0 to 3).
+  - `file`: path relative to the repo root (the core piece's or mechanism's file). A T0 blank with a test part also has `"tests": ["tests/FooTests.cs", ...]`: the test files whose cut test members are parts of this blank (`tier-rules.md` section 1). Every cut member in a blank, test or not, carries the blank's marker. `rung`: the highest hint rung given (0 to 3).
 - `scene`: blank n's scene (see `phases/practice.md`) as one line of plain text inside the blank object, with no quotes, backslashes, backticks or `$` in it. It lives in `delivery.json` because Claude Code only lets a plain shell write create `.json` files under `.git`.
 
 ## Is a practice open?
@@ -67,8 +67,8 @@ The marker for blank n is `<WORD> <n>` with the repo's marker word (`config`); t
 The blanks are uncommitted changes on the original in the practice worktree. Before handing over, all of this must hold; fix and recheck otherwise:
 
 1. `git -C "<worktree>" rev-parse HEAD` is the original: the practice worktree has no commits of its own.
-2. Each open blank's marker occurs in its file exactly once: `grep -cE '(^|[^A-Za-z0-9_])<WORD> <n>([^0-9]|$)' "<worktree>/<file>"` prints `1`.
-3. `git -C "<worktree>" diff --name-only <original>` lists only files that hold a blank. Untracked files (build output) never count and are never committed.
+2. Each open blank's marker occurs in its file exactly once: `grep -cE '(^|[^A-Za-z0-9_])<WORD> <n>([^0-9]|$)' "<worktree>/<file>"` prints `1`. For a blank with a test part, the same count in each of its `tests` files is the number of test members cut there (at least 1), and the T0 plan's number of tests in total.
+3. `git -C "<worktree>" diff --name-only <original>` lists only files that hold a blank (its `file` or one of its `tests`). Untracked files (build output) never count and are never committed.
 4. If any commit is excluded: the cut removes at least one line an included commit wrote. For each hunk `git -C "<worktree>" diff -U0 <original> -- <file>` shows with removed lines (`@@ -start,len`), `git -C "<worktree>" blame --porcelain -L start,+len <original> -- <file>` names the commits; at least one must be an included sha.
 5. Build it as the language reference says. Body blanks keep the code compiling, so a failed build means the cut is wrong. If the build can't run on this machine, say so once and go on.
 

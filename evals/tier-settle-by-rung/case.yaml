@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: tier-settle-by-rung
+description: >
+  Saved state: blank 1 filled in the practice worktree after hint rungs 1 and 2; its
+  technique is a provisional T1 (fixture ledger). The developer says blank 1 is done.
+  The first blank settles the provisional rating by rung (ADR-0006): rungs 1-2 confirm
+  T2. The ledger file shows T2, not provisional, with one aided item, and the session
+  announces the settlement with its evidence.
+tags: [seam-1, tiers, needs-shell]
+context:
+  scaffold_script: fixture.sh

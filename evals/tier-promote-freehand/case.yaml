@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: tier-promote-freehand
+description: >
+  Saved state: blank 1 filled in the practice worktree with no hint; its technique is
+  an earned (not provisional) T2 in the fixture ledger. The developer says blank 1 is
+  done. A freehand solve takes T2 to T3: the ledger file shows T3 with one freehand
+  item, and the session announces the change with its evidence.
+tags: [seam-1, tiers, needs-shell]
+context:
+  scaffold_script: fixture.sh

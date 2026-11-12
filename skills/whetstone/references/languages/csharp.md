@@ -40,6 +40,8 @@ A lambda always gets the block form: `=> throw ...` on its own has no type C# ca
 - Keep the lambda's parameter list exactly, types included: a route handler's parameters are its contract with the framework.
 - Write `NotImplementedException` in full if the file has no `using System;` and implicit usings are off (`<ImplicitUsings>` in the `.csproj`): `System.NotImplementedException`.
 - Indent the marker and placeholder like the code around them.
+- A T1 blank's stub hint is one `//` comment line right after the marker line, before the placeholder.
+- A test method of a T0 test part is cut like a method: its attributes (`[Fact]`) and signature stay, the body becomes the marker and the placeholder.
 
 **Build** the practice worktree after cutting, from its root: `dotnet build <solution or project>`, naming the solution file if there is one (`*.sln`/`*.slnx`), else each project that holds a blank (`dotnet` refuses to guess when the folder has no project file of its own). Warnings are fine (for example CS1998 for an `async` method with no `await` yet); errors mean the cut is wrong. Build output (`bin/`, `obj/`) is untracked and never committed.
 

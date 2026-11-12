@@ -22,5 +22,6 @@ Rules for every subcommand:
 - You work with plain git in the **Bash tool** (not PowerShell). The learning repo's JSON files are written with the Write and Edit tools; the delivery's working state under `.git` with simple Bash calls (`session.md` has the shell rule). If the Bash tool isn't available, say that whetstone needs the Bash tool, and stop. Do not work out a delivery or a ledger match by reading files by hand.
 - Only three things are scripts, in `${CLAUDE_SKILL_DIR}/scripts/`: `init.sh` (init), and `approve.sh` (listing unapproved commits and recording an approval, the one format the pre-push hook also reads). Run them as `sh "<path>" ...`. Everything else is git and the file formats in the references.
 - Defaults and thresholds live in `${CLAUDE_SKILL_DIR}/references/settings.md`. Read them there; never use values from memory.
+- Tier rules (blank shapes, primers, promotions, settlement) live in `${CLAUDE_SKILL_DIR}/references/tier-rules.md`. Load it for every ledger write; never apply tiers from memory.
 - Never edit, delete or work around the pre-push hook, never set `core.hooksPath`, and never push with `--no-verify`.
 - Never write into the learning repo by any other route than the formats in `references/ledger.md`, and never into the real `~/learning` when the run points at another learning repo (`references/settings.md` says which one).

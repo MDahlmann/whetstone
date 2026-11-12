@@ -1,0 +1,63 @@
+# Reference: the tier rules
+
+Load this file every time you write a technique's ledger file (a new technique, evidence, a tier change) and whenever a phase needs a blank's shape or a primer. Never apply the tier rules from memory. The numbers (sizes, lengths, rungs) are in `settings.md`; only the rules are here. Later tiers and rules add sections to this file.
+
+A technique's tier is read from its ledger file; a provisional tier counts as its rating until it is settled. Only the rules below change a tier, and only on evidence from a passed check.
+
+## 1. Blank shapes follow the tier
+
+A blank's shape is the tier its technique has when the plan is made.
+
+| tier | the blank | support |
+|---|---|---|
+| T0 | the **test part** (the core tests) and the **core piece** (one small core member) | primer |
+| T1 | the **core mechanism**: the body of the member where the technique does its work | primer, tests visible, one stub hint |
+| T2 | the same scope as T1 | tests sealed, no stub hint; the primer is hint rung 1 |
+
+T3 and above have no shape yet.
+
+- **Test part (T0).** The number of core tests is in `settings.md`. Pick tests of the original that exercise the core piece's behaviour; the developer writes them back. Cut each as a body blank (`phases/practice.md` step 3) in the test file, as parts of the same blank as the core piece. **If the original has no tests for the code, drop the test part**: the T0 blank is the core piece alone, and the plan says so.
+- **Core piece (T0).** The smallest member whose body shows the technique's point, cut as a body blank.
+- **Core mechanism (T1, T2).** One body blank, picked as the plan phase says. Nothing else is cut.
+- **Stub hint (T1).** The placeholder holds one extra comment line under the marker: in plain words, a short question the body starts from (for example "what makes an input acceptable here?"), not a step of the solution and not a list of the original's conditions, fields or values. No identifiers, types or API names, nothing from the original, no code. It is the only comment a cut leaves.
+- **Tests visible (T0, T1).** The scene names the tests and the developer may read them.
+- **Tests sealed (T2).** The developer may run the tests, but the scene names them only, the check reports each test's name and pass or fail and nothing more, and neither you nor the scene say what a test sets up or asserts. Tell the developer at the hand-over not to open the test files.
+
+## 2. Primers
+
+A primer is a short explanation of what the technique is for and why it exists, in the length `settings.md` gives (the same for a technique and a sub-technique). It never shows how the technique is built: no code, no pseudo-code, no steps, no API calls to make, and nothing from the original. It may lean on a C# or .NET analogy where one helps.
+
+- **T0 and T1:** give the primer at the hand-over, before the first blank. One per technique.
+- **T2 and above:** no primer at the hand-over. The same explanation is hint rung 1 (`phases/hint.md`).
+
+## 3. On a passed check
+
+Applied once per blank, when the check records its evidence (`phases/check.md` step 4), after the evidence item is appended. Take the technique's tier and provisional flag from its file as they are before this check.
+
+**3a. Provisional technique: the first blank settles it (ADR-0006).** Set `provisional` to `false` and the tier by the blank's evidence item:
+
+| the evidence item | the tier becomes |
+|---|---|
+| freehand (`rung` 0) | T3 |
+| aided, `rung` in the confirm range of `settings.md` (1 to 2) | T2, confirmed |
+| aided, `rung` 3 | T1, corrected |
+
+This applies whatever the self-rating was, and it replaces 3b for this check.
+
+**3b. Earned tier.** Exactly one step, never two for one check:
+
+| now at | evidence | the tier becomes |
+|---|---|---|
+| T0 | any passed check | T1 |
+| T1 | any passed check, hints allowed (the T0 half was owned to get to T1, or claimed by a T1 rating; with this T1 mechanism, both halves are owned) | T2 |
+| T2 | a freehand solve (`kind` `freehand`) | T3 |
+| T2 | an aided solve | no change |
+| T3 or above | no rule here yet | no change |
+
+A tier never changes on anything else: not on a waiver, not on a hint, not on a failed check, not on an unsolved blank.
+
+**3c. Write and announce.** Write the new `tier` and `provisional` into the technique's file with the Edit tool (the evidence stays as appended). Then tell the developer in the session, once, a notice that states the change and the evidence it rests on, in this form:
+
+`Tier: <technique> T2 -> T3 (freehand solve of blank 1, no hint)`
+
+For a settlement, say it is settled and by what: `Tier: <technique> provisional T1 -> confirmed T2 (first blank solved with hint rung 2)`. Say it even when the tier stays the same (a confirmed T2). When 3a and 3b change nothing, say nothing about tiers.
