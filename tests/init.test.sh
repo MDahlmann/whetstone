@@ -13,12 +13,12 @@ test_init_installs_the_pre_push_hook_verbatim_from_the_template() {
 
 test_init_uses_WHETSTONE_as_the_default_marker_word() {
   run_init >/dev/null
-  assert_eq "$(sh "$SCRIPTS/repo-config.sh" marker)" "WHETSTONE"
+  assert_eq "$(repo_marker)" "WHETSTONE"
 }
 
 test_init_records_the_chosen_marker_word() {
   run_init --marker PRACTICE >/dev/null
-  assert_eq "$(sh "$SCRIPTS/repo-config.sh" marker)" "PRACTICE"
+  assert_eq "$(repo_marker)" "PRACTICE"
 }
 
 test_init_rejects_a_marker_that_is_not_a_single_word() {
@@ -90,7 +90,7 @@ test_init_without_the_lock_when_hooks_path_is_set_enables_the_rest() {
   assert_ok
   assert_no_path "$(git rev-parse --git-common-dir)/hooks/pre-push"
   assert_no_path .husky
-  assert_eq "$(sh "$SCRIPTS/repo-config.sh" marker)" "WHETSTONE"
+  assert_eq "$(repo_marker)" "WHETSTONE"
   assert_file "$WHETSTONE_LEARNING_DIR/repos/work.json"
 }
 
