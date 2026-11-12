@@ -7,7 +7,7 @@ A whetstone session takes one delivery (the AI's commits since the branch's last
 | phase | file | status |
 |---|---|---|
 | scan | `${CLAUDE_SKILL_DIR}/phases/scan.md` | built |
-| plan | `${CLAUDE_SKILL_DIR}/phases/plan.md` | built (T0 to T2 shapes) |
+| plan | `${CLAUDE_SKILL_DIR}/phases/plan.md` | built (budget, ranking, focus, quick pass; T0 to T2 shapes) |
 | practice | `${CLAUDE_SKILL_DIR}/phases/practice.md` | built |
 | hint (during practice, when asked) | `${CLAUDE_SKILL_DIR}/phases/hint.md` | built |
 | check | `${CLAUDE_SKILL_DIR}/phases/check.md` | built |
@@ -31,9 +31,11 @@ A whetstone session takes one delivery (the AI's commits since the branch's last
    - `conflict`: the message says how they resolved it or what to keep (`finishing.md` §4);
    - no message: say where it stopped and hand over, as above.
 1. **Scan.** Always first, unless step 0 resumed. It also settles which commits are the developer's own work and stay out of the session.
-2. **Plan.** It proposes body blanks; the developer accepts or picks them, or chooses instead to:
+2. **Plan.** It suggests a budget (small, medium or large), ranks the candidates and proposes body blanks that fit it; the developer chooses the budget and accepts or picks the blanks (the choice is recorded), or chooses instead to:
    - **waive** the delivery with a one-line reason: its commits are approved as they are and the push goes through, and the waiver is recorded;
    - **stop**: the delivery stays unapproved, so the push lock keeps refusing it until it's practised or waived.
+
+   When every technique is T3 or above and none is near dulling, the plan is a **quick pass**: no blanks, the delivery is approved and the session goes on to the finish phase's sync.
 3. **Practice**, then **check** each blank the developer says is done, until all are solved, giving a **hint** rung whenever they ask for one. The developer can stop at any time (or the session can be cut off); the practice worktree and its state stay, and the next `/whetstone` resumes at step 0.
 4. **Reveal**, once every blank is solved.
 5. **Waive**, instead of 3 and 4, if they chose it.

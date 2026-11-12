@@ -17,6 +17,8 @@ A delivery's working state lives only inside the repo's `.git`, never committed 
   "opened": null,
   "practiced": null,
   "rebase_onto": null,
+  "budget": null,
+  "choice": null,
   "blanks": []
 }
 ```
@@ -24,6 +26,7 @@ A delivery's working state lives only inside the repo's `.git`, never committed 
 - Created at the scan (`branch`, `id`, `commits`, `excluded`). Each scan refreshes those four and keeps the rest.
 - `original`: the delivery's last commit, set when the practice worktree is opened. `worktree`: its absolute path. `opened`: the date.
 - `practiced`: the sha of the developer's commit once committed (or of the original/new tip if nothing of theirs ships). `rebase_onto`: the branch's new tip while a rebase waits on a conflict.
+- `budget`, `choice`: the developer's decision at the plan (`phases/plan.md` step 7): `budget` is `small`, `medium` or `large`; `choice` is `accepted` (the proposed plan as shown), `picked` (they changed the blanks) or `quick-pass` (nothing needed practice; no budget). Both `null` until then; a file without them counts as `null`.
 - `blanks`: one object per blank, in the order registered:
   `{"n": 1, "status": "open", "file": "src/Foo.cs", "technique": "<ledger name>", "rung": 0, "scene": "<one line>"}`
   - `n`: the blank's number. It never changes and is never reused while the delivery is open: the next blank is the highest `n` plus one.

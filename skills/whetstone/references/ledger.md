@@ -10,7 +10,7 @@ Everything about the developer lives in the learning repo (`settings.md` says wh
     index.json                 every technique's name, aliases and parent
     techniques/<slug>.json     one file per technique: tier, provisional state, prerequisites, evidence
   waivers-and-bypasses.jsonl   one JSON object per line
-  repos/<repo>.json            the repos whetstone is enabled in (written by init)
+  repos/<repo>.json            the repos whetstone is enabled in (written by init), and each repo's focus
 ```
 
 ## Names and slugs
@@ -48,6 +48,7 @@ One file per technique, named after the slug of its `name`:
   "claimed": "2026-11-11",
   "prerequisites": ["Dependency injection in ASP.NET Core"],
   "evidence": [],
+  "appearances": [],
   "subtechniques": []
 }
 ```
@@ -57,6 +58,7 @@ One file per technique, named after the slug of its `name`:
 - `claimed`: the date of the self-rating.
 - `prerequisites`: techniques to know first, by ledger name where the ledger has them.
 - `evidence`: what passed checks produced (below).
+- `appearances`: times the technique occurred in a delivery without getting a blank (below). A file without the field has none; add it when you first record one.
 
 ## Writing the ledger
 
@@ -78,7 +80,29 @@ One file per technique, named after the slug of its `name`:
 
 `kind` is `freehand` (no hint, `rung` 0), `aided` (any hint; `rung` is the highest used), `repair` or `quiz`. `repo` is the repo's name, `delivery` the delivery id. Keep the file valid JSON; append, never edit or remove earlier items. Then apply `tier-rules.md` section 3 to the same file.
 
-The index never gets a tier, evidence or prerequisites.
+The index never gets a tier, evidence, appearances or prerequisites.
+
+**Record an appearance** (a technique the scan found in a delivery that got no blank or quiz question; `phases/plan.md` says when). Add one item to the technique's `appearances`, one item per line, unless an item with this delivery id and repo is there already:
+
+```json
+{"date": "2026-11-11", "repo": "bookshelf", "delivery": "main@af942ae"}
+```
+
+An appearance counts for priority only while its `date` is within the appearance window of `settings.md` (90 days): it counts when `date` is on or after `date -u -d "90 days ago" +%F` (on macOS `date -u -v-90d +%F`). Older items stay in the file and are ignored. An appearance never changes a tier.
+
+## `repos/<repo>.json`: focus
+
+Besides `name` and `enabled` (written by init), the file holds the repo's **focus**: up to the focus limit of `settings.md` (3) techniques the developer wants practised first in this repo. Keep one entry per line:
+
+```json
+{
+  "name": "bookshelf",
+  "enabled": "2026-11-01",
+  "focus": ["Repository pattern", "C# records"]
+}
+```
+
+`focus` lists ledger names (the technique must be in the ledger); no field means no focus. Only the developer sets it ("focus on X", "drop X from the focus", in any session): add or remove the name with the Edit tool. If it would make more than the limit, say so and ask which to drop; never choose for them. Whetstone never changes the focus on its own.
 
 ## `waivers-and-bypasses.jsonl`
 

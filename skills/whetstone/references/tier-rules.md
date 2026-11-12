@@ -14,7 +14,7 @@ A blank's shape is the tier its technique has when the plan is made.
 | T1 | the **core mechanism**: the body of the member where the technique does its work | primer, tests visible, one stub hint |
 | T2 | the same scope as T1 | tests sealed, no stub hint; the primer is hint rung 1 |
 
-T3 and above have no shape yet.
+T3 and above are never proposed by the ranking unless the technique is near dulling (`settings.md`), but the developer may pick one (`phases/plan.md`). Until the dulling rules say otherwise, such a blank has the T2 shape (same scope, tests sealed, no stub hint, the primer as hint rung 1); section 3 gives it no tier change.
 
 - **Test part (T0).** The number of core tests is in `settings.md`. Pick tests of the original that exercise the core piece's behaviour; the developer writes them back. Cut each as a body blank (`phases/practice.md` step 3) in the test file, as parts of the same blank as the core piece. **If the original has no tests for the code, drop the test part**: the T0 blank is the core piece alone, and the plan says so.
 - **Core piece (T0).** The smallest member whose body shows the technique's point, cut as a body blank.
