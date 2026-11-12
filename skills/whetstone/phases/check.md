@@ -22,6 +22,6 @@ Decides whether a blank the developer says is done is solved. Whetstone teaches;
    - apply the tier rules to the technique's file, as `tier-rules.md` section 3 says (load it now; settle a provisional technique, or promote on the stated evidence only), and announce any tier change as a notice with its evidence;
    - set the blank's `status` to `solved` in `delivery.json`.
 
-   Tell them in one line that blank `<n>` is solved and how it was checked (by the tests, or by reading), then the tier notice if there is one. A T0 blank is solved when its core piece and its test part both hold: the tests they wrote pass and pin the behaviour the scene lists (judge by reading, since the original's tests are not theirs). At a T2 blank, tests are reported by name and pass or fail only.
+   Tell them in one line that blank `<n>` is solved and how it was checked (by the tests, or by reading), then the tier notice if there is one. A T0 blank is solved when its core piece and its test part both hold: the tests they wrote pass and pin the behaviour the scene lists (judge by reading, since the original's tests are not theirs). At a blank of T2 or above, tests are reported by name and pass or fail only.
 
 5. **Next.** If blanks are still open, go back to waiting (practice step 5). When every blank is solved, go to the reveal (`${CLAUDE_SKILL_DIR}/phases/reveal.md`).
