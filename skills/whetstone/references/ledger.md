@@ -56,13 +56,14 @@ One file per technique, named after the slug of its `name`:
 - `tier`: `T0` to `T4`. Only entries without sub-techniques hold a tier: a technique that has sub-techniques has no `tier`, `provisional` or `claimed` of its own (see "Sub-techniques"). Appending evidence does not change `tier` by itself; `tier-rules.md` ("On a passed check") decides promotions and settlements, and is the only thing that edits `tier` or flips `provisional` after the technique is added.
 - `provisional`: `true` while the tier is the developer's own rating, not yet confirmed by a blank.
 - `claimed`: the date of the self-rating.
+- `dulled`: optional, the due date of the entry's latest dulling (`tier-rules.md` section 9); absent until it first dulls. It is written only by dulling (and kept by a merge), and is a date, nothing else.
 - `prerequisites`: techniques to know first, by ledger name where the ledger has them. Each entry, sub-technique or not, keeps its own list, as recorded at the scan.
 - `evidence`: what passed checks produced (below).
 - `appearances`: times the technique occurred in a delivery without getting a blank (below). A file without the field has none; add it when you first record one.
 
 ## Sub-techniques
 
-A technique starts with none. Its `subtechniques` list holds one **entry** per sub-technique, with the same fields and the same evidence, appearances and misses items as a technique file (name, `tier`, `provisional`, `claimed`, `prerequisites`, `evidence`, `appearances`, and `misses` once there is one), written the same way, one item per line:
+A technique starts with none. Its `subtechniques` list holds one **entry** per sub-technique, with the same fields and the same evidence, appearances and misses items as a technique file (name, `tier`, `provisional`, `claimed`, `prerequisites`, `evidence`, `appearances`, and `misses` and `dulled` once there is one), written the same way, one item per line:
 
 ```json
 "subtechniques": [
@@ -80,7 +81,7 @@ A technique starts with none. Its `subtechniques` list holds one **entry** per s
 
 `phases/merge.md` says when. The result is written as follows; `tier-rules.md` section 8 gives the tier. The entry that stays is the **survivor**, the other the **absorbed** entry; both are top-level techniques without sub-techniques, or two sub-techniques of the same parent.
 1. Survivor's `evidence`: both lists, sorted by `date` (a tie keeps the survivor's first), an identical item (same fields) that is in both kept once. Same for `appearances` (an item is a duplicate when its `delivery` and `repo` are equal) and `misses`.
-2. `prerequisites`: the union by slug, never the survivor's own name. `claimed`: the earlier date of the two, when the merged entry is provisional.
+2. `prerequisites`: the union by slug, never the survivor's own name. `claimed`: the earlier date of the two, when the merged entry is provisional. `dulled`: the later of the two, if either has one.
 3. `tier` and `provisional`: as `tier-rules.md` section 8 says.
 4. Index: the survivor's `aliases` gain the absorbed entry's name and its aliases (skip any that match the survivor already); remove the absorbed entry's line.
 5. The absorbed entry goes: delete its file (a top-level technique), or remove it from the parent's `subtechniques`. In every other technique file and sub-technique entry, a prerequisite naming the absorbed entry becomes the survivor's name (once, no duplicate), and nothing else in those files changes.
