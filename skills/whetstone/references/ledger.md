@@ -52,13 +52,15 @@ One file per technique, named after the slug of its `name`:
 }
 ```
 
-- `tier`: `T0` to `T4`. Only entries without sub-techniques hold a tier. Evidence does not change `tier` here; the tier rules decide promotions.
+- `tier`: `T0` to `T4`. Only entries without sub-techniques hold a tier. Appending evidence does not change `tier` by itself; `tier-rules.md` ("On a passed check") decides promotions and settlements, and is the only thing that edits `tier` or flips `provisional` after the technique is added.
 - `provisional`: `true` while the tier is the developer's own rating, not yet confirmed by a blank.
 - `claimed`: the date of the self-rating.
 - `prerequisites`: techniques to know first, by ledger name where the ledger has them.
 - `evidence`: what passed checks produced (below).
 
 ## Writing the ledger
+
+**Before any write to a technique file, read `${CLAUDE_SKILL_DIR}/references/tier-rules.md`** and apply it; never decide a tier from memory.
 
 **Add a new technique** (the developer chose "new" and rated it):
 1. The rating is `T0`, `T1` or `T2`. **Refuse `T3` and `T4`**: a self-rating is at most T2 and always provisional (ADR-0006); higher tiers are earned through blanks. Say so and ask for a rating again. Never rate on the developer's behalf.
@@ -74,7 +76,7 @@ One file per technique, named after the slug of its `name`:
 {"date": "2026-11-11", "kind": "aided", "repo": "bookshelf", "delivery": "main@af942ae", "rung": 1}
 ```
 
-`kind` is `freehand` (no hint, `rung` 0), `aided` (any hint; `rung` is the highest used), `repair` or `quiz`. `repo` is the repo's name, `delivery` the delivery id. Keep the file valid JSON; append, never edit or remove earlier items.
+`kind` is `freehand` (no hint, `rung` 0), `aided` (any hint; `rung` is the highest used), `repair` or `quiz`. `repo` is the repo's name, `delivery` the delivery id. Keep the file valid JSON; append, never edit or remove earlier items. Then apply `tier-rules.md` section 3 to the same file.
 
 The index never gets a tier, evidence or prerequisites.
 

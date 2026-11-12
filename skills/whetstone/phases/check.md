@@ -14,8 +14,9 @@ Decides whether a blank the developer says is done is solved. Whetstone teaches;
 
 4. **Record the solve**, only when it passed, and only if the blank is still `open` (solving again records nothing):
    - append one evidence item to the blank's technique in the ledger (`ledger.md`): `kind` `freehand` with `rung` 0 if no hint was given, else `aided` with the blank's `rung` from `delivery.json` (the highest given; you don't pass it, you read it). `repo` and `delivery` are the repo's name and the delivery id. No code, no file path, no names from the delivery in it;
+   - apply the tier rules to the technique's file, as `tier-rules.md` section 3 says (load it now; settle a provisional technique, or promote on the stated evidence only), and announce any tier change as a notice with its evidence;
    - set the blank's `status` to `solved` in `delivery.json`.
 
-   Tell them in one line that blank `<n>` is solved and how it was checked (by the tests, or by reading).
+   Tell them in one line that blank `<n>` is solved and how it was checked (by the tests, or by reading), then the tier notice if there is one. A T0 blank is solved when its core piece and its test part both hold: the tests they wrote pass and pin the behaviour the scene lists (judge by reading, since the original's tests are not theirs). At a T2 blank, tests are reported by name and pass or fail only.
 
 5. **Next.** If blanks are still open, go back to waiting (practice step 5). When every blank is solved, go to the reveal (`${CLAUDE_SKILL_DIR}/phases/reveal.md`).

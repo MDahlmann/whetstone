@@ -43,3 +43,12 @@ Not all are used yet; they are fixed here so later phases read them from one pla
 | focus | at most 3 techniques per repo |
 | self-rating | T0 to T2 at most, always provisional (ADR-0006) |
 | hint ladder | 3 rungs |
+
+## Blank shapes, primers and settlement (rules: `tier-rules.md`)
+
+| setting | value |
+|---|---|
+| T0 blank: core tests | 2 to 3, plus one small core piece |
+| T1 blank: stub hints | 1 |
+| primer length | 3 to 5 sentences, for a technique and a sub-technique alike |
+| provisional settlement by the first blank | freehand: T3; confirm range (hint rungs 1 to 2): confirmed T2; hint rung 3: corrected T1 |

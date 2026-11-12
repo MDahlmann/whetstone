@@ -7,7 +7,7 @@ A whetstone session takes one delivery (the AI's commits since the branch's last
 | phase | file | status |
 |---|---|---|
 | scan | `${CLAUDE_SKILL_DIR}/phases/scan.md` | built |
-| plan | `${CLAUDE_SKILL_DIR}/phases/plan.md` | built (body blanks only) |
+| plan | `${CLAUDE_SKILL_DIR}/phases/plan.md` | built (T0 to T2 shapes) |
 | practice | `${CLAUDE_SKILL_DIR}/phases/practice.md` | built |
 | hint (during practice, when asked) | `${CLAUDE_SKILL_DIR}/phases/hint.md` | built |
 | check | `${CLAUDE_SKILL_DIR}/phases/check.md` | built |
@@ -44,6 +44,7 @@ A whetstone session takes one delivery (the AI's commits since the branch's last
 Load these only when a phase file says so:
 
 - `${CLAUDE_SKILL_DIR}/references/settings.md`: where things live, and every default and threshold.
+- `${CLAUDE_SKILL_DIR}/references/tier-rules.md`: blank shapes by tier, primers, promotions and provisional settlement. Load it for every ledger write, and in the plan and practice phases.
 - `${CLAUDE_SKILL_DIR}/references/delivery.md`: the git commands that find the delivery, and excluded commits.
 - `${CLAUDE_SKILL_DIR}/references/ledger.md`: the ledger's files, schema and how to write them, and syncing the learning repo.
 - `${CLAUDE_SKILL_DIR}/references/practice-state.md`: the delivery's working state, the practice worktree, the cut check, hint rungs, resuming.
@@ -56,6 +57,6 @@ Load these only when a phase file says so:
 - Only the developer can start a session. Ask, and wait for their answer, wherever a phase says to ask; never answer for them.
 - Nothing code-related ever enters the learning repo (ADR-0004): no code, file paths, class or method names from the delivery. Technique names describe the technique, never this code.
 - Whetstone teaches; it does not review (ADR-0005). Never comment on the quality of the AI's original.
-- Whetstone never writes, edits or removes tests.
+- Whetstone never writes, edits or removes tests, except that a T0 blank's test part cuts the bodies of a few of the original's tests in the practice worktree for the developer to write back (`tier-rules.md`).
 - Never show, quote or paraphrase the original's code for a blank before the reveal.
 - The only push of the developer's repo is `git push` in the finish phase, after the developer has said yes to the commit message and the push. Never push earlier, never with `--no-verify` or `--force`.

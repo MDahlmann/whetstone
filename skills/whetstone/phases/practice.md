@@ -1,6 +1,6 @@
 # Phase: practice
 
-Opens the practice worktree, cuts the accepted blanks into it, and hands them to the developer with their scenes. Read `${CLAUDE_SKILL_DIR}/references/practice-state.md` first, and the language reference's "Practice" section (for C#, `${CLAUDE_SKILL_DIR}/references/languages/csharp.md`) before step 3.
+Opens the practice worktree, cuts the accepted blanks into it, and hands them to the developer with their scenes. Read `${CLAUDE_SKILL_DIR}/references/tier-rules.md` and `${CLAUDE_SKILL_DIR}/references/practice-state.md` first, and the language reference's "Practice" section (for C#, `${CLAUDE_SKILL_DIR}/references/languages/csharp.md`) before step 3.
 
 1. **Open the practice worktree** as `practice-state.md` says ("Opening the practice worktree"): a separate worktree next to the repo, **never under the learning repo**, at a detached HEAD on the original. The main folder stays as it is, so the developer's AI can carry on there. Work only inside the practice worktree from now on; never edit the main folder.
    - If a practice is already open, the session is resuming: the blanks in `delivery.json` are already registered with their numbers; never register them again. Cut an open blank only if its file is still exactly the original's (`practice-state.md`, "Resuming"); one the developer has already filled stays as it is (step 3), register only blanks of the plan that aren't there yet, then go to step 5 and hand over only the blanks still `open`.
@@ -10,12 +10,13 @@ Opens the practice worktree, cuts the accepted blanks into it, and hands them to
 
    **The scene** is a few sentences on what the delivery is for, where this blank fits, what depends on it (its callers, and the tests that exercise it, by name), and what it must achieve: its inputs, outputs and observable behaviour, stated as requirements. It never explains the technique or how to build it: no API names to use, no steps, no pseudo-code, no hints at the original's approach. Don't quote or paraphrase the original's body.
 
-3. **Cut each blank** in the practice worktree with the Edit tool: replace the body with the blank marker and the smallest placeholder that compiles, exactly as the language reference shows. The declaration stays exactly as it was. Remove the whole body, comments inside it included; leave nothing that hints at the original (no leftover statements, variable names, or comments describing the steps). Don't touch any other code, and never touch tests.
+3. **Cut each blank** in the practice worktree with the Edit tool, in the shape of its technique's tier (`tier-rules.md` section 1): replace the body with the blank marker and the smallest placeholder that compiles, exactly as the language reference shows. The declaration stays exactly as it was. Remove the whole body, comments inside it included; leave nothing that hints at the original (no leftover statements, variable names, or comments describing the steps). The one comment allowed is a T1 blank's stub hint, as `tier-rules.md` defines it. A T0 blank also cuts the bodies of its test part's tests the same way, each with the blank's marker, and its `tests` list in `delivery.json` names their files. Don't touch any other code, and never touch tests other than a T0 test part.
 
 4. **Check the cut** as `practice-state.md` says ("Checking the cut"), including the build the language reference describes; fix and check again until it passes.
 
 5. **Hand the blanks over** in one message:
-   - the practice worktree's path, to open in their editor; they may build and run the tests there as often as they like;
+   - the **primer** for each blank whose technique is at T0 or T1, as `tier-rules.md` section 2 says (no primer at T2 and above: it is hint rung 1). Primers show no implementation;
+   - the practice worktree's path, to open in their editor; they may build and run the tests there as often as they like. At T2 the tests are sealed: they run them but don't open the test files, and the check reports names and pass or fail only;
    - each blank: its number, its file and member, and its scene;
    - the deal: the original is one `git show` away, and in the main folder, but they agree not to look until their blanks are solved; it is revealed afterwards;
    - to tell you when a blank is done ("blank 1 done"), to ask for a hint on a blank by its number ("hint for blank 1"; any hint makes that blank's evidence aided), or to stop for now (the worktree stays for next time).
