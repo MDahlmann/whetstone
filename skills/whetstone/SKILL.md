@@ -19,7 +19,8 @@ The developer ran `/whetstone $ARGUMENTS`. Dispatch on the first word, `$0`:
 Rules for every subcommand:
 
 - Use the domain words from the project's glossary: delivery, approval, push lock, blank marker, ledger, technique, tier, provisional, scan, waiver, blank, body blank, scene, original, practice worktree, evidence.
-- Run the scripts with the **Bash tool** (not PowerShell), always as `sh "<path>"` with the path quoted. The scripts live in `${CLAUDE_SKILL_DIR}/scripts/`. If the Bash tool isn't available, say that whetstone needs it to run its scripts, and stop. Never work out by hand what a script would have done.
-- Defaults and thresholds live in `${CLAUDE_SKILL_DIR}/scripts/config.sh`. Read them there; never use values from memory.
-- Never edit, delete or work around the pre-push hook, and never set `core.hooksPath`.
-- Never edit files in the learning repo (`~/learning`) directly; the scripts write them.
+- You work with plain git and by writing small JSON files, with the **Bash tool** (not PowerShell). If the Bash tool isn't available, say that whetstone needs the Bash tool, and stop. Do not work out a delivery or a ledger match by reading files by hand.
+- Only three things are scripts, in `${CLAUDE_SKILL_DIR}/scripts/`: `init.sh` (init), and `approve.sh` (listing unapproved commits and recording an approval, the one format the pre-push hook also reads). Run them as `sh "<path>" ...`. Everything else is git and the file formats in the references.
+- Defaults and thresholds live in `${CLAUDE_SKILL_DIR}/references/settings.md`. Read them there; never use values from memory.
+- Never edit, delete or work around the pre-push hook, never set `core.hooksPath`, and never push with `--no-verify`.
+- Never write into the learning repo by any other route than the formats in `references/ledger.md`, and never into the real `~/learning` when the run points at another learning repo (`references/settings.md` says which one).

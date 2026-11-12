@@ -1,0 +1,43 @@
+# Reference: settings and thresholds
+
+The one place every default and threshold lives. Read the value here; never use one from memory, and never repeat one in another file.
+
+## Where things are
+
+| what | where |
+|---|---|
+| the repo's shared git dir | `git rev-parse --path-format=absolute --git-common-dir` (call it `<common>`) |
+| whetstone's per-repo state | `<common>/whetstone/`: `config`, `approvals`, `claude-hook.sh`, `deliveries/<branch slug>/` |
+| the repo's name | the name of the main folder, i.e. the folder that holds `<common>` (`basename "$(dirname "<common>")"`) |
+| the learning repo | `$WHETSTONE_LEARNING_DIR` if set, else the `learning=` line in `<common>/whetstone/config`, else `$HOME/learning` |
+| today's date | `date -u +%F` (UTC, `YYYY-MM-DD`) |
+
+`<common>/whetstone/config` is `key=value` lines written by `init`:
+
+```
+marker=WHETSTONE
+```
+
+Two optional lines exist for eval fixtures, whose sandbox can only write inside the workspace: `learning=<dir>` (the learning repo) and `practice=<dir>` (the folder practice worktrees go in). The default marker word and the default learning repo for `init` are in `scripts/config.sh`, the only scripted settings.
+
+A **branch slug** is the branch name with every character outside `A-Za-z0-9._-` replaced by `-`.
+
+## Planning
+
+- A plan has at most **3** blanks, at most one per technique (until budgets and ranking exist).
+
+## Thresholds (spec #1)
+
+Not all are used yet; they are fixed here so later phases read them from one place.
+
+| setting | value |
+|---|---|
+| budget small / medium / large | 15 / 30 / 60 minutes |
+| quiz questions for small / medium / large | 3 / 4 / 5 |
+| dulling: T2 / T3 / T4 | 14 / 21 / 60 days without new evidence |
+| provisional T2 dulls to provisional T1 after | 14 days from the claim |
+| touch-ups are offered in | the last third of the dulling window |
+| appearances count for | 90 days |
+| focus | at most 3 techniques per repo |
+| self-rating | T0 to T2 at most, always provisional (ADR-0006) |
+| hint ladder | 3 rungs |

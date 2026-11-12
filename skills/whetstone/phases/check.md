@@ -2,7 +2,7 @@
 
 Decides whether a blank the developer says is done is solved. Whetstone teaches; it does not review (ADR-0005): the original is the authority on what the code must do, not the only way to do it. Read the language reference's "Check" section before step 2.
 
-1. **Read their code** for blank `<n>` in the practice worktree (`practice.sh list` shows its file). Read the original's version for yourself with `git show <original sha>:<file>` (the sha is in `practice.sh open`'s output); never show or describe it to the developer before the reveal.
+1. **Read their code** for blank `<n>` in the practice worktree (`delivery.json` has its file). Read the original's version for yourself with `git show <original>:<file>`; never show or describe it to the developer before the reveal.
 
 2. **Run the original's tests** in the practice worktree, as the language reference says. Whetstone never writes, edits or removes tests, and never adds a test to check something: the original's tests are the only tests. Tests that fail only because another blank is still open (its placeholder throws) don't count against this blank.
    - **No runnable tests** cover this blank (there are none, or they can't run here: the SDK is missing, restoring packages fails, they need a database or other service): say so plainly, and judge by reading their code alongside the original. Never try to set up infrastructure to make them run. Tell the developer the check was made by reading; evidence from reading counts the same.
@@ -12,12 +12,10 @@ Decides whether a blank the developer says is done is solved. Whetstone teaches;
    - Steer them back towards the original's behaviour only if their code is a clear anti-pattern or a security flaw, and say which, in general terms.
    - **Not solved yet:** say what doesn't hold yet, in terms of behaviour (which test fails and what it observed, or which requirement from the scene isn't met), never how to fix it and never what the original does. They try again; go back to waiting.
 
-4. **Record the solve**, only when it passed:
+4. **Record the solve**, only when it passed, and only if the blank is still `open` (solving again records nothing):
+   - append one evidence item to the blank's technique in the ledger (`ledger.md`): `kind` `freehand` with `rung` 0 if no hint was given, else `aided` with the blank's `rung` from `delivery.json` (the highest given; you don't pass it, you read it). `repo` and `delivery` are the repo's name and the delivery id. No code, no file path, no names from the delivery in it;
+   - set the blank's `status` to `solved` in `delivery.json`.
 
-   ```
-   sh "${CLAUDE_SKILL_DIR}/scripts/practice.sh" solve <n>
-   ```
-
-   It records the blank as evidence in the ledger (never any code): freehand if no hint was given, else aided, with the highest rung given by `practice.sh hint` (it knows; don't pass a rung). Tell them in one line that blank `<n>` is solved and how it was checked (by the tests, or by reading).
+   Tell them in one line that blank `<n>` is solved and how it was checked (by the tests, or by reading).
 
 5. **Next.** If blanks are still open, go back to waiting (practice step 5). When every blank is solved, go to the reveal (`${CLAUDE_SKILL_DIR}/phases/reveal.md`).

@@ -8,7 +8,9 @@
 #                                 arguments go to git log, so --format=%H --reverse lists
 #                                 full shas oldest first, and ^refs/heads/main also stops
 #                                 at the default branch
-#   approve.sh record [<commit>]  approve the current branch up to <commit> (default HEAD)
+#   approve.sh record [<commit> [<branch>]]
+#                                 approve <branch> (default: the current one) up to <commit>
+#                                 (default HEAD)
 #
 # An approval is one "<branch> <sha>" line per branch in
 # <git-common-dir>/whetstone/approvals: the latest commit on that branch that may be
@@ -28,7 +30,8 @@ approved_shas() {
 }
 
 record() {
-  b=$(git symbolic-ref -q --short HEAD) || {
+  b=${2:-}
+  [ -n "$b" ] || b=$(git symbolic-ref -q --short HEAD) || {
     echo "whetstone: HEAD is detached; check out the branch to approve first." >&2; exit 1; }
   sha=$(git rev-parse -q --verify "${1:-HEAD}^{commit}") || {
     echo "whetstone: '${1:-HEAD}' is not a commit." >&2; exit 1; }
@@ -49,5 +52,5 @@ cmd=${1:-}
 case "$cmd" in
   list) list "$@" ;;
   record) record "$@" ;;
-  *) echo "usage: approve.sh list [<git log args>] | approve.sh record [<commit>]" >&2; exit 2 ;;
+  *) echo "usage: approve.sh list [<git log args>] | approve.sh record [<commit> [<branch>]]" >&2; exit 2 ;;
 esac

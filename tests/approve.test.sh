@@ -78,6 +78,16 @@ test_an_approval_whose_commit_is_gone_is_ignored() {
   assert_contains "$out" "work"
 }
 
+test_record_can_name_the_branch_when_it_is_not_checked_out() {
+  run_init >/dev/null
+  git checkout -q -b feature
+  commit "feature work"
+  sha=$(git rev-parse HEAD)
+  git checkout -q main
+  run_approve record "$sha" feature >/dev/null
+  assert_eq "$(cat "$(git rev-parse --git-common-dir)/whetstone/approvals")" "feature $sha"
+}
+
 test_record_keeps_one_line_per_branch() {
   run_init >/dev/null
   commit "a"

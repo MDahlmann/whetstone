@@ -27,7 +27,7 @@ A technique is something the developer can learn and reuse: a pattern, a framewo
 
 ## Practice: cutting body blanks
 
-A body blank keeps every declaration (the signature, its attributes and modifiers such as `async` or `static`, the class's fields, `using` lines) and replaces only the body with the blank marker and a placeholder that compiles. The marker is a `//` comment, `// <WORD> <n>`, with nothing after it, so the scripts can find it and take it out when committing. Remove the body's own comments with it.
+A body blank keeps every declaration (the signature, its attributes and modifiers such as `async` or `static`, the class's fields, `using` lines) and replaces only the body with the blank marker and a placeholder that compiles. The marker is a `//` comment, `// <WORD> <n>`, with nothing after it, so it can be found and taken out when committing. Remove the body's own comments with it.
 
 | the original | the cut |
 |---|---|

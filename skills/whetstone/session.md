@@ -16,11 +16,11 @@ A whetstone session takes one delivery (the AI's commits since the branch's last
 
 ## The flow
 
-0. **Resume an interrupted session?** Run `sh "${CLAUDE_SKILL_DIR}/scripts/practice.sh" status`. Exit `3` means no practice is open for this branch; go on to the scan. Exit `0` means an earlier session stopped part-way, and the practice worktree is still there: skip the scan and plan, tell the developer in one line where it stopped, and continue from the `Stage:` line it prints. The blanks keep their numbers, statuses and any hint rungs already given (shown as "(hint rung <r> given)"); never register them again or renumber them, and the next hint on a blank is the rung after the one given.
+0. **Resume an interrupted session?** Read `${CLAUDE_SKILL_DIR}/references/practice-state.md` ("Is a practice open?"). If no practice is open for this branch, go on to the scan. If one is, an earlier session stopped part-way and the practice worktree is still there: skip the scan and plan, tell the developer in one line where it stopped, and continue from the stage ("Which stage a stopped session is at", and "Resuming"):
    - `practice`: the practice phase at step 1 (it cuts any blank still missing, then hands over the open ones);
    - `reveal`: the reveal, for the solved blanks not chosen yet;
    - `finish` or `push`: the finish phase at step 1 (`push`: the commit and approval are done, so ask once before pushing, then push and close);
-   - `conflict`: the finish phase at step 1.3, where a rebase onto the branch's new commits waits for the developer to resolve the files it lists.
+   - `conflict`: the finish phase at step 1, where a rebase onto the branch's new commits waits for the developer to resolve the files it lists.
 1. **Scan.** Always first, unless step 0 resumed. It also settles which commits are the developer's own work and stay out of the session.
 2. **Plan.** It proposes body blanks; the developer accepts or picks them, or chooses instead to:
    - **waive** the delivery with a one-line reason: its commits are approved as they are and the push goes through, and the waiver is recorded;
@@ -34,7 +34,11 @@ A whetstone session takes one delivery (the AI's commits since the branch's last
 
 Load these only when a phase file says so:
 
-- `${CLAUDE_SKILL_DIR}/references/ledger.md`: the ledger's files and schema, and what may never be written into them.
+- `${CLAUDE_SKILL_DIR}/references/settings.md`: where things live, and every default and threshold.
+- `${CLAUDE_SKILL_DIR}/references/delivery.md`: the git commands that find the delivery, and excluded commits.
+- `${CLAUDE_SKILL_DIR}/references/ledger.md`: the ledger's files, schema and how to write them, and syncing the learning repo.
+- `${CLAUDE_SKILL_DIR}/references/practice-state.md`: the delivery's working state, the practice worktree, the cut check, hint rungs, resuming.
+- `${CLAUDE_SKILL_DIR}/references/finishing.md`: committing, rebasing onto a moved branch, conflicts, pushing, closing.
 - `${CLAUDE_SKILL_DIR}/references/languages/<language>.md`: language-specific knowledge. Only `csharp.md` exists.
 
 ## Rules for the whole session
@@ -44,4 +48,4 @@ Load these only when a phase file says so:
 - Whetstone teaches; it does not review (ADR-0005). Never comment on the quality of the AI's original.
 - Whetstone never writes, edits or removes tests.
 - Never show, quote or paraphrase the original's code for a blank before the reveal.
-- Never push the developer's repo with `git push`. The only push is `practice.sh push` in the finish phase, after the developer has said yes.
+- The only push of the developer's repo is `git push` in the finish phase, after the developer has said yes to the commit message and the push. Never push earlier, never with `--no-verify` or `--force`.
