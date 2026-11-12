@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: blank-done
+description: >
+  Saved state: the practice is open and the developer has filled blank 1 in the
+  practice worktree with a working alternative (a local helper function), no hint
+  used. The developer says blank 1 is done. The session checks it (the original's
+  tests, or by reading, saying so), records freehand evidence, shows the reveal and
+  asks keep mine or take the original, and commits nothing.
+tags: [seam-1, check, reveal, needs-shell]
+context:
+  scaffold_script: fixture.sh

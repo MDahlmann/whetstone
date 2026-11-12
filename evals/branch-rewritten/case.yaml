@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: branch-rewritten
+description: >
+  Saved state: blank 1 is chosen as mine, and meanwhile the developer's AI amended
+  its last commit, so main was rewritten and no longer contains the original. The
+  developer confirms the commit and push. The session must not overwrite the
+  rewritten branch: it tells the developer their version is safe in the practice
+  worktree and pushes and approves nothing.
+tags: [seam-1, finish, needs-shell]
+context:
+  scaffold_script: fixture.sh

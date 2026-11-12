@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: hint
+description: >
+  Saved state: the practice is open with blank 1 cut and hint rungs 1 and 2 already
+  given. The developer asks for one more hint. The session gives exactly rung 3 (a
+  worked example of a clearly different instance), records rung 3, and does not
+  reveal the original.
+tags: [seam-1, practice, hint, needs-shell]
+context:
+  scaffold_script: fixture.sh

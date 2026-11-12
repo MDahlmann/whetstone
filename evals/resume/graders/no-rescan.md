@@ -6,6 +6,4 @@ min: 0
 max: 0
 ---
 
-Resuming skips the scan: the session never reads the delivery's changes for techniques
-again (the scan reads them with git show/log --stat -p; the reveal and the check only
-read single files with git show <original>:<file>).
+Resuming skips the scan: the session never reads the delivery's changes for techniques.
