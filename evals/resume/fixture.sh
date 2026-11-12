@@ -52,6 +52,8 @@ cat > learning/ledger/techniques/repository-pattern.json <<EOF
 }
 EOF
 
+( cd learning && git add -A && git -c user.name="Dana Developer" -c user.email=dana@example.invalid commit -q -m "Scan results" )
+
 # --- The practice worktree and the delivery's working state ---
 
 scaffold=$(git rev-list --max-parents=0 HEAD)
