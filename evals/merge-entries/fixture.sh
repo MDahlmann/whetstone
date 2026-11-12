@@ -1,7 +1,7 @@
 #!/bin/bash
 # Saved state: scanned, then the ledger holds the repository pattern twice (see ../fixtures/mid-session.sh).
 set -e
-bash "$(dirname "$0")/../fixtures/mid-session.sh" scanned
+sh "$(dirname "$0")/../fixtures/mid-session.sh" scanned
 cd learning
 cat > ledger/techniques/repository-pattern.json <<'J'
 {

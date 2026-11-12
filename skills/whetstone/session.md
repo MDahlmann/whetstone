@@ -6,17 +6,20 @@ The one thing that comes before step 0 is the bypass check (`SKILL.md`, `phases/
 
 **First, always, before running any other git command or acting on what the developer said: do step 0 below** (read `references/practice-state.md` and find whether a practice is open). Whatever the developer's message asks depends on the saved state, and you must not guess the state from the repo's status or log.
 
-| phase | file | status |
-|---|---|---|
-| scan | `${CLAUDE_SKILL_DIR}/phases/scan.md` | built |
-| plan | `${CLAUDE_SKILL_DIR}/phases/plan.md` | built (budget, ranking, focus, quick pass; T0 to T2 shapes, body and structural blanks) |
-| practice | `${CLAUDE_SKILL_DIR}/phases/practice.md` | built |
-| hint (during practice, when asked) | `${CLAUDE_SKILL_DIR}/phases/hint.md` | built |
-| check | `${CLAUDE_SKILL_DIR}/phases/check.md` | built |
-| reveal | `${CLAUDE_SKILL_DIR}/phases/reveal.md` | built |
-| quiz (after the reveal) | `${CLAUDE_SKILL_DIR}/phases/quiz.md` | built |
-| waive (instead of plan to quiz) | `${CLAUDE_SKILL_DIR}/phases/waive.md` | built |
-| finish | `${CLAUDE_SKILL_DIR}/phases/finish.md` | built |
+| phase | file |
+|---|---|
+| scan | `${CLAUDE_SKILL_DIR}/phases/scan.md` |
+| plan | `${CLAUDE_SKILL_DIR}/phases/plan.md` |
+| practice | `${CLAUDE_SKILL_DIR}/phases/practice.md` |
+| hint (during practice, when asked) | `${CLAUDE_SKILL_DIR}/phases/hint.md` |
+| check | `${CLAUDE_SKILL_DIR}/phases/check.md` |
+| reveal | `${CLAUDE_SKILL_DIR}/phases/reveal.md` |
+| quiz (after the reveal) | `${CLAUDE_SKILL_DIR}/phases/quiz.md` |
+| waive (instead of plan to quiz) | `${CLAUDE_SKILL_DIR}/phases/waive.md` |
+| finish | `${CLAUDE_SKILL_DIR}/phases/finish.md` |
+| bypass check (before everything) | `${CLAUDE_SKILL_DIR}/phases/bypasses.md` |
+| merge (`/whetstone merge`, outside a session) | `${CLAUDE_SKILL_DIR}/phases/merge.md` |
+| show ledger (`/whetstone report`, outside a session) | `${CLAUDE_SKILL_DIR}/phases/show-ledger.md` |
 
 ## The flow
 

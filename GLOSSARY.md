@@ -23,7 +23,7 @@ How familiar the developer is with a technique or sub-technique, from T0 (Unknow
 _Avoid_: Level, rank, score
 
 **Evidence**:
-Something the developer produced in a passed check, which is the only thing that can change a tier. Evidence produced with hints counts as aided.
+Something the developer produced in a passed check, Evidence from a solved blank is the only thing that can change a tier (a passed quiz question is evidence too, but never moves a tier). Evidence produced with hints counts as aided.
 _Avoid_: Progress, activity
 
 **Provisional**:
@@ -35,7 +35,7 @@ A record that a technique occurred in a delivery without getting a blank or a qu
 _Avoid_: Peripheral technique, debt, sighting
 
 **Dulling**:
-The drop of one tier when an entry at T2 or above goes too long without new evidence. A provisional T2 dulls the same way, counting from when it was claimed.
+The drop of one tier when an entry at T2 or above goes too long without a solve (a solved blank of any kind; a quiz item does not count). A provisional T2 dulls the same way, counting from when it was claimed.
 _Avoid_: Expiry, decay, review (reviews belong to cards)
 
 ### Deliveries
@@ -57,7 +57,7 @@ The time the developer commits to filling blanks for one delivery, chosen from s
 _Avoid_: Time box, learning time
 
 **Quiz**:
-A check, answered from memory, on the parts of a delivery the developer didn't write themselves. Its only effect on a tier is promoting T0 to T1. It has its own small, automatic time limit, separate from the budget.
+A check, answered from memory, on the parts of a delivery the developer didn't write themselves. It never changes a tier: a passed question only adds evidence. It has its own small, automatic time limit, separate from the budget.
 _Avoid_: Exam, test, review
 
 **Scene**:

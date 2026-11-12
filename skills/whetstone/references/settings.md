@@ -30,23 +30,20 @@ A plan has at most one blank per technique, and its blanks' estimated minutes ad
 
 | setting | value |
 |---|---|
-| budget small / medium / large | 15 / 30 / 60 minutes (the sizes are in the thresholds table below) |
 | estimated minutes per blank, by the technique's tier | T0: 15, T1: 10, T2: 8, T3 and above: 5 (a touch-up) |
-| rank score, tier points | T0: 3, T1: 2, T2: 1 |
+| rank score, tier points | T0: 3, T1: 2, T2: 1; a near-dulling earned T3 or T4 scores as a T2 (1) |
 | rank score, structural bonus | +2 for a candidate whose blank is structural |
 | rank score, per appearance in the window | +1, at most 3 appearances counted |
 | rank score, miss bonus | +1 per quiz miss on a provisional technique, at most 2 counted |
 | near dulling | an earned (not provisional) T3 or T4 whose dulling clock (`tier-rules.md` section 9) has run for at least two thirds of its dulling window (the thresholds table), and not yet dulled; T2 and below are never near dulling |
 
-## Thresholds (spec #1)
-
-Not all are used yet; they are fixed here so later phases read them from one place.
+## Thresholds
 
 | setting | value |
 |---|---|
 | budget small / medium / large | 15 / 30 / 60 minutes |
 | quiz questions for small / medium / large | 3 / 4 / 5 |
-| dulling: T2 / T3 / T4 | 14 / 21 / 60 days without new evidence |
+| dulling: T2 / T3 / T4 | 14 / 21 / 60 days without a solve |
 | provisional T2 dulls to provisional T1 after | 14 days from the claim |
 | touch-ups are offered in | the last third of the dulling window |
 | appearances count for | 90 days from their date (`ledger.md`) |
@@ -68,11 +65,11 @@ Not all are used yet; they are fixed here so later phases read them from one pla
 
 | setting | value |
 |---|---|
-| dulling clock starts at | the latest date among the entry's evidence items, its `dulled` date and its `claimed` date |
+| dulling clock starts at | the latest date among the entry's solve items (evidence of kind `freehand`, `aided` or `repair`; never `quiz`), its `dulled` date and its `claimed` date |
 | a provisional T2 dulls to provisional T1 | 14 days after `claimed` (the thresholds table), whatever its evidence |
 | touch-up size | a body blank of at most about 10 lines; a test touch-up cuts 1 test member |
 
-## Repairs and T4 (rules: `tier-rules.md` sections 3b and 6)
+## Repairs and T4 (rules: `tier-rules.md` section 3 (3b) and section 6)
 
 | setting | value |
 |---|---|

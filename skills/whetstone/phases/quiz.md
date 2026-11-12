@@ -1,6 +1,6 @@
 # Phase: quiz
 
-A short check, answered from memory, on the techniques of the delivery the developer did not write a blank for. Its only effect on a tier is promoting T0 to T1 (`tier-rules.md` section 4). It is feedback, not an exam: never grade, rank or demote. Runs after the reveal and before the finish, and only for a delivery that was practised (a waived delivery has no quiz). Read `${CLAUDE_SKILL_DIR}/references/tier-rules.md` and `${CLAUDE_SKILL_DIR}/references/ledger.md` before step 4. The numbers are in `settings.md` ("Quiz"). The quiz's state is the `quiz` object in `delivery.json` (`practice-state.md`); rewrite it on every change.
+A short check, answered from memory, on the techniques of the delivery the developer did not write a blank for. It never changes a tier (`tier-rules.md` section 4): a pass only adds evidence. It is feedback, not an exam: never grade, rank or demote. Runs after the reveal and before the finish, and only for a delivery that was practised (a waived delivery has no quiz). Read `${CLAUDE_SKILL_DIR}/references/tier-rules.md` and `${CLAUDE_SKILL_DIR}/references/ledger.md` before step 4. The numbers are in `settings.md` ("Quiz"). The quiz's state is the `quiz` object in `delivery.json` (`practice-state.md`); rewrite it on every change.
 
 1. **Set it up**, only when `quiz` is `null`:
    - **The questions' techniques**: the delivery's `techniques` in `delivery.json` that no blank in `blanks` has (the developer wrote those). Drop any whose ledger file is missing.
@@ -19,7 +19,7 @@ A short check, answered from memory, on the techniques of the delivery the devel
    - **Follow-up answered** (`asking` is `followup`), right or wrong: say what the right answer was in a sentence, no more questions on this technique. The question still counts as a miss, since the first answer decided it. Go to step 4 with `missed`.
 
 4. **Record the result** for `techniques[next]` in its ledger file, as `ledger.md` says:
-   - `passed`: append one evidence item of kind `quiz`, then apply `tier-rules.md` section 4 and announce a tier change as a notice with its evidence.
+   - `passed`: append one evidence item of kind `quiz`, then apply `tier-rules.md` section 4: no tier changes and nothing is announced.
    - `missed`: if the technique is provisional, append one entry to its `misses` list (`ledger.md`). Otherwise record nothing. Never touch the tier on a miss.
    - Nothing about the question or the answer is written to the ledger beyond those two items (ADR-0004).
 

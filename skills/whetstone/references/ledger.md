@@ -56,7 +56,7 @@ One file per technique, named after the slug of its `name`:
 - `tier`: `T0` to `T4`. Only entries without sub-techniques hold a tier: a technique that has sub-techniques has no `tier`, `provisional` or `claimed` of its own (see "Sub-techniques"). Appending evidence does not change `tier` by itself; `tier-rules.md` ("On a passed check") decides promotions and settlements, and is the only thing that edits `tier` or flips `provisional` after the technique is added.
 - `provisional`: `true` while the tier is the developer's own rating, not yet confirmed by a blank.
 - `claimed`: the date of the self-rating.
-- `dulled`: optional, the due date of the entry's latest dulling (`tier-rules.md` section 9); absent until it first dulls. It is written only by dulling (and kept by a merge), and is a date, nothing else.
+- `dulled`: optional, the due date of the entry's latest dulling (`tier-rules.md` section 9, where a solve, never a quiz item, restarts the clock); absent until it first dulls. It is written only by dulling (and kept by a merge), and is a date, nothing else.
 - `prerequisites`: techniques to know first, by ledger name where the ledger has them. Each entry, sub-technique or not, keeps its own list, as recorded at the scan.
 - `evidence`: what passed checks produced (below).
 - `appearances`: times the technique occurred in a delivery without getting a blank (below). A file without the field has none; add it when you first record one.
@@ -106,7 +106,7 @@ A technique starts with none. Its `subtechniques` list holds one **entry** per s
 
 `kind` is `freehand` (no hint, `rung` 0), `aided` (any hint; `rung` is the highest used), `repair` (a solved repair; `rung` is the highest hint rung used, 0 if none, and only `rung` 0 counts as freehand for T4) or `quiz`. `repo` is the repo's name, `delivery` the delivery id. Keep the file valid JSON; append, never edit or remove earlier items. Then apply `tier-rules.md` section 3 to the same file.
 
-**A passed quiz question** (`phases/quiz.md`) appends an item of kind `quiz`, with no `rung`, in exactly this shape, then `tier-rules.md` section 4 applies:
+**A passed quiz question** (`phases/quiz.md`) appends an item of kind `quiz`, with no `rung`, in exactly this shape (it changes no tier and restarts no dulling clock; `tier-rules.md` section 4):
 
 ```json
 {"date": "2026-11-11", "kind": "quiz", "repo": "bookshelf", "delivery": "main@af942ae"}
@@ -128,7 +128,7 @@ The index never gets a tier, evidence, appearances or prerequisites.
 {"date": "2026-11-11", "repo": "bookshelf", "delivery": "main@af942ae"}
 ```
 
-An appearance counts for priority only while its `date` is within the appearance window of `settings.md` (90 days): it counts when `date` is on or after `date -u -d "90 days ago" +%F` (on macOS `date -u -v-90d +%F`). Older items stay in the file and are ignored. An appearance never changes a tier.
+An appearance counts for priority only while its `date` is within the appearance window of `settings.md`: it counts when `date` is on or after `date -u -d "<window> days ago" +%F` (on macOS `date -u -v-<window>d +%F`), `<window>` being the days `settings.md` gives. Older items stay in the file and are ignored. An appearance never changes a tier.
 
 ## `repos/<repo>.json`: focus
 

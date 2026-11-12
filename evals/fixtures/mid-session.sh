@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/sh
 # Builds a saved whetstone session state, for cases that start just before ONE
 # developer message. Run it in the eval workspace (the case's fixture.sh does).
 #

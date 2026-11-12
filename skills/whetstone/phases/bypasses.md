@@ -1,6 +1,6 @@
 # Phase: bypass detection
 
-A **bypass** is a commit that reached a remote without an approval. This check runs at the start of every subcommand that works in an enabled repo (`init` and an unknown subcommand excepted; a repo without `<common>/whetstone/config` is skipped silently). Never mention it unless it records something. It records neutrally, once per commit, never asks why, and never changes a tier, the ranking or any technique file (ADR-0003).
+A **bypass** is a commit that reached a remote without an approval. This check runs at the start of every subcommand that works in an enabled repo (`init` and an unknown subcommand excepted; a repo without `<common>/whetstone/config` is skipped silently). Never mention it unless it records something. It records neutrally, once per commit, never asks why, and never changes a tier, the ranking or any technique file (ADR-0003). Approvals are per machine, so a push from a second computer that approved there can show up as a bypass here; it is only a neutral record and never affects tiers.
 
 1. **Update the remote branches** (read-only; a failure, such as being offline, is fine: use what is known): `git fetch -q --all`.
 2. **Which commits count.** Commits reachable from any remote-tracking branch and not covered by an approval, that
