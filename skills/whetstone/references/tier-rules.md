@@ -76,7 +76,7 @@ Applied by `phases/quiz.md` step 4, once per quizzed technique (a technique that
 
 ## 5. Structural blanks
 
-A blank has one of two kinds (a repair, section 6, is a third). A **body blank** (section 1) removes the inside of a member and keeps its declaration, so the code compiles. A **structural blank** removes declarations too (types, members, the registration that wires them) and so **breaks the build until it is filled**. It stands in for the core piece (T0) or the core mechanism (T1, T2); a T0 test part stays a body blank.
+A blank has one of two kinds (a repair, section 6, and a test blank, section 7, are others). A **body blank** (section 1) removes the inside of a member and keeps its declaration, so the code compiles. A **structural blank** removes declarations too (types, members, the registration that wires them) and so **breaks the build until it is filled**. It stands in for the core piece (T0) or the core mechanism (T1, T2); a T0 test part stays a body blank.
 
 **Which kind (the plan's choice, per technique).** By where the technique's learning lies:
 - in how a member behaves (an algorithm, a check, a query): body blank;
