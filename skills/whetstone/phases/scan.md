@@ -16,7 +16,7 @@ Reads the delivery, lists its techniques, matches them against the ledger, and r
 
 3. **List the techniques** the delivery exercises, using the language reference for the right size of a technique:
    - A technique is a pattern, a framework capability or a method the developer can learn. Individual API calls are not techniques.
-   - Testing techniques (how the tests are written) are techniques of their own, separate from the code they test.
+   - Testing techniques (how the tests are written) are techniques of their own, separate from the code they test: one entry shared by all the code it tests, ranked with the code techniques (`tier-rules.md` section 6 says what a blank for one is).
    - List each technique once, as a whole. Don't split techniques into sub-techniques yet.
    - Name each technique in general terms that would fit any codebase, such as "ASP.NET Core minimal APIs". Never use the delivery's own class, method, file or project names (ADR-0004).
 

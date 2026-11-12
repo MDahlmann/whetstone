@@ -36,7 +36,7 @@ A delivery's working state lives only inside the repo's `.git`, never committed 
   `{"n": 1, "status": "open", "kind": "body", "file": "src/Foo.cs", "technique": "<ledger name>", "rung": 0, "scene": "<one line>"}`
   - `n`: the blank's number. It never changes and is never reused while the delivery is open: the next blank is the highest `n` plus one.
   - `status`: `open`, then `solved`, then `mine` or `original` once the developer has chosen at the reveal.
-  - `kind`: `body`, `structural` (`tier-rules.md` section 5) or `repair` (section 6); a blank without it is `body`. A repair also has `"bug": "<one plain line>"`, set when the bug is planted (no quotes, backslashes, backticks or `$`). A structural blank also has `"parts": ["src/Program.cs", ...]`: the other files cut as parts of it (declarations of the same blank, or widened callers), each with the blank's marker once.
+  - `kind`: `body`, `structural` (`tier-rules.md` section 5) or `repair` (section 6) or `test` (section 7); a blank without it is `body`. A test blank (section 7) has `"covers": "src/Foo.cs"`, the code under test, which is never cut; its `file` is the test file and its `technique` the testing technique. A repair also has `"bug": "<one plain line>"`, set when the bug is planted (no quotes, backslashes, backticks or `$`). A structural blank also has `"parts": ["src/Program.cs", ...]`: the other files cut as parts of it (declarations of the same blank, or widened callers), each with the blank's marker once.
   - `file`: path relative to the repo root (the core piece's or mechanism's file). A T0 blank with a test part also has `"tests": ["tests/FooTests.cs", ...]`: the test files whose cut test members are parts of this blank (`tier-rules.md` section 1). Every cut member in a blank, test or not, carries the blank's marker. `rung`: the highest hint rung given (0 to 3).
 - `scene`: blank n's scene (see `phases/practice.md`) as one line of plain text inside the blank object, with no quotes, backslashes, backticks or `$` in it. It lives in `delivery.json` because Claude Code only lets a plain shell write create `.json` files under `.git`.
 
@@ -66,7 +66,8 @@ Check in this order:
 ## Registering a blank
 
 1. The technique must be in the ledger (matched by name, `ledger.md`). The file must exist in the original (`git cat-file -e <original>:<file>`), relative to the repo root with no `..`.
-2. If any commit is excluded, the file (and each of a structural blank's `parts`) must have been changed by an included commit: `git diff-tree --no-commit-id --name-only -r <included sha>` lists it for at least one included sha. Blanks come only from the AI's commits.
+2. A test blank: `file` holds the test members to cut (`settings.md`) and `covers` exists in the original.
+   If any commit is excluded, the file (and each of a structural blank's `parts`) must have been changed by an included commit: `git diff-tree --no-commit-id --name-only -r <included sha>` lists it for at least one included sha. Blanks come only from the AI's commits.
 3. The scene is not empty (see `phases/practice.md`).
 4. Add the blank object to `delivery.json` with the next `n`, `"status": "open"`, its `kind` (and `parts` if structural), `"rung": 0`; its `scene` is the scene.
 
