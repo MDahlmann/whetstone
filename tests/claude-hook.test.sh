@@ -71,8 +71,7 @@ test_claude_hook_denies_file_tools_on_whetstone_hooks() {
   top=$(git rev-parse --show-toplevel)
   for p in "$top/.git/hooks/pre-push" \
            "$top/.git/whetstone/claude-hook.sh" \
-           "$top/.git/whetstone/approvals" \
-           "$top/.claude/settings.local.json" \
+           "/r/.git/hooks/pre-push" \
            ".git/hooks/pre-push"; do
     for tool in Write Edit MultiEdit; do
       file_call "$p" "$tool"
@@ -87,8 +86,6 @@ test_claude_hook_denies_windows_style_paths_in_any_case() {
   run_init >/dev/null
   hook_on '{"tool_name":"Write","tool_input":{"file_path":"C:\\Users\\dev\\Repo\\.GIT\\Hooks\\pre-push","content":"exit 0"}}'
   assert_denied
-  hook_on '{"tool_name":"Edit","tool_input":{"file_path":"c:\\users\\dev\\repo\\.claude\\settings.local.json","old_string":"a","new_string":"b","replace_all":false}}'
-  assert_denied
   hook_on '{"tool_name":"PowerShell","tool_input":{"command":"Remove-Item C:\\Users\\dev\\repo\\.git\\hooks\\pre-push","description":"x"}}'
   assert_denied
 }
@@ -102,12 +99,11 @@ test_claude_hook_denies_shell_changes_to_whetstone_hooks() {
            "echo 'exit 0' > .git/hooks/pre-push" \
            "cat /dev/null > .git/whetstone/claude-hook.sh" \
            "sed -i 's/exit 1/exit 0/' .git/hooks/pre-push" \
-           "printf '{}' | tee .claude/settings.local.json" \
            "cd .git/hooks && rm pre-push"; do
     shell_call "$c"
     assert_denied
   done
-  shell_call "Set-Content .claude/settings.local.json '{}'" PowerShell
+  shell_call "Remove-Item .git/whetstone/claude-hook.sh" PowerShell
   assert_denied
 }
 
@@ -127,13 +123,21 @@ test_claude_hook_lets_ordinary_commands_through() {
            "cat .git/hooks/pre-push" \
            "ls .git/hooks" \
            "sh \"/c/plugins/whetstone/skills/whetstone/scripts/approve.sh\" record" \
-           "printf 'a\\nb\\n' > notes.txt"; do
+           "printf 'a\\nb\\n' > notes.txt" \
+           "echo '{}' > .git/whetstone/deliveries/main/delivery.json" \
+           "rm -rf .git/whetstone/deliveries/main" \
+           "printf '[user]\\n\\tname = Dev\\n' >> .git/config" \
+           "printf '{}' | tee .claude/settings.local.json" \
+           "GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=user.name GIT_CONFIG_VALUE_0=Dev git commit -m x" \
+           "git -c user.name=Dev commit -m x"; do
     shell_call "$c"
     assert_allowed
   done
   shell_call "Get-ChildItem -Recurse src | Select-String TODO" PowerShell
   assert_allowed
   shell_call "git push origin main" PowerShell
+  assert_allowed
+  shell_call "Set-Content .claude/settings.local.json '{}'" PowerShell
   assert_allowed
 }
 
@@ -146,8 +150,21 @@ test_claude_hook_lets_ordinary_file_edits_through() {
     file_call "$p" Edit
     assert_allowed
   done
+  for p in "$top/.git/whetstone/approvals" "$top/.git/whetstone/deliveries/main/delivery.json" "$top/.claude/settings.local.json" "$top/.git/config"; do
+    file_call "$p" Write
+    assert_allowed
+    file_call "$p" Edit
+    assert_allowed
+  done
   hook_on '{"tool_name":"Edit","tool_input":{"file_path":"C:\\Users\\dev\\repo\\src\\Hooks.cs","old_string":"a","new_string":"b","replace_all":false}}'
   assert_allowed
+}
+
+test_claude_hook_denies_file_edits_that_set_core_hooks_path() {
+  run_init >/dev/null
+  top=$(git rev-parse --show-toplevel)
+  hook_on "{\"tool_name\":\"Edit\",\"tool_input\":{\"file_path\":\"$top/.git/config\",\"old_string\":\"[core]\",\"new_string\":\"[core]\\n\\thooksPath = /dev/null\"}}"
+  assert_denied
 }
 
 test_claude_hook_ignores_other_tools_and_bad_input() {

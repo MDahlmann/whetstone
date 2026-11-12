@@ -32,20 +32,15 @@ case "$tool" in
   Bash|PowerShell)
     command=$(field command | normal)
 
-    # Git config set through the environment or --config-env can point
-    # core.hooksPath anywhere for one command.
-    case "$command" in
-      *git_config_count*|*git_config_parameters*|*--config-env*)
-        deny "setting git config through the environment can switch off the push lock" ;;
-    esac
-
-    # Does the command name whetstone's own files: the push lock, this hook, its
-    # settings entry, the approvals, or the git config that says where hooks live?
-    # Then it may only read them: no redirection, and only reading commands.
+    # Does the command name whetstone's hook files (the push lock, this hook) or
+    # the whetstone folder itself? Then it may only read them: no redirection, and
+    # only reading commands. Files inside .git/whetstone (approvals, delivery
+    # state), .git/config and settings.local.json are ordinary working files.
     touches=no
     case "$command" in
-      *.git/hooks*|*hooks/pre-push*|*.git/whetstone*|*settings.local.json*|*.git/config*) touches=yes ;;
+      *.git/hooks*|*hooks/pre-push*|*claude-hook.sh*) touches=yes ;;
     esac
+    if printf '%s\n' "$command" | grep -Eq '\.git/whetstone/?([[:space:]"'"'"']|$)'; then touches=yes; fi
     if [ "$touches" = yes ]; then
       case "$command" in *'>'*) deny "whetstone's hooks are not to be changed" ;; esac
     fi
@@ -53,9 +48,15 @@ case "$tool" in
     # One command per line: split at ; & | and escaped newlines.
     printf '%s\n' "$command" | awk '{ gsub(/\\n|[;&|]/, "\n"); print }' | {
       while IFS= read -r part; do
-        # Reading core.hooksPath is fine; anything else that names it may change it.
+        # Reading core.hooksPath is fine; anything else that names it may change it
+        # (git config, git -c, GIT_CONFIG_* variables, --config-env, a file write).
         case "$part" in
-          *hookspath*) case "$part" in *--get*) ;; *) deny "changing core.hooksPath switches off the push lock" ;; esac ;;
+          *hookspath*)
+            case "$part" in
+              *=*) deny "changing core.hooksPath switches off the push lock" ;;
+              *git*config*--get*) ;;
+              *) deny "changing core.hooksPath switches off the push lock" ;;
+            esac ;;
         esac
 
         # git [global options] push ... --no-verify
@@ -81,8 +82,13 @@ case "$tool" in
     [ -n "$path" ] || path=$(field notebook_path)
     path=/$(printf '%s' "$path" | normal)
     case "$path" in
-      */hooks/pre-push|*/.git/whetstone/*|*/.claude/settings.local.json|*/.git/config)
+      */hooks/pre-push|*/.git/whetstone/claude-hook.sh)
         deny "whetstone's hooks are not to be changed or deleted" ;;
+      */.git/config)
+        # Editing the git config is fine, unless the edit sets core.hooksPath.
+        if printf '%s' "$input" | normal | grep -q hookspath; then
+          deny "changing core.hooksPath switches off the push lock"
+        fi ;;
     esac
     ;;
 esac
