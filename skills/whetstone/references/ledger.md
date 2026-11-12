@@ -146,13 +146,19 @@ Besides `name` and `enabled` (written by init), the file holds the repo's **focu
 
 ## `waivers-and-bypasses.jsonl`
 
-One line per waiver (and, later, per bypass). Never changes a tier. Append one line, valid JSON, quotes in the reason escaped:
+One line per waiver and per bypass. Never changes a tier. Append one line, valid JSON, quotes in the reason escaped:
 
 ```json
 {"kind": "waiver", "date": "2026-11-11", "repo": "bookshelf", "branch": "main", "delivery": "main@af942ae", "commits": 2, "reason": "Hotfix for the outage"}
 ```
 
 `commits` is the number of commits in the delivery.
+
+A **bypass** (`phases/bypasses.md`) is one line for a set of commits that reached a remote without an approval. It is recorded once and never changes a tier. `commits` is the count, `shas` the full shas, oldest first (how a commit is known to be recorded already), `remote` a remote-tracking branch holding the newest:
+
+```json
+{"kind": "bypass", "date": "2026-11-12", "repo": "bookshelf", "remote": "origin/main", "commits": 2, "shas": ["<full sha>", "<full sha>"]}
+```
 
 ## Never in the learning repo
 

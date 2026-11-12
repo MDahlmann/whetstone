@@ -1,7 +1,7 @@
 ---
 name: whetstone
-description: Whetstone sessions, started only by the developer with /whetstone, /whetstone init, /whetstone approve or /whetstone merge.
-argument-hint: "[init|approve|merge]"
+description: Whetstone sessions, started only by the developer with /whetstone, /whetstone init, /whetstone approve, /whetstone merge or /whetstone report.
+argument-hint: "[init|approve|merge|report]"
 disable-model-invocation: true
 ---
 
@@ -15,10 +15,12 @@ The developer ran `/whetstone $ARGUMENTS`. Dispatch on the first word, `$0`:
 | `init` | `${CLAUDE_SKILL_DIR}/init.md` |
 | `approve` | `${CLAUDE_SKILL_DIR}/approve.md` |
 | `merge` | `${CLAUDE_SKILL_DIR}/phases/merge.md`: merge two ledger entries (the rest of the message names them) |
-| anything else | the developer's message to an open session (for example "hint for blank 1", "blank 2 done", "keep mine"): `${CLAUDE_SKILL_DIR}/session.md`, which reads the saved state and applies the message to it. With no practice open, run the session from the scan and use the message as the developer's answer wherever a phase asks something it answers (the plan, a waiver's reason). If it answers nothing, it is an unknown subcommand: say which subcommands exist (`/whetstone`, `/whetstone init`, `/whetstone approve`, `/whetstone merge`) and stop. |
+| `report` | `${CLAUDE_SKILL_DIR}/phases/show-ledger.md`: show tiers, dulling, appearances, prerequisites, waivers and bypasses, generated fresh and never saved |
+| anything else | the developer's message to an open session (for example "hint for blank 1", "blank 2 done", "keep mine"): `${CLAUDE_SKILL_DIR}/session.md`, which reads the saved state and applies the message to it. With no practice open, run the session from the scan and use the message as the developer's answer wherever a phase asks something it answers (the plan, a waiver's reason). If it answers nothing, it is an unknown subcommand: say which subcommands exist (`/whetstone`, `/whetstone init`, `/whetstone approve`, `/whetstone merge`, `/whetstone report`) and stop. |
 
 Rules for every subcommand:
 
+- **Bypass check first.** In a repo with `<common>/whetstone/config`, every subcommand except `init` and an unknown one begins with `${CLAUDE_SKILL_DIR}/phases/bypasses.md` (commits that reached a remote without an approval, recorded once and neutrally) before its own steps.
 - Use the domain words from the project's glossary: delivery, approval, push lock, blank marker, ledger, technique, tier, provisional, scan, waiver, blank, body blank, scene, original, practice worktree, evidence.
 - You work with plain git in the **Bash tool** (not PowerShell). The learning repo's JSON files are written with the Write and Edit tools; the delivery's working state under `.git` with simple Bash calls (`session.md` has the shell rule). If the Bash tool isn't available, say that whetstone needs the Bash tool, and stop. Do not work out a delivery or a ledger match by reading files by hand.
 - Only three things are scripts, in `${CLAUDE_SKILL_DIR}/scripts/`: `init.sh` (init), and `approve.sh` (listing unapproved commits and recording an approval, the one format the pre-push hook also reads). Run them as `sh "<path>" ...`. Everything else is git and the file formats in the references.

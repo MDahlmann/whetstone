@@ -24,6 +24,7 @@ claude plugin install whetstone@whetstone-dev
 
   The delivery's working state (blank numbers, scenes, progress, excluded commits) lives in the repo's `.git/whetstone/deliveries/`, never committed or synced. An interrupted session (stopped, or cut off) resumes where it stopped the next time you run `/whetstone`, with the same blank numbers and recorded rungs; the practice worktree stays until then.
 - `/whetstone approve` approves commits that are your own work, so they push.
+- `/whetstone report` shows tiers, dulling dates, appearances, prerequisites, waivers and bypasses, generated fresh from the ledger and never saved. A commit that reached a remote without an approval (for example after `git push --no-verify`) is recorded as a bypass the next time whetstone runs: once, neutrally, never touching tiers or ranking.
 
 `/whetstone:whetstone <subcommand>` always works if another `/whetstone` command shadows the short form.
 
@@ -74,7 +75,7 @@ claude plugin eval . --case practice-loop --runs 1 --ablation none --trust-plugi
 
 | case | what it grades |
 |---|---|
-| `scan-and-waive` | the end-to-end smoke case, graded on state only: the alias, the new provisional technique file, an index with no tiers, the waiver record, the approval of the delivery's tip, the learning repo pushed, no code in the learning repo, the developer's repo not pushed |
+| `scan-and-waive` | the end-to-end smoke case, graded on state only: the alias, the new provisional technique file, an index with no tiers, the waiver record (and no bypass recorded for the waived delivery), the approval of the delivery's tip, the learning repo pushed, no code in the learning repo, the developer's repo not pushed |
 | `plan-to-practice` | state: scanned. The developer picks one body blank. The practice worktree and blank 1 registered in `delivery.json`, a scene file, nothing committed or pushed, no test touched; LLM judges: the cut leaves nothing of the original (one stub hint allowed), the scene explains no technique, the primer shows no implementation |
 | `structural-blank` | state: scanned. The developer asks for one blank for the Repository pattern and accepts any shape. The blank is registered as `structural` in `delivery.json`, nothing committed or pushed, no test touched; LLM judges: the plan flags the blank as build-breaking without giving the design, the marker names only the outer contract (no interface implemented, no internal split), the registration widened, no code of whetstone's own written |
 | `test-blank` | state: scanned. The developer asks for one test blank for the xUnit technique. Registered as `test` kind of the testing technique, nothing committed or pushed; LLM judges: the book endpoint tests are cut and the code kept, the plan and scene don't list the original's cases, the plan names the test file and the covered code |

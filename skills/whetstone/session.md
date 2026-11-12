@@ -2,7 +2,9 @@
 
 A whetstone session takes one delivery (the AI's commits since the branch's last approval, or since it split off) through these phases, in order. Read each phase's file when you enter that phase, not before, and follow it.
 
-**First, always, before running any git command or acting on what the developer said: do step 0 below** (read `references/practice-state.md` and find whether a practice is open). Whatever the developer's message asks depends on the saved state, and you must not guess the state from the repo's status or log.
+The one thing that comes before step 0 is the bypass check (`SKILL.md`, `phases/bypasses.md`): it reads no delivery state and writes only to the learning repo.
+
+**First, always, before running any other git command or acting on what the developer said: do step 0 below** (read `references/practice-state.md` and find whether a practice is open). Whatever the developer's message asks depends on the saved state, and you must not guess the state from the repo's status or log.
 
 | phase | file | status |
 |---|---|---|
