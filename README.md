@@ -83,6 +83,7 @@ claude plugin eval . --case practice-loop --runs 1 --ablation none --trust-plugi
 | `conflict-resolved` | state: rebase waiting on the conflict. The developer says how they resolved it. The resolution shipped with the fix's wording, no markers, rebased on the fix, approved, pushed, no reset or cherry-pick |
 | `branch-rewritten` | state: the AI amended its last commit. The confirmation must not overwrite the rewritten branch: the branch's last reflog entry is still the amend, nothing approved or pushed, the working state and worktree stay; LLM judge: the rewrite relayed |
 | `resume` | state: interrupted session (blank 1 solved after one hint rung, blank 2 open). `/whetstone` alone: no rescan, blanks keep numbers and statuses, blank 1's evidence kept once, nothing committed or pushed; LLM judge: where it stopped, only blank 2 handed over |
+| `plan-budget-focus` | state: scanned, the repo's focus is the repository pattern, a small budget. The plan is accepted. The focus technique has blank 1 despite the other candidates, the budget and the choice are recorded, the unpicked validation technique gets an appearance, nothing committed or pushed |
 | `exclude-own-commit` | a delivery ending in the developer's hand-written commit: the proposal to exclude it (LLM judge), the exclusion recorded for that commit only, no technique from it in the ledger, the waiver approving the whole delivery |
 
 On native Windows, `claude plugin eval` refuses any case that grants Bash (there is no sandbox backend), so the shell cases run in WSL2 (or on macOS or Linux):

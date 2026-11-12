@@ -24,9 +24,18 @@ Two optional lines exist for eval fixtures, whose sandbox can only write inside 
 
 A **branch slug** is the branch name with every character outside `A-Za-z0-9._-` replaced by `-`.
 
-## Planning
+## Planning, budget and ranking (rules: `phases/plan.md`)
 
-- A plan has at most **3** blanks, at most one per technique (until budgets and ranking exist).
+A plan has at most one blank per technique, and its blanks' estimated minutes add up to at most the chosen budget (no other cap on the number of blanks, and no daily cap on budgets).
+
+| setting | value |
+|---|---|
+| budget small / medium / large | 15 / 30 / 60 minutes (the sizes are in the thresholds table below) |
+| estimated minutes per blank, by the technique's tier | T0: 15, T1: 10, T2: 8, T3 and above: 8 |
+| rank score, tier points | T0: 3, T1: 2, T2: 1 |
+| rank score, structural bonus | +2 for a candidate whose blank is structural |
+| rank score, per appearance in the window | +1, at most 3 appearances counted |
+| near dulling | **placeholder for the dulling ticket (#12)**: until it defines the days or the share of the dulling window, no technique counts as near dulling |
 
 ## Thresholds (spec #1)
 
@@ -39,8 +48,8 @@ Not all are used yet; they are fixed here so later phases read them from one pla
 | dulling: T2 / T3 / T4 | 14 / 21 / 60 days without new evidence |
 | provisional T2 dulls to provisional T1 after | 14 days from the claim |
 | touch-ups are offered in | the last third of the dulling window |
-| appearances count for | 90 days |
-| focus | at most 3 techniques per repo |
+| appearances count for | 90 days from their date (`ledger.md`) |
+| focus | at most 3 techniques per repo (stored in the learning repo, `ledger.md`) |
 | self-rating | T0 to T2 at most, always provisional (ADR-0006) |
 | hint ladder | 3 rungs |
 

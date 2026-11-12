@@ -6,6 +6,7 @@ A waiver is the developer's deliberate, logged decision to skip practice for a d
 
 2. **Record the waiver and approve the delivery**, only when there is a delivery and the learning repo exists (if it doesn't, tell them to run `/whetstone init`):
    - append one line to `<learning>/waivers-and-bypasses.jsonl`, as `ledger.md` shows: `kind` `waiver`, today's date, the repo's name, the branch, the delivery id, the number of commits in the delivery (all of them, excluded ones included) and the reason (trimmed, quotes escaped);
+   - record an appearance for every technique of the scan, as `plan.md` step 7 says, unless already done;
    - approve the branch up to the delivery's last commit:
      ```
      sh "${CLAUDE_SKILL_DIR}/scripts/approve.sh" record <last commit of the delivery>
