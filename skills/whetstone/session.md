@@ -7,7 +7,7 @@ A whetstone session takes one delivery (the AI's commits since the branch's last
 | phase | file | status |
 |---|---|---|
 | scan | `${CLAUDE_SKILL_DIR}/phases/scan.md` | built |
-| plan | `${CLAUDE_SKILL_DIR}/phases/plan.md` | built (T0 to T2 shapes) |
+| plan | `${CLAUDE_SKILL_DIR}/phases/plan.md` | built (T0 to T2 shapes, body and structural blanks) |
 | practice | `${CLAUDE_SKILL_DIR}/phases/practice.md` | built |
 | hint (during practice, when asked) | `${CLAUDE_SKILL_DIR}/phases/hint.md` | built |
 | check | `${CLAUDE_SKILL_DIR}/phases/check.md` | built |
@@ -31,7 +31,7 @@ A whetstone session takes one delivery (the AI's commits since the branch's last
    - `conflict`: the message says how they resolved it or what to keep (`finishing.md` §4);
    - no message: say where it stopped and hand over, as above.
 1. **Scan.** Always first, unless step 0 resumed. It also settles which commits are the developer's own work and stay out of the session.
-2. **Plan.** It proposes body blanks; the developer accepts or picks them, or chooses instead to:
+2. **Plan.** It proposes body or structural blanks (a structural one flagged as build-breaking); the developer accepts or picks them, or chooses instead to:
    - **waive** the delivery with a one-line reason: its commits are approved as they are and the push goes through, and the waiver is recorded;
    - **stop**: the delivery stays unapproved, so the push lock keeps refusing it until it's practised or waived.
 3. **Practice**, then **check** each blank the developer says is done, until all are solved, giving a **hint** rung whenever they ask for one. The developer can stop at any time (or the session can be cut off); the practice worktree and its state stay, and the next `/whetstone` resumes at step 0.

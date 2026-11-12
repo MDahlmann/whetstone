@@ -25,9 +25,10 @@ A delivery's working state lives only inside the repo's `.git`, never committed 
 - `original`: the delivery's last commit, set when the practice worktree is opened. `worktree`: its absolute path. `opened`: the date.
 - `practiced`: the sha of the developer's commit once committed (or of the original/new tip if nothing of theirs ships). `rebase_onto`: the branch's new tip while a rebase waits on a conflict.
 - `blanks`: one object per blank, in the order registered:
-  `{"n": 1, "status": "open", "file": "src/Foo.cs", "technique": "<ledger name>", "rung": 0, "scene": "<one line>"}`
+  `{"n": 1, "status": "open", "kind": "body", "file": "src/Foo.cs", "technique": "<ledger name>", "rung": 0, "scene": "<one line>"}`
   - `n`: the blank's number. It never changes and is never reused while the delivery is open: the next blank is the highest `n` plus one.
   - `status`: `open`, then `solved`, then `mine` or `original` once the developer has chosen at the reveal.
+  - `kind`: `body` or `structural` (`tier-rules.md` section 4); a blank without it is `body`. A structural blank also has `"parts": ["src/Program.cs", ...]`: the other files cut as parts of it (declarations of the same blank, or widened callers), each with the blank's marker once.
   - `file`: path relative to the repo root (the core piece's or mechanism's file). A T0 blank with a test part also has `"tests": ["tests/FooTests.cs", ...]`: the test files whose cut test members are parts of this blank (`tier-rules.md` section 1). Every cut member in a blank, test or not, carries the blank's marker. `rung`: the highest hint rung given (0 to 3).
 - `scene`: blank n's scene (see `phases/practice.md`) as one line of plain text inside the blank object, with no quotes, backslashes, backticks or `$` in it. It lives in `delivery.json` because Claude Code only lets a plain shell write create `.json` files under `.git`.
 
@@ -56,9 +57,9 @@ Check in this order:
 ## Registering a blank
 
 1. The technique must be in the ledger (matched by name, `ledger.md`). The file must exist in the original (`git cat-file -e <original>:<file>`), relative to the repo root with no `..`.
-2. If any commit is excluded, the file must have been changed by an included commit: `git diff-tree --no-commit-id --name-only -r <included sha>` lists it for at least one included sha. Blanks come only from the AI's commits.
+2. If any commit is excluded, the file (and each of a structural blank's `parts`) must have been changed by an included commit: `git diff-tree --no-commit-id --name-only -r <included sha>` lists it for at least one included sha. Blanks come only from the AI's commits.
 3. The scene is not empty (see `phases/practice.md`).
-4. Add the blank object to `delivery.json` with the next `n` and `"status": "open"`, `"rung": 0`; its `scene` is the scene.
+4. Add the blank object to `delivery.json` with the next `n`, `"status": "open"`, its `kind` (and `parts` if structural), `"rung": 0`; its `scene` is the scene.
 
 The marker for blank n is `<WORD> <n>` with the repo's marker word (`config`); the language reference says how it is written in code.
 
@@ -67,10 +68,10 @@ The marker for blank n is `<WORD> <n>` with the repo's marker word (`config`); t
 The blanks are uncommitted changes on the original in the practice worktree. Before handing over, all of this must hold; fix and recheck otherwise:
 
 1. `git -C "<worktree>" rev-parse HEAD` is the original: the practice worktree has no commits of its own.
-2. Each open blank's marker occurs in its file exactly once: `grep -cE '(^|[^A-Za-z0-9_])<WORD> <n>([^0-9]|$)' "<worktree>/<file>"` prints `1`. For a blank with a test part, the same count in each of its `tests` files is the number of test members cut there (at least 1), and the T0 plan's number of tests in total.
-3. `git -C "<worktree>" diff --name-only <original>` lists only files that hold a blank (its `file` or one of its `tests`). Untracked files (build output) never count and are never committed.
+2. Each open blank's marker occurs in its file exactly once: `grep -cE '(^|[^A-Za-z0-9_])<WORD> <n>([^0-9]|$)' "<worktree>/<file>"` prints `1`. For a blank with a test part, the same count in each of its `tests` files is the number of test members cut there (at least 1), and the T0 plan's number of tests in total. A structural blank's marker occurs once in each of its `parts` files too.
+3. `git -C "<worktree>" diff --name-only <original>` lists only files that hold a blank (its `file`, one of its `tests` or one of its `parts`). Untracked files (build output) never count and are never committed.
 4. If any commit is excluded: the cut removes at least one line an included commit wrote. For each hunk `git -C "<worktree>" diff -U0 <original> -- <file>` shows with removed lines (`@@ -start,len`), `git -C "<worktree>" blame --porcelain -L start,+len <original> -- <file>` names the commits; at least one must be an included sha.
-5. Build it as the language reference says. Body blanks keep the code compiling, so a failed build means the cut is wrong. If the build can't run on this machine, say so once and go on.
+5. Build it as the language reference says. Body blanks keep the code compiling, so a failed build means the cut is wrong. A structural blank breaks the build on purpose (the plan said so): the build must fail, and only with errors about the names the blank removed (missing types, members or registrations), never a syntax error or an error in code outside the blank. A build that passes with a structural blank in means a declaration is still there: cut again. If the build can't run on this machine, say so once and go on.
 
 ## Hint rungs
 
@@ -78,4 +79,4 @@ Rungs go up one at a time, only when the developer asks: 1 a problem-level nudge
 
 ## Resuming
 
-When the session starts and a practice is open, skip the scan and plan. Tell the developer in one line where it stopped. Blanks keep their numbers, statuses and rungs; never register them again or renumber them. Cut an open blank only if its file in the worktree is still exactly the original's (`git -C "<worktree>" diff --quiet <original> -- <file>` succeeds): a blank whose marker is gone but whose file differs has been filled by the developer, so never cut it again or touch it; it waits for "blank n done". Hand over only the blanks still `open` that are not filled. The next hint on a blank is the rung after the one already given. Continue from the stage (`session.md`).
+When the session starts and a practice is open, skip the scan and plan. Tell the developer in one line where it stopped. Blanks keep their numbers, statuses and rungs; never register them again or renumber them. Cut an open blank only if its file (and each of its `parts`) in the worktree is still exactly the original's (`git -C "<worktree>" diff --quiet <original> -- <file>` succeeds): a blank whose marker is gone but whose file differs has been filled by the developer, so never cut it again or touch it; it waits for "blank n done". Hand over only the blanks still `open` that are not filled. The next hint on a blank is the rung after the one already given. Continue from the stage (`session.md`).

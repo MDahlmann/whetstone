@@ -61,3 +61,24 @@ A tier never changes on anything else: not on a waiver, not on a hint, not on a 
 `Tier: <technique> T2 -> T3 (freehand solve of blank 1, no hint)`
 
 For a settlement, say it is settled and by what: `Tier: <technique> provisional T1 -> confirmed T2 (first blank solved with hint rung 2)`. Say it even when the tier stays the same (a confirmed T2). When 3a and 3b change nothing, say nothing about tiers.
+
+## 4. Structural blanks
+
+A blank has one of two kinds. A **body blank** (section 1) removes the inside of a member and keeps its declaration, so the code compiles. A **structural blank** removes declarations too (types, members, the registration that wires them) and so **breaks the build until it is filled**. It stands in for the core piece (T0) or the core mechanism (T1, T2); a T0 test part stays a body blank.
+
+**Which kind (the plan's choice, per technique).** By where the technique's learning lies:
+- in how a member behaves (an algorithm, a check, a query): body blank;
+- in the shape of the code (which types exist, how they relate and are wired: an abstraction and its implementation, a generic base, composition, a registration): structural blank.
+
+A structural blank needs code outside the blank that stays and already uses the blank's names (a caller, a DI registration, a test), so the developer's design has something to meet. If there is none, use a body blank.
+
+**The contract.** The marker names only what the code outside the blank already uses: the names, and the call shapes (member names and the argument and return types as the callers use them, how startup or DI code refers to it). It never states the interfaces the removed types implement or extend, their generic parameters, members that no outside code calls, or how the work is split between types. Names and call shapes, not a design.
+
+**When the contract gives the technique away** (for example the outside registration names an interface and its implementation, which already is the pattern):
+1. **Widen the blank** to include those callers: the registration or caller code that shows the shape is cut too (each such file is a part of the blank), so the contract shrinks to what is left outside.
+2. Only tests that go through an outer boundary (an HTTP call, a public entry point; not the removed types themselves) check it, and they are **sealed** as at T2 (section 1), whatever the tier.
+3. **With no such tests, use a body blank** for this technique instead, and say so in the plan.
+
+**The cut.** Whetstone deletes declarations and writes the marker with the contract under it; it never writes code of its own: no placeholder, stub, interface, adapter or glue, in the blank or anywhere else. A structural blank has no stub hint at any tier: the contract is the only comment it leaves. The plan flags every structural blank as breaking the build, and the hand-over says the build fails until it is filled.
+
+**Checking and alternatives.** A structural blank is solved when the whole solution builds with the code outside the blank unchanged and the tests that reach it pass. Any design behind the contract is accepted (shown at the reveal as an alternative). A design that changes the contract (it needs a change to the outside code or a test, renames a name the outside code uses, or changes a call shape) is not accepted as the solution: the check says which name or call shape is not met, and the blank stays open. **No adapter is ever written** to make such a design fit, by whetstone or at its suggestion. The reveal discusses that design and what it would change for the callers.
