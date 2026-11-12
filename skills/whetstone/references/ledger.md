@@ -1,6 +1,6 @@
 # Reference: the ledger and the learning repo
 
-Everything about the developer lives in the learning repo (`settings.md` says where), a private git repo that syncs to their own remote (ADR-0004). You write its files directly, exactly in the layouts below: the graders and the next session read them back. Never touch the real `~/learning` in a test or eval run: use the learning repo `settings.md` resolves.
+Everything about the developer lives in the learning repo (`settings.md` says where), a private git repo that syncs to their own remote. You write its files directly, exactly in the layouts below: the graders and the next session read them back. Never touch the real `~/learning` in a test or eval run: use the learning repo `settings.md` resolves.
 
 ## Layout
 
@@ -88,10 +88,8 @@ A technique starts with none. Its `subtechniques` list holds one **entry** per s
 
 ## Writing the ledger
 
-**Before any write to a technique file, read `${CLAUDE_SKILL_DIR}/references/tier-rules.md`** and apply it; never decide a tier from memory.
-
 **Add a new technique** (the developer chose "new" and rated it):
-1. The rating is `T0`, `T1` or `T2`. **Refuse `T3` and `T4`**: a self-rating is at most T2 and always provisional (ADR-0006); higher tiers are earned through blanks. Say so and ask for a rating again. Never rate on the developer's behalf.
+1. The developer's rating is `T0`, `T1` or `T2`: a self-rating is at most T2 and always provisional; higher tiers are earned through blanks. If they give `T3` or `T4`, say so and ask for a rating again.
 2. If the name already matches an entry (by slug), don't add it: it is that entry.
 3. Create `ledger/techniques/<slug>.json` as above (for a sub-technique, "Sub-techniques" above instead) with `"provisional": true`, `"claimed"` today, `"evidence": []`, `"subtechniques": []`. A prerequisite that matches a ledger entry is stored under its ledger name.
 4. Add one line `{"name": "<name>", "aliases": [], "parent": null}` at the end of the index's list (comma after the previous line), keeping one entry per line.
@@ -104,9 +102,9 @@ A technique starts with none. Its `subtechniques` list holds one **entry** per s
 {"date": "2026-11-11", "kind": "aided", "repo": "bookshelf", "delivery": "main@af942ae", "rung": 1}
 ```
 
-`kind` is `freehand` (no hint, `rung` 0), `aided` (any hint; `rung` is the highest used), `repair` (a solved repair; `rung` is the highest hint rung used, 0 if none, and only `rung` 0 counts as freehand for T4) or `quiz`. `repo` is the repo's name, `delivery` the delivery id. Keep the file valid JSON; append, never edit or remove earlier items. Then apply `tier-rules.md` section 3 to the same file.
+`kind` is `freehand` (no hint, `rung` 0), `aided` (any hint; `rung` is the highest used), `repair` (a solved repair; `rung` is the highest hint rung used, 0 if none, and only `rung` 0 counts as freehand for T4) or `quiz`. `repo` is the repo's name, `delivery` the delivery id. Only append; earlier items stay as they are. Then apply `tier-rules.md` section 3 to the same file.
 
-**A passed quiz question** (`phases/quiz.md`) appends an item of kind `quiz`, with no `rung`, in exactly this shape (it changes no tier and restarts no dulling clock; `tier-rules.md` section 4):
+**A passed quiz question** (`phases/quiz.md`) appends an item of kind `quiz`, with no `rung`, in exactly this shape:
 
 ```json
 {"date": "2026-11-11", "kind": "quiz", "repo": "bookshelf", "delivery": "main@af942ae"}
@@ -142,7 +140,7 @@ Besides `name` and `enabled` (written by init), the file holds the repo's **focu
 }
 ```
 
-`focus` lists ledger names (the technique must be in the ledger); no field means no focus. Only the developer sets it ("focus on X", "drop X from the focus", in any session): add or remove the name with the Edit tool. If it would make more than the limit, say so and ask which to drop; never choose for them. Whetstone never changes the focus on its own.
+`focus` lists ledger names (the technique must be in the ledger); no field means no focus. Only the developer sets it ("focus on X", "drop X from the focus", in any session): add or remove the name with the Edit tool. If it would make more than the limit, say so and ask which to drop. Whetstone never changes the focus on its own.
 
 ## `waivers-and-bypasses.jsonl`
 

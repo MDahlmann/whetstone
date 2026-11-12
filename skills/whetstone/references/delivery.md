@@ -34,6 +34,4 @@ git show --stat -p --format='commit %H%nAuthor: %an <%ae>%nDate: %ad%n%n    %s%n
 
 ## Excluded commits
 
-A delivery can hold commits the developer wrote by hand. They stay part of the delivery (they are approved and pushed with it) but produce no techniques, blanks, evidence or appearances. Only the developer decides which they are; the decision is stored as `excluded` (full shas) in the delivery's working state, `delivery.json` (see `practice-state.md`). Each scan replaces the list with the developer's latest answer. Drop any excluded sha that is no longer in the delivery. A sha that isn't a commit of the delivery can't be excluded; check with the developer.
-
-If every commit is excluded, the delivery is all the developer's own work: say so, point them to `/whetstone approve`, and end the session; there is nothing to finish.
+The decision and the "all excluded" outcome are in `phases/scan.md` step 1. The list is stored as `excluded` (full shas) in the delivery's working state, `delivery.json` (see `practice-state.md`). Each scan replaces the list with the developer's latest answer. Keep only shas that are commits of the delivery: drop one that is no longer in it, and check with the developer about a sha that never was.

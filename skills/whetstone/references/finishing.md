@@ -1,10 +1,10 @@
 # Reference: committing, rebasing, pushing and closing
 
-How the developer's version ships (ADR-0007). `<wt>` is the practice worktree, `<original>` the AI's tip, `<branch>` the delivery's branch (all in `delivery.json`; see `practice-state.md`). Run git for the worktree as `git -C "<wt>" ...`. Use plain git and `approve.sh`; never `--no-verify`, never a force push, never `core.hooksPath`.
+How the developer's version ships. `<wt>` is the practice worktree, `<original>` the AI's tip, `<branch>` the delivery's branch (all in `delivery.json`; see `practice-state.md`). Run git for the worktree as `git -C "<wt>" ...`. Use plain git and `approve.sh`.
 
 ## 1. The commit message
 
-One neutral line in the repo's usual style, saying what the change does to the code ("Validate new books with a local helper"). It **never mentions whetstone, the marker word, practice, blanks, learning or the AI**, in any case. Check it before committing: if `printf '%s' "<message>" | grep -qiE 'whetstone|<WORD>'` matches (the marker word in any case), or it talks about the practice, blanks or learning, reword it. The developer may edit it. Show it and ask once (`phases/finish.md`).
+One neutral line in the repo's usual style, saying what the change does to the code ("Validate new books with a local helper"). It **never mentions whetstone, the marker word, practice, blanks, learning or the AI**, in any case. Check it before committing: if `printf '%s' "<message>" | grep -qiE 'whetstone|<WORD>'` matches, or it talks about the practice, blanks or learning, reword it. The developer may edit it. Show it and ask once (`phases/finish.md`).
 
 ## 2. Prepare the files
 
@@ -13,7 +13,6 @@ Do this only when every blank is `mine` or `original`:
 1. **Only the blanks' files go in the commit** (the tests stay the original's): `git -C "<wt>" diff --name-only <original>` must list only files that hold a blank. Restore any other file with `git -C "<wt>" checkout <original> -- <file>`.
 2. **Take the original** where chosen: for each file whose blanks are all `original`, `git -C "<wt>" checkout <original> -- <file>`. If a file also holds a blank the developer keeps (`mine`), put the original's code back into that blank's place yourself with the Edit tool, exactly as the original has it, and only there.
 3. **Take the markers out**: delete every line that is only `// <WORD> <n>` (or `# <WORD> <n>`), and any such comment at the end of a line of code. Then `grep -rnE '(^|[^A-Za-z0-9_])<WORD> [0-9]+' <the files from step 1>` must find nothing.
-
 4. **A repair never ships its bug.** If the delivery has a repair blank (`kind` `repair`) and any of them is `mine`, run the original's tests on the prepared tree as the language reference says, before committing. If any fails (or they can't run now), commit nothing: tell the developer, leave everything as it is, and go to the sync. A repair taken as `original` already has the original's code (step 2); no repair is ever committed while its blank is `open`.
 
 ## 3. Commit
@@ -52,17 +51,17 @@ Move `<branch>` to `practiced`:
 - If the branch is checked out in a worktree (`git worktree list --porcelain`: the `worktree` line above `branch refs/heads/<branch>`), run `git -C "<that worktree>" merge -q --ff-only <practiced>`. If it fails because local changes are in the way, tell the developer: their commit is safe in the practice worktree; they clear the way and you run this again. Go to the sync.
 - Otherwise `git update-ref refs/heads/<branch> <practiced> <tip>`.
 
-The approval is recorded only once the quiz is done (`delivery.json` `quiz.status` is `done`); if it is not, record nothing. Then record the approval, from the main folder: `sh "${CLAUDE_SKILL_DIR}/scripts/approve.sh" record <practiced> <branch>`. Set `practiced` in `delivery.json` if not set yet.
+Record the approval only once the quiz is done (`delivery.json` `quiz.status` is `done`); until then record nothing. Then, from the main folder: `sh "${CLAUDE_SKILL_DIR}/scripts/approve.sh" record <practiced> <branch>`. Set `practiced` in `delivery.json` if not set yet.
 
 ## 6. Push, only after the developer's yes
 
-Asked once in `phases/finish.md` step 2; push nothing without an explicit yes. The remote is `git config --get branch.<branch>.remote`; if unset, `origin` and add `-u` (if there is no `origin`, tell the developer there is no remote to push to). Then:
+Asked once in `phases/finish.md` step 1.2; push only after an explicit yes. The remote is `git config --get branch.<branch>.remote`; if unset, `origin` and add `-u` (if there is no `origin`, tell the developer there is no remote to push to). Then:
 
 ```
 git push -q [-u] <remote> refs/heads/<branch>:refs/heads/<branch>
 ```
 
-If it fails, relay the reason: the commit and approval stand, so they can push themselves later. The push goes through the push lock like any other; if the lock refuses, that is a bug in the approval: say so, do not work around it.
+If it fails, relay the reason: the commit and approval stand, so they can push themselves later. The push goes through the push lock like any other; if the lock refuses, that is a bug in the approval: say so.
 
 ## 7. Close
 

@@ -1,6 +1,6 @@
 # Reference: the tier rules
 
-Load this file every time you write a technique's ledger file (a new technique, evidence, a tier change) and whenever a phase needs a blank's shape or a primer. Never apply the tier rules from memory. The numbers (sizes, lengths, rungs) are in `settings.md`; only the rules are here. Later tiers and rules add sections to this file.
+The numbers (sizes, lengths, rungs) are in `settings.md`; only the rules are here.
 
 A technique's tier is read from its ledger file (a sub-technique's, from its entry in the parent's file; section 8); a provisional tier counts as its rating until it is settled. Only the rules below change a tier, and only on evidence from a passed check.
 
@@ -34,7 +34,7 @@ A primer is a short explanation of what the technique is for and why it exists, 
 
 Applied to the practised entry only (a sub-technique is its own entry, section 8), once per blank, when the check records its evidence (`phases/check.md` step 4), after the evidence item is appended. Take the technique's tier and provisional flag from its file as they are before this check.
 
-**3a. Provisional technique: the first blank settles it (ADR-0006).** Set `provisional` to `false` and the tier by the blank's evidence item:
+**3a. Provisional technique: the first blank settles it.** Set `provisional` to `false` and the tier by the blank's evidence item:
 
 | the evidence item | the tier becomes |
 |---|---|
@@ -54,7 +54,7 @@ This applies whatever the self-rating was, and it replaces 3b for this check.
 | T2 | an aided solve | no change |
 | T3 | a freehand solve (`kind` `freehand`, or `repair` with `rung` 0) that, counted with the technique's other evidence, makes the T4 count below | T4 |
 | T3 | any other solve (aided, or a freehand one that does not make the T4 count) | no change |
-| T4 | no rule here yet | no change |
+| T4 | any solve | no change |
 
 **The T4 count (`settings.md`).** Look at the technique's own evidence list, the new item included. A freehand item is `kind` `freehand`, or `kind` `repair` with `rung` 0. Count the distinct `delivery` values of the freehand items (two items of one delivery count once; the solve that earned T3 counts like any other). The count makes T4 when it reaches the number `settings.md` gives **and** at least one of those items is a repair (`kind` `repair`, `rung` 0). Three freehand solves with no repair among them leave the technique at T3; the next freehand repair then makes T4.
 
@@ -68,14 +68,14 @@ For a settlement, say it is settled and by what: `Tier: <technique> provisional 
 
 ## 4. On a quiz answer
 
-Applied by `phases/quiz.md` step 4, once per quizzed technique. **A quiz never changes a tier** (ADR-0006): only a solved blank does (section 3).
+Applied by `phases/quiz.md` step 4, once per quizzed technique. **A quiz never changes a tier**: only a solved blank does (section 3).
 
 - **Passed question:** append the evidence item (`ledger.md`, kind `quiz`). No tier changes and no tier notice, whatever the technique's tier. It never settles a provisional technique, and it does not restart the dulling clock (only a solve does, section 9).
 - **Missed question:** no tier changes, ever, and no evidence item. If the technique is provisional, one entry is added to its `misses` (`ledger.md`), which raises its priority for a blank (the miss bonus in the rank score, `phases/plan.md` step 4).
 
 ## 5. Structural blanks
 
-A blank has one of two kinds (a repair, section 6, and a test blank, section 7, are others). A **body blank** (section 1) removes the inside of a member and keeps its declaration, so the code compiles. A **structural blank** removes declarations too (types, members, the registration that wires them) and so **breaks the build until it is filled**. It stands in for the core piece (T0) or the core mechanism (T1, T2); a T0 test part stays a body blank.
+A code-removing blank has one of two shapes. A **body blank** (section 1) removes the inside of a member and keeps its declaration, so the code compiles. A **structural blank** removes declarations too (types, members, the registration that wires them) and so **breaks the build until it is filled**. A structural blank stands in for the core piece (T0) or the core mechanism (T1, T2); a T0 test part stays a body blank. (Repairs are section 6, test blanks section 7.)
 
 **Which kind (the plan's choice, per technique).** By where the technique's learning lies:
 - in how a member behaves (an algorithm, a check, a query): body blank;
@@ -83,7 +83,7 @@ A blank has one of two kinds (a repair, section 6, and a test blank, section 7, 
 
 A structural blank needs code outside the blank that stays and already uses the blank's names (a caller, a DI registration, a test), so the developer's design has something to meet. If there is none, use a body blank.
 
-**The contract.** The marker names only what the code outside the blank already uses: the names, and the call shapes (member names and the argument and return types as the callers use them, how startup or DI code refers to it). It never states the interfaces the removed types implement or extend, their generic parameters, members that no outside code calls, or how the work is split between types. Names and call shapes, not a design.
+**The contract.** The marker names only what the code outside the blank already uses: the names, and the call shapes (member names and the argument and return types as the callers use them, how startup or DI code refers to it). Names and call shapes, not a design: leave out the interfaces the removed types implement or extend, their generic parameters, members that no outside code calls, and how the work is split between types.
 
 **When the contract gives the technique away** (for example the outside registration names an interface and its implementation, which already is the pattern):
 1. **Widen the blank** to include those callers: the registration or caller code that shows the shape is cut too (each such file is a part of the blank), so the contract shrinks to what is left outside.

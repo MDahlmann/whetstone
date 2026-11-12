@@ -1,6 +1,6 @@
 # Phase: bypass detection
 
-A **bypass** is a commit that reached a remote without an approval. This check runs at the start of every subcommand that works in an enabled repo (`init` and an unknown subcommand excepted; a repo without `<common>/whetstone/config` is skipped silently). Never mention it unless it records something. It records neutrally, once per commit, never asks why, and never changes a tier, the ranking or any technique file (ADR-0003). Approvals are per machine, so a push from a second computer that approved there can show up as a bypass here; it is only a neutral record and never affects tiers.
+A **bypass** is a commit that reached a remote without an approval. This check runs before each subcommand that works in an enabled repo (`init` and an unknown subcommand excepted; a repo without `<common>/whetstone/config` is skipped), and stays silent unless it records something. It records neutrally, once per commit, and never changes a tier, the ranking or any technique file. Approvals are per machine, so a push from a second computer that approved there can show up as a bypass here; it is still only a neutral record.
 
 1. **Update the remote branches** (read-only; a failure, such as being offline, is fine: use what is known): `git fetch -q --all`.
 2. **Which commits count.** Commits reachable from any remote-tracking branch and not covered by an approval, that
@@ -13,7 +13,7 @@ A **bypass** is a commit that reached a remote without an approval. This check r
    ```
    (leave `--not` out when `A` is empty). Each line is a full sha. Skip any sha that already appears in `<learning>/waivers-and-bypasses.jsonl` (`grep -F <sha>`): it was recorded before, here or on another machine.
 3. **No commits left: stop.** Otherwise append **one** line for the whole set to `<learning>/waivers-and-bypasses.jsonl`, in the format `ledger.md` shows (if the learning repo doesn't exist, skip).
-4. **Say it once, neutrally**, in one line: `Recorded: <n> commit(s) reached origin/main without an approval (a bypass).` No question, no comment on why, no advice.
+4. **Say it once, neutrally**, in one line: `Recorded: <n> commit(s) reached origin/main without an approval (a bypass).` Add no question, reason or advice.
 5. **Sync** the learning repo as `ledger.md` "Syncing" says, with the message `Whetstone session: <repo name> bypass`. Then go on with the subcommand.
 
 Commits approved by `approve` or a waiver are covered by their approval and never match. A bypass is a fact about the remote only: leave the delivery, the plan and the ledger as they are.

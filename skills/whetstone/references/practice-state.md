@@ -2,7 +2,7 @@
 
 ## Working state
 
-A delivery's working state lives only inside the repo's `.git`, never committed or synced (spec story 88): `<common>/whetstone/deliveries/<branch slug>/` (`settings.md` explains `<common>` and the slug). It is shared by the main folder and the practice worktree. Write its files directly, valid JSON, rewriting the whole file on each change.
+A delivery's working state lives only inside the repo's `.git`, never committed or synced: `<common>/whetstone/deliveries/<branch slug>/` (`settings.md` explains `<common>` and the slug). It is shared by the main folder and the practice worktree. Write its files directly, valid JSON, rewriting the whole file on each change.
 
 `delivery.json`:
 
@@ -36,7 +36,7 @@ A delivery's working state lives only inside the repo's `.git`, never committed 
   `{"n": 1, "status": "open", "kind": "body", "file": "src/Foo.cs", "technique": "<ledger name>", "rung": 0, "scene": "<one line>"}`
   - `n`: the blank's number. It never changes and is never reused while the delivery is open: the next blank is the highest `n` plus one.
   - `status`: `open`, then `solved`, then `mine` or `original` once the developer has chosen at the reveal.
-  - `kind`: `body`, `structural` (`tier-rules.md` section 5) or `repair` (section 6) or `test` (section 7); a blank without it is `body`. A test blank (section 7) has `"covers": "src/Foo.cs"`, the code under test, which is never cut; its `file` is the test file and its `technique` the testing technique. A repair also has `"bug": "<one plain line>"`, set when the bug is planted (no quotes, backslashes, backticks or `$`). A structural blank also has `"parts": ["src/Program.cs", ...]`: the other files cut as parts of it (declarations of the same blank, or widened callers), each with the blank's marker once.
+  - `kind`: `body`, `structural` (`tier-rules.md` section 5), `repair` (section 6) or `test` (section 7); a blank without it is `body`. A test blank (section 7) has `"covers": "src/Foo.cs"`, the code under test, which is never cut; its `file` is the test file and its `technique` the testing technique. A repair also has `"bug": "<one plain line>"`, set when the bug is planted (no quotes, backslashes, backticks or `$`). A structural blank also has `"parts": ["src/Program.cs", ...]`: the other files cut as parts of it (declarations of the same blank, or widened callers), each with the blank's marker once.
   - `file`: path relative to the repo root (the core piece's or mechanism's file). A T0 blank with a test part also has `"tests": ["tests/FooTests.cs", ...]`: the test files whose cut test members are parts of this blank (`tier-rules.md` section 1). Every cut member in a blank, test or not, carries the blank's marker. `rung`: the highest hint rung given (0 to 3).
 - `scene`: blank n's scene (see `phases/practice.md`) as one line of plain text inside the blank object, with no quotes, backslashes, backticks or `$` in it. It lives in `delivery.json` because Claude Code only lets a plain shell write create `.json` files under `.git`.
 
@@ -59,17 +59,17 @@ Check in this order:
 
 ## Opening the practice worktree
 
-1. **Where**: `<parent>/<repo name>-practice-<branch slug>`, where `<parent>` is the `practice=` line of the config if there is one, else the folder that holds the repo's main folder (next to the repo). **Never under the learning repo**: resolve both paths (`cd "$(dirname "<path>")" && pwd -P`) and if the practice path is the learning repo or inside it, stop and tell the developer; code never goes there (ADR-0004). If the path already exists, stop: tell the developer to move it aside. Change nothing.
-2. `git worktree add -q --detach "<path>" <original>`. The main folder stays as it is, so the developer's AI can carry on there; never edit the main folder while the practice is open.
+1. **Where**: `<parent>/<repo name>-practice-<branch slug>`, where `<parent>` is the `practice=` line of the config if there is one, else the folder that holds the repo's main folder (next to the repo). **Never under the learning repo**: resolve both paths (`cd "$(dirname "<path>")" && pwd -P`) and if the practice path is the learning repo or inside it, stop and tell the developer; code never goes there. If the path already exists, stop and tell the developer to move it aside.
+2. `git worktree add -q --detach "<path>" <original>`. The main folder stays as it is, so the developer's AI can carry on there; leave the main folder untouched while the practice is open.
 3. Set `original`, `worktree` (the absolute path as `git -C "<path>" rev-parse --show-toplevel` prints it) and `opened` in `delivery.json`.
 
 ## Registering a blank
 
 1. The technique must be in the ledger (matched by name, `ledger.md`). The file must exist in the original (`git cat-file -e <original>:<file>`), relative to the repo root with no `..`.
 2. A test blank: `file` holds the test members to cut (`settings.md`) and `covers` exists in the original.
-   If any commit is excluded, the file (and each of a structural blank's `parts`) must have been changed by an included commit: `git diff-tree --no-commit-id --name-only -r <included sha>` lists it for at least one included sha. Blanks come only from the AI's commits.
-3. The scene is not empty (see `phases/practice.md`).
-4. Add the blank object to `delivery.json` with the next `n`, `"status": "open"`, its `kind` (and `parts` if structural), `"rung": 0`; its `scene` is the scene.
+3. If any commit is excluded, the file (and each of a structural blank's `parts`) must have been changed by an included commit: `git diff-tree --no-commit-id --name-only -r <included sha>` lists it for at least one included sha. Blanks come only from the AI's commits.
+4. The scene is not empty (see `phases/practice.md`).
+5. Add the blank object to `delivery.json` with the next `n`, `"status": "open"`, its `kind` (and `parts` if structural), `"rung": 0`; its `scene` is the scene.
 
 The marker for blank n is `<WORD> <n>` with the repo's marker word (`config`); the language reference says how it is written in code.
 
@@ -84,10 +84,6 @@ The blanks are uncommitted changes on the original in the practice worktree. Bef
 5. Build it as the language reference says. Body blanks keep the code compiling, so a failed build means the cut is wrong. A structural blank breaks the build on purpose (the plan said so): the build must fail, and only with errors about the names the blank removed (missing types, members or registrations), never a syntax error or an error in code outside the blank. A build that passes with a structural blank in means a declaration is still there: cut again. If the build can't run on this machine, say so once and go on.
 6. A repair: the build passes, and the language reference's repair proof holds (the tests passed before the bug was planted, and at least one fails with it).
 
-## Hint rungs
-
-Rungs go up one at a time, only when the developer asks: 1 a problem-level nudge, 2 a structural nudge, 3 a worked example of a different instance. Before giving rung r on blank n, set that blank's `rung` to r in `delivery.json`. Never above 3. A hint is only for an `open` blank.
-
 ## Resuming
 
-When the session starts and a practice is open, skip the scan and plan. Tell the developer in one line where it stopped. Blanks keep their numbers, statuses and rungs; never register them again or renumber them. Cut an open blank only if its file (and each of its `parts`) in the worktree is still exactly the original's (`git -C "<worktree>" diff --quiet <original> -- <file>` succeeds): a blank whose marker is gone but whose file differs has been filled by the developer, so never cut it again or touch it; it waits for "blank n done". Hand over only the blanks still `open` that are not filled. The next hint on a blank is the rung after the one already given. Continue from the stage (`session.md`).
+When the session starts and a practice is open, skip the scan and plan. Tell the developer in one line where it stopped. Blanks keep their numbers, statuses and rungs; they are not registered again or renumbered. Cut an open blank only if its file (and each of its `parts`) in the worktree is still exactly the original's (`git -C "<worktree>" diff --quiet <original> -- <file>` succeeds). A blank whose marker is gone but whose file differs has been filled by the developer: leave it untouched until they say "blank n done". Hand over only the blanks still `open` that are not filled. The next hint on a blank is the rung after the one already given. Continue from the stage (`session.md`).

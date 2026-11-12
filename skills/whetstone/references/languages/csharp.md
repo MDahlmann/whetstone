@@ -63,7 +63,7 @@ Where the learning is in the shape of the code (`tier-rules.md` section 5). In C
 ## Check: running the original's tests
 
 - Run `dotnet test <solution or test project>` from the practice worktree's root: the solution file if there is one, else each test project (a `.csproj` referencing xUnit, NUnit or MSTest). The first run restores NuGet packages, which needs the network or a local cache.
-- It can't run here when the .NET SDK is missing (`dotnet` not found), the restore fails, or the tests need a service that isn't running (a database, a container, a cloud resource). Then judge by reading, and say so; never install SDKs, start containers or change configuration to make them run.
+- It can't run here when the .NET SDK is missing (`dotnet` not found), the restore fails, or the tests need a service that isn't running (a database, a container, a cloud resource). Then judge by reading, and say so; leave the machine's SDKs, containers and configuration as they are.
 - A placeholder `NotImplementedException` in another open blank makes the tests that reach it fail; those failures don't count against the blank being checked.
 - Integration tests with `WebApplicationFactory<Program>` start the app in memory, so they run without any service unless the app itself needs one.
 

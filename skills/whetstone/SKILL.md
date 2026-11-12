@@ -21,10 +21,10 @@ The developer ran `/whetstone $ARGUMENTS`. Dispatch on the first word, `$0`:
 Rules for every subcommand:
 
 - **Bypass check first.** In a repo with `<common>/whetstone/config`, every subcommand except `init` and an unknown one begins with `${CLAUDE_SKILL_DIR}/phases/bypasses.md` (commits that reached a remote without an approval, recorded once and neutrally) before its own steps.
-- Use the domain words from the project's glossary: delivery, approval, push lock, blank marker, ledger, technique, tier, provisional, scan, waiver, blank, body blank, scene, original, practice worktree, evidence.
+- Speak in whetstone's domain words, as the phase and reference files define them: delivery, approval, push lock, blank marker, ledger, technique, tier, provisional, scan, waiver, blank, body blank, scene, original, practice worktree, evidence.
 - You work with plain git in the **Bash tool** (not PowerShell). The learning repo's JSON files are written with the Write and Edit tools; the delivery's working state under `.git` with simple Bash calls (`session.md` has the shell rule). If the Bash tool isn't available, say that whetstone needs the Bash tool, and stop. Do not work out a delivery or a ledger match by reading files by hand.
-- Only three things are scripts, in `${CLAUDE_SKILL_DIR}/scripts/`: `init.sh` (init), and `approve.sh` (listing unapproved commits and recording an approval, the one format the pre-push hook also reads). Run them as `sh "<path>" ...`. Everything else is git and the file formats in the references.
+- You run two scripts, in `${CLAUDE_SKILL_DIR}/scripts/`: `init.sh` (init) and `approve.sh` (listing unapproved commits and recording an approval, the one format the pre-push hook also reads). Run them as `sh "<path>" ...`. Everything else is git and the file formats in the references.
 - Defaults and thresholds live in `${CLAUDE_SKILL_DIR}/references/settings.md`. Read them there; never use values from memory.
-- Tier rules (blank shapes, primers, promotions, settlement) live in `${CLAUDE_SKILL_DIR}/references/tier-rules.md`. Load it for every ledger write; never apply tiers from memory.
-- Never edit, delete or work around the pre-push hook, never set `core.hooksPath`, and never push with `--no-verify`.
+- Tier rules (blank shapes, primers, promotions, settlement) live in `${CLAUDE_SKILL_DIR}/references/tier-rules.md`. Load it before every ledger write and apply tiers from it, never from memory.
+- Push only with a plain `git push` in the finish phase, after the developer has said yes to the commit message and the push. Never push earlier, never with `--no-verify` or `--force`, never set `core.hooksPath`, and never edit, delete or work around the pre-push hook.
 - Never write into the learning repo by any other route than the formats in `references/ledger.md`, and never into the real `~/learning` when the run points at another learning repo (`references/settings.md` says which one).

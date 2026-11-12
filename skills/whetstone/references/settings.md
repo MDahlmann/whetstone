@@ -1,6 +1,6 @@
 # Reference: settings and thresholds
 
-The one place every default and threshold lives. Read the value here; never use one from memory, and never repeat one in another file.
+The one place every default and threshold lives.
 
 ## Where things are
 
@@ -26,7 +26,7 @@ A **branch slug** is the branch name with every character outside `A-Za-z0-9._-`
 
 ## Planning, budget and ranking (rules: `phases/plan.md`)
 
-A plan has at most one blank per technique, and its blanks' estimated minutes add up to at most the chosen budget (no other cap on the number of blanks, and no daily cap on budgets).
+A plan has at most one blank per technique, and its blanks' estimated minutes add up to at most the chosen budget.
 
 | setting | value |
 |---|---|
@@ -44,11 +44,11 @@ A plan has at most one blank per technique, and its blanks' estimated minutes ad
 | budget small / medium / large | 15 / 30 / 60 minutes |
 | quiz questions for small / medium / large | 3 / 4 / 5 |
 | dulling: T2 / T3 / T4 | 14 / 21 / 60 days without a solve |
-| provisional T2 dulls to provisional T1 after | 14 days from the claim |
+| provisional T2 dulls to provisional T1 after | 14 days from the claim, whatever its evidence |
 | touch-ups are offered in | the last third of the dulling window |
 | appearances count for | 90 days from their date (`ledger.md`) |
 | focus | at most 3 techniques per repo (stored in the learning repo, `ledger.md`) |
-| self-rating | T0 to T2 at most, always provisional (ADR-0006) |
+| self-rating | T0 to T2 at most, always provisional |
 | hint ladder | 3 rungs |
 
 ## Blank shapes, primers and settlement (rules: `tier-rules.md`)
@@ -66,7 +66,6 @@ A plan has at most one blank per technique, and its blanks' estimated minutes ad
 | setting | value |
 |---|---|
 | dulling clock starts at | the latest date among the entry's solve items (evidence of kind `freehand`, `aided` or `repair`; never `quiz`), its `dulled` date and its `claimed` date |
-| a provisional T2 dulls to provisional T1 | 14 days after `claimed` (the thresholds table), whatever its evidence |
 | touch-up size | a body blank of at most about 10 lines; a test touch-up cuts 1 test member |
 
 ## Repairs and T4 (rules: `tier-rules.md` section 3 (3b) and section 6)
@@ -82,6 +81,6 @@ A plan has at most one blank per technique, and its blanks' estimated minutes ad
 
 | setting | value |
 |---|---|
-| quiz length | the "quiz questions" row above for the budget size, at most 5, at most one per technique |
+| quiz length | the "quiz questions" row above for the budget size, at most one per technique |
 | quiz time limit | 5 minutes from the first question, separate from the budget |
 | follow-ups per miss | 1 |
