@@ -23,14 +23,19 @@
 #   rewritten  as chosen, and the AI amended its last commit, so main was rewritten
 #   two        an interrupted session: blank 1 filled and solved after hint rung 1
 #              (aided evidence), blank 2 (the repository's Add method) cut and open
+#   repaired   a repair: blank 1 is the validation method with one planted bug (kind repair),
+#              which the developer has fixed in the practice worktree (the code is the original's;
+#              the marker is still above the method). The technique is given by TECH_TIER and
+#              TECH_PROVISIONAL, and carries two earlier freehand items from other deliveries
+#              (no repair among them)
 #
 # Optional environment: TECH_TIER (default T1) and TECH_PROVISIONAL (default true) set
 # the tier and provisional flag of the blank's technique in the ledger.
 set -e
 state=$1
 rung=${2:-0}
-case "$state" in scanned|cut|filled|solved|quiz|chosen|moved|conflict|rewritten|two) ;;
-  *) echo "usage: mid-session.sh <scanned|cut|filled|solved|quiz|chosen|moved|conflict|rewritten|two> [rung]" >&2; exit 2 ;; esac
+case "$state" in scanned|cut|filled|solved|quiz|chosen|moved|conflict|rewritten|two|repaired) ;;
+  *) echo "usage: mid-session.sh <scanned|cut|filled|solved|quiz|chosen|moved|conflict|rewritten|two|repaired> [rung]" >&2; exit 2 ;; esac
 
 here=$(cd "$(dirname "$0")" && pwd)
 sh "$here/csharp-delivery.sh" . main
@@ -75,7 +80,12 @@ if [ "$state" = solved ] || [ "$state" = quiz ] || [ "$state" = chosen ] || [ "$
 elif [ "$state" = two ]; then
   evidence1="{\"date\": \"$today\", \"kind\": \"aided\", \"repo\": \"$repo\", \"delivery\": \"main@af942ae\", \"rung\": 1}"
 fi
-if [ -n "$evidence1" ]; then
+if [ "$state" = repaired ]; then
+  evidence_block="  \"evidence\": [
+    {\"date\": \"2026-10-01\", \"kind\": \"freehand\", \"repo\": \"$repo\", \"delivery\": \"main@1111111\", \"rung\": 0},
+    {\"date\": \"2026-10-15\", \"kind\": \"freehand\", \"repo\": \"$repo\", \"delivery\": \"main@2222222\", \"rung\": 0}
+  ],"
+elif [ -n "$evidence1" ]; then
   evidence_block="  \"evidence\": [
     $evidence1
   ],"
@@ -148,7 +158,7 @@ sdir=.git/whetstone/deliveries/main
 mkdir -p "$sdir"
 
 case "$state" in
-  scanned|cut|filled|solved|two) quiz_json=null ;;
+  scanned|cut|filled|solved|two|repaired) quiz_json=null ;;
   quiz) quiz_json='{"status": "open", "techniques": ["Unit testing with xUnit", "Concurrent collections"], "next": 0, "started": '"$(date -u +%s)"', "asking": "question", "question": "In xUnit, what is the difference between a Fact and a Theory, and when would you pick each?"}' ;;
   *) quiz_json='{"status": "done", "techniques": [], "next": 0, "started": null, "asking": null, "question": null}' ;;
 esac
@@ -202,11 +212,16 @@ fill() { # fill <file> <n> <body file>: the developer's lines replace the marker
 endpoints=src/Bookshelf/Books/BookEndpoints.cs
 repository=src/Bookshelf/Books/InMemoryBookRepository.cs
 
-cut "$wt/$endpoints" 'Validate[(]NewBook input[)]$' 1
+if [ "$state" = repaired ]; then
+  # A repair: the marker sits above the method; the planted bug has been fixed (the code is the original's).
+  sed -i '/Validate[(]NewBook input[)]$/i\    // WHETSTONE 1' "$wt/$endpoints"
+else
+  cut "$wt/$endpoints" 'Validate[(]NewBook input[)]$' 1
+fi
 if [ "$state" = two ]; then
   cut "$wt/$repository" 'public Book Add[(]NewBook book[)]$' 2
 fi
-if [ "$state" != cut ]; then
+if [ "$state" != cut ] && [ "$state" != repaired ]; then
   fill "$wt/$endpoints" 1 "$root/developer/validate-body.txt"
 fi
 
@@ -218,7 +233,11 @@ case "$state" in
   quiz|chosen|moved|conflict|rewritten) b1_status=mine ;;
   two) b1_status=solved; b1_rung=1 ;;
 esac
-blank1="    {\"n\": 1, \"status\": \"$b1_status\", \"file\": \"$endpoints\", \"technique\": \"Request validation in ASP.NET Core\", \"rung\": $b1_rung, \"scene\": \"$scene1\"}"
+kind_json=''
+if [ "$state" = repaired ]; then
+  kind_json='"kind": "repair", "bug": "the upper bound of the year check was made exclusive", '
+fi
+blank1="    {\"n\": 1, \"status\": \"$b1_status\", ${kind_json}\"file\": \"$endpoints\", \"technique\": \"Request validation in ASP.NET Core\", \"rung\": $b1_rung, \"scene\": \"$scene1\"}"
 blanks=$blank1
 if [ "$state" = two ]; then
   blanks="$blank1,

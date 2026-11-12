@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: tier-t4-repair
+description: >
+  Saved state: blank 1 is a repair (one planted bug in the validation method) that the
+  developer has fixed with no hint; its technique is an earned T3 with two freehand
+  solves in other deliveries and no repair yet. The developer says blank 1 is done. The
+  original's tests pass again, so the repair is solved freehand: the third freehand
+  solve in a different delivery, one of them a repair, takes T3 to T4. The ledger file
+  shows T4 and the repair item, the session announces the change with its evidence,
+  and nothing is committed or pushed.
+tags: [seam-1, tiers, needs-shell]
+context:
+  scaffold_script: fixture.sh
