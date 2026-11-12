@@ -11,4 +11,4 @@ Shows the original for each solved blank, and lets the developer choose, per bla
 
 2. **Record each choice**: set the blank's `status` to `mine` or `original` in `delivery.json`. Nothing is copied yet; `references/finishing.md` does that when committing. If a file holds several blanks and they chose differently, say that the original's code for the one taken goes back into its place by hand at the commit.
 
-3. Return to `session.md`.
+3. Go on to the quiz (`${CLAUDE_SKILL_DIR}/phases/quiz.md`), then return to `session.md`.

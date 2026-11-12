@@ -80,6 +80,20 @@ One file per technique, named after the slug of its `name`:
 
 `kind` is `freehand` (no hint, `rung` 0), `aided` (any hint; `rung` is the highest used), `repair` or `quiz`. `repo` is the repo's name, `delivery` the delivery id. Keep the file valid JSON; append, never edit or remove earlier items. Then apply `tier-rules.md` section 3 to the same file.
 
+**A passed quiz question** (`phases/quiz.md`) appends an item of kind `quiz`, with no `rung`, in exactly this shape, then `tier-rules.md` section 4 applies:
+
+```json
+{"date": "2026-11-11", "kind": "quiz", "repo": "bookshelf", "delivery": "main@af942ae"}
+```
+
+**A missed quiz question on a provisional technique** adds one entry to a `misses` list in its file (create the key after `evidence` if it is absent; an absent `misses` means none), one entry per line:
+
+```json
+{"date": "2026-11-11", "repo": "bookshelf", "delivery": "main@af942ae"}
+```
+
+Quiz results are never described beyond these items: no question, answer or code.
+
 The index never gets a tier, evidence, appearances or prerequisites.
 
 **Record an appearance** (a technique the scan found in a delivery that got no blank or quiz question; `phases/plan.md` says when). Add one item to the technique's `appearances`, one item per line, unless an item with this delivery id and repo is there already:

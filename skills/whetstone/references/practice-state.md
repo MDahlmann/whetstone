@@ -19,9 +19,14 @@ A delivery's working state lives only inside the repo's `.git`, never committed 
   "rebase_onto": null,
   "budget": null,
   "choice": null,
-  "blanks": []
+  "techniques": [],
+  "blanks": [],
+  "quiz": null
 }
 ```
+
+- `techniques`: the ledger names of the techniques the scan settled for this delivery, in the order the scan listed them (set at scan step 6).
+- `quiz`: `null` until the quiz is set up, then `{"status": "open", "techniques": ["<ledger name>"], "next": 0, "started": 1760000000, "asking": null, "question": null}`. `techniques` are the quiz's questions, in order; `next` the index of the current one; `started` the epoch seconds of setup (for the time limit); `asking` `null`, `question` or `followup`; `question` the question being waited on, one plain line. `status` becomes `done` when the quiz ends (`phases/quiz.md`). The question text lives here because it may name the delivery's code; it never goes to the learning repo.
 
 - Created at the scan (`branch`, `id`, `commits`, `excluded`). Each scan refreshes those four and keeps the rest.
 - `original`: the delivery's last commit, set when the practice worktree is opened. `worktree`: its absolute path. `opened`: the date.
@@ -48,7 +53,8 @@ Check in this order:
 | `push` | `practiced` is set: committed and approved, push and close are left |
 | `practice` | there are no blanks, or any blank is `open` |
 | `reveal` | every blank is solved or chosen, and some are `solved` (not yet `mine`/`original`) |
-| `finish` | every blank is `mine` or `original`, nothing committed |
+| `quiz` | every blank is `mine` or `original`, and `quiz` is `null` or its `status` is `open` |
+| `finish` | every blank is `mine` or `original`, `quiz.status` is `done`, nothing committed |
 
 ## Opening the practice worktree
 

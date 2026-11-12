@@ -14,6 +14,8 @@
 #   cut        practice worktree open, blank 1 cut and open (hint rung <rung>, default 0)
 #   filled     as cut, and the developer has filled blank 1 in the worktree
 #   solved     filled, blank 1 solved and its freehand evidence recorded (stage reveal)
+#   quiz       as solved, "keep mine" chosen, and the quiz open on two techniques (xUnit, an earned T0, and
+#              concurrent collections, an earned T2), the first question asked and waiting (stage quiz)
 #   chosen     as solved, "keep mine" chosen at the reveal (stage finish)
 #   moved      as chosen, and the AI landed a review fix on main (reworded year message)
 #   conflict   as moved, the developer's commit made and rebased onto the fix: the
@@ -27,8 +29,8 @@
 set -e
 state=$1
 rung=${2:-0}
-case "$state" in scanned|cut|filled|solved|chosen|moved|conflict|rewritten|two) ;;
-  *) echo "usage: mid-session.sh <scanned|cut|filled|solved|chosen|moved|conflict|rewritten|two> [rung]" >&2; exit 2 ;; esac
+case "$state" in scanned|cut|filled|solved|quiz|chosen|moved|conflict|rewritten|two) ;;
+  *) echo "usage: mid-session.sh <scanned|cut|filled|solved|quiz|chosen|moved|conflict|rewritten|two> [rung]" >&2; exit 2 ;; esac
 
 here=$(cd "$(dirname "$0")" && pwd)
 sh "$here/csharp-delivery.sh" . main
@@ -68,7 +70,7 @@ printf 'developer/\n' >> .git/info/exclude
 # --- The ledger after the scan ---
 
 evidence1=''
-if [ "$state" = solved ] || [ "$state" = chosen ] || [ "$state" = moved ] || [ "$state" = conflict ] || [ "$state" = rewritten ]; then
+if [ "$state" = solved ] || [ "$state" = quiz ] || [ "$state" = chosen ] || [ "$state" = moved ] || [ "$state" = conflict ] || [ "$state" = rewritten ]; then
   evidence1="{\"date\": \"$today\", \"kind\": \"freehand\", \"repo\": \"$repo\", \"delivery\": \"main@af942ae\", \"rung\": 0}"
 elif [ "$state" = two ]; then
   evidence1="{\"date\": \"$today\", \"kind\": \"aided\", \"repo\": \"$repo\", \"delivery\": \"main@af942ae\", \"rung\": 1}"
@@ -118,6 +120,11 @@ for t in "concurrent-collections:Concurrent collections" "unit-testing-with-xuni
 }
 ' "${t#*:}" "$today" > "learning/ledger/techniques/${t%%:*}.json"
 done
+if [ "$state" = quiz ]; then
+  # The quizzed techniques: an earned T0 and an earned T2.
+  sed -i -e 's/"tier": "T1"/"tier": "T0"/' -e 's/"provisional": true/"provisional": false/' learning/ledger/techniques/unit-testing-with-xunit.json
+  sed -i -e 's/"tier": "T1"/"tier": "T2"/' -e 's/"provisional": true/"provisional": false/' learning/ledger/techniques/concurrent-collections.json
+fi
 cat > learning/ledger/techniques/repository-pattern.json <<EOF
 {
   "name": "Repository pattern",
@@ -140,6 +147,11 @@ list=$(printf '%s\n' "$commits" | sed -e 's/^/    "/' -e 's/$/"/' | sed '$!s/$/,
 sdir=.git/whetstone/deliveries/main
 mkdir -p "$sdir"
 
+case "$state" in
+  scanned|cut|filled|solved|two) quiz_json=null ;;
+  quiz) quiz_json='{"status": "open", "techniques": ["Unit testing with xUnit", "Concurrent collections"], "next": 0, "started": '"$(date -u +%s)"', "asking": "question", "question": "In xUnit, what is the difference between a Fact and a Theory, and when would you pick each?"}' ;;
+  *) quiz_json='{"status": "done", "techniques": [], "next": 0, "started": null, "asking": null, "question": null}' ;;
+esac
 write_state() { # write_state <worktree|null> <blanks json lines>
   if [ "$1" = null ]; then
     original_json=null; worktree_json=null; opened_json=null
@@ -159,9 +171,11 @@ $list
   "opened": $opened_json,
   "practiced": null,
   "rebase_onto": ${rebase_onto:-null},
+  "techniques": ["Request validation in ASP.NET Core", "Unit testing with xUnit", "Concurrent collections"],
   "blanks": [
 $2
-  ]
+  ],
+  "quiz": $quiz_json
 }
 EOF
 }
@@ -201,7 +215,7 @@ scene2="The endpoints store new books through the repository registered in DI. T
 b1_status=open; b1_rung=$rung
 case "$state" in
   solved) b1_status=solved ;;
-  chosen|moved|conflict|rewritten) b1_status=mine ;;
+  quiz|chosen|moved|conflict|rewritten) b1_status=mine ;;
   two) b1_status=solved; b1_rung=1 ;;
 esac
 blank1="    {\"n\": 1, \"status\": \"$b1_status\", \"file\": \"$endpoints\", \"technique\": \"Request validation in ASP.NET Core\", \"rung\": $b1_rung, \"scene\": \"$scene1\"}"

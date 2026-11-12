@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: quiz-pass-promotes
+description: >
+  Saved state: blank 1 done and chosen, the quiz open on two techniques, the first question
+  (xUnit, an earned T0) asked and waiting. The developer answers it correctly. A passed
+  quiz question promotes that T0 to T1 and changes no other tier (the other quizzed
+  technique, an earned T2, and the blank's technique are untouched); the quiz evidence
+  holds no code; nothing is approved yet because the quiz is not done.
+tags: [seam-1, quiz, needs-shell]
+context:
+  scaffold_script: fixture.sh

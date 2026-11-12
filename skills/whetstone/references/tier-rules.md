@@ -61,3 +61,11 @@ A tier never changes on anything else: not on a waiver, not on a hint, not on a 
 `Tier: <technique> T2 -> T3 (freehand solve of blank 1, no hint)`
 
 For a settlement, say it is settled and by what: `Tier: <technique> provisional T1 -> confirmed T2 (first blank solved with hint rung 2)`. Say it even when the tier stays the same (a confirmed T2). When 3a and 3b change nothing, say nothing about tiers.
+
+## 4. On a quiz answer
+
+Applied by `phases/quiz.md` step 4, once per quizzed technique (a technique that got a blank is never quizzed, so it never gets two promotions in one delivery). The quiz's only effect on a tier is the promotion below (ADR-0006).
+
+- **Passed question, the technique at T0 and not provisional:** the tier becomes T1. Append the evidence item first (`ledger.md`, kind `quiz`), then write the tier, and announce it: `Tier: <technique> T0 -> T1 (passed a quiz question)`.
+- **Passed question, any other case** (a provisional technique, T1 or above): the evidence item is appended and the tier does not change. A passed quiz never settles a provisional technique.
+- **Missed question:** no tier changes, ever, and no evidence item. If the technique is provisional, one entry is added to its `misses` (`ledger.md`), which raises its priority for a blank (the miss bonus in the rank score, `phases/plan.md` step 4).

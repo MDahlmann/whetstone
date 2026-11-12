@@ -35,6 +35,7 @@ A plan has at most one blank per technique, and its blanks' estimated minutes ad
 | rank score, tier points | T0: 3, T1: 2, T2: 1 |
 | rank score, structural bonus | +2 for a candidate whose blank is structural |
 | rank score, per appearance in the window | +1, at most 3 appearances counted |
+| rank score, miss bonus | +1 per quiz miss on a provisional technique, at most 2 counted |
 | near dulling | **placeholder for the dulling ticket (#12)**: until it defines the days or the share of the dulling window, no technique counts as near dulling |
 
 ## Thresholds (spec #1)
@@ -61,3 +62,11 @@ Not all are used yet; they are fixed here so later phases read them from one pla
 | T1 blank: stub hints | 1 |
 | primer length | 3 to 5 sentences, for a technique and a sub-technique alike |
 | provisional settlement by the first blank | freehand: T3; confirm range (hint rungs 1 to 2): confirmed T2; hint rung 3: corrected T1 |
+
+## Quiz (rules: `phases/quiz.md`, `tier-rules.md` section 4)
+
+| setting | value |
+|---|---|
+| quiz length | the "quiz questions" row above for the budget size, at most 5, at most one per technique |
+| quiz time limit | 5 minutes from the first question, separate from the budget |
+| follow-ups per miss | 1 |

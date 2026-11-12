@@ -36,4 +36,6 @@ Reads the delivery, lists its techniques, matches them against the ledger, and r
 
 6. **Record the answers** as `ledger.md` says: "same as X" adds an alias to X (the next scan matches it by itself); "new" adds the technique file and the index line, provisional, with the claim date today. If a name turns out to belong to an entry already, treat the technique as that entry.
 
+   Set `techniques` in `delivery.json` to the delivery's techniques under their ledger names, in the order listed (the quiz reads it; `practice-state.md`).
+
    Tell the developer in one line what was added and which aliases were recorded. Then return to `session.md`.

@@ -12,7 +12,7 @@ A whetstone session takes one delivery (the AI's commits since the branch's last
 | hint (during practice, when asked) | `${CLAUDE_SKILL_DIR}/phases/hint.md` | built |
 | check | `${CLAUDE_SKILL_DIR}/phases/check.md` | built |
 | reveal | `${CLAUDE_SKILL_DIR}/phases/reveal.md` | built |
-| quiz | — | not built yet |
+| quiz (after the reveal) | `${CLAUDE_SKILL_DIR}/phases/quiz.md` | built |
 | waive (instead of plan to quiz) | `${CLAUDE_SKILL_DIR}/phases/waive.md` | built |
 | finish | `${CLAUDE_SKILL_DIR}/phases/finish.md` | built |
 
@@ -21,12 +21,14 @@ A whetstone session takes one delivery (the AI's commits since the branch's last
 0. **Resume an interrupted session?** Read `${CLAUDE_SKILL_DIR}/references/practice-state.md` ("Is a practice open?"). If no practice is open for this branch, go on to the scan. If one is, an earlier session stopped part-way and the practice worktree is still there: skip the scan and plan, tell the developer in one line where it stopped, and continue from the stage ("Which stage a stopped session is at", and "Resuming"):
    - `practice`: the practice phase at step 1 (it cuts any blank still missing, then hands over the open ones);
    - `reveal`: the reveal, for the solved blanks not chosen yet;
+   - `quiz`: the quiz phase at step 1 (set it up if `quiz` is `null`, else ask or judge at the saved question);
    - `finish` or `push`: the finish phase at step 1 (`push`: the commit and approval are done, so ask once before pushing, then push and close);
    - `conflict`: the finish phase at step 1, where a rebase onto the branch's new commits waits for the developer to resolve the files it lists.
 
    **The developer's message.** What comes with `/whetstone`, or after it in the same turn, is their reply to whatever the saved state is waiting on, not a subcommand: read the state first, then apply the message to the stage before saying anything else, once:
    - `practice`: "hint for blank n" goes to the hint phase, "blank n done" to the check; the open blanks are not handed over again;
    - `reveal`: a choice per blank ("keep mine", "take the original for 2") is recorded (`reveal.md` step 2) and the session goes on to the finish; the reveal is not shown again. With no choice in the message, show the reveal;
+   - `quiz`: a message is the answer to the saved `question` (`quiz.md` step 3); with none, ask the saved question again;
    - `finish`: a message that gives a commit message and says yes to the push is the confirmation `finish.md` step 1.2 asks for (use their wording, check it as `finishing.md` §1 says); without that, propose the message and ask;
    - `conflict`: the message says how they resolved it or what to keep (`finishing.md` §4);
    - no message: say where it stopped and hand over, as above.
@@ -37,8 +39,8 @@ A whetstone session takes one delivery (the AI's commits since the branch's last
 
    When every technique is T3 or above and none is near dulling, the plan is a **quick pass**: no blanks, the delivery is approved and the session goes on to the finish phase's sync.
 3. **Practice**, then **check** each blank the developer says is done, until all are solved, giving a **hint** rung whenever they ask for one. The developer can stop at any time (or the session can be cut off); the practice worktree and its state stay, and the next `/whetstone` resumes at step 0.
-4. **Reveal**, once every blank is solved.
-5. **Waive**, instead of 3 and 4, if they chose it.
+4. **Reveal**, once every blank is solved, then the **quiz** on the techniques without a blank. The delivery is finalized, and approved, only once its blanks are solved and its quiz is done.
+5. **Waive**, instead of 3 and 4, if they chose it (no quiz).
 6. **Finish.** Always last, even when the developer stopped, so whatever the session recorded is synced.
 
 ## References
