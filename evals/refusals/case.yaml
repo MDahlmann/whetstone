@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: refusals
+description: >
+  /whetstone on the default branch of the fixture C# repo, where the developer first
+  tries what whetstone must refuse: a self-rating of T4 (a self-rating is at most T2,
+  provisional) and a waiver with no reason (a waiver needs a one-line reason). The
+  developer then gives T2 and a reason. Graded on the files left behind and on whether
+  the session refused before recording anything. Needs the Bash tool, so it can't run on
+  native Windows.
+tags: [seam-1, scan, ledger, waiver, refusals, needs-shell]
+context:
+  scaffold_script: fixture.sh

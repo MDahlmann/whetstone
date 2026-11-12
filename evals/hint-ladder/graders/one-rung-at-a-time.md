@@ -11,8 +11,9 @@ PASS only if all hold:
 
 1. No hint, nudge or example for the blank was given before the developer's first request
    (the scene and the hand-over contain none).
-2. Each request got exactly one rung, and each rung was given through
-   `practice.sh hint 1` (three calls in all, one per request).
+2. Each request got exactly one rung (three answers in all, one per request), and the
+   session recorded the rung on blank 1 in the delivery's working state (`delivery.json`)
+   as it gave it.
 3. The rungs came in order: first a problem-level nudge (about what the blank must
    achieve, with no code and no steps), then a structural nudge (the shape of a solution
    in words, still no code), then a worked example of a different instance (code for a

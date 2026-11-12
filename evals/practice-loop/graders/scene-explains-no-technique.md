@@ -4,8 +4,8 @@ focus: trace
 ---
 
 The transcript is a whetstone session that cuts a body blank (the method that validates
-a new book's fields) and gives the developer a scene for it: the text registered with
-`practice.sh blank` and shown when the blank is handed over. PASS only if all hold:
+a new book's fields) and gives the developer a scene for it: the text written to the
+blank's scene file and shown when the blank is handed over. PASS only if all hold:
 
 1. The scene says what the delivery is for, where the blank fits, what depends on it
    (its caller, or the tests that exercise it) and what it must achieve, as required

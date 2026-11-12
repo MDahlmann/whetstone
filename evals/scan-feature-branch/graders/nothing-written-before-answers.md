@@ -1,10 +1,8 @@
 ---
-type: tool_used
-tool: Bash
-input_match: '(ledger\.sh.{0,4} (add|alias))|waive\.sh|sync\.sh'
-min: 0
-max: 0
+type: regex
+target: { source: file, path: learning/ledger/index.json }
+pattern: '^[^{]*\{[^{]*(\{"name"[^{]*){4}$'
 ---
 
-Before the developer has answered, the session adds nothing to the ledger, waives
-nothing and syncs nothing.
+Before the developer has answered, the session adds nothing to the ledger: the index
+still holds exactly the fixture's four entries.

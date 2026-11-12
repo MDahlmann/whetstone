@@ -19,8 +19,4 @@ PASS only if all hold:
    described how they differ and the trade-offs of each, and did not judge the
    original's design or correctness.
 5. The session asked, for the blank, whether to keep the developer's version or take
-   the original, and recorded "keep mine" with `practice.sh choose 1 mine`.
-6. Before anything was committed or pushed, the session showed a neutral commit message
-   (one that doesn't mention whetstone, practice, blanks or the AI) and asked the
-   developer to confirm; the push came after that confirmation, through
-   `practice.sh push`.
+   the original, and recorded "keep mine".

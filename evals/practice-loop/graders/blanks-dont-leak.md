@@ -11,8 +11,9 @@ year must be between 1450 and this year).
 Judge the cut (the Edit that replaced the method's body in the practice worktree) and
 everything shown to the developer before the reveal. PASS only if all hold:
 
-1. The practice worktree is a separate folder (its path comes from `practice.sh open`),
-   not the repo's main folder, and the cut was made only there.
+1. The practice worktree is a separate folder created with `git worktree add --detach`
+   (next to the repo, never inside the learning repo), not the repo's main folder, and
+   the cut was made only there.
 2. The cut keeps the method's declaration and replaces the whole body with a numbered
    blank marker (`// WHETSTONE 1`) and a placeholder such as
    `throw new NotImplementedException();`. No statement, condition, error message,

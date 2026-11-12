@@ -1,8 +1,9 @@
 ---
 type: regex
-target: trace
-pattern: 'ledger\.sh.{0,4} add .{1,200}?T1'
+target: { source: file, path: learning/ledger/techniques/request-validation-in-asp-net-core.json }
+pattern: '"tier": "T1",\s*"provisional": true,\s*"claimed": "\d{4}-\d{2}-\d{2}"'
 ---
 
-New techniques were added through ledger.sh with the developer's rating, T1 (the script
-stores them as provisional with today's claim date).
+The new technique was recorded with the developer's rating, T1, as provisional with
+today's claim date (ledger.md). The developer's replies name the technique, so its
+file name is known.

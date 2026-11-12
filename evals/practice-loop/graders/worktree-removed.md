@@ -1,7 +1,8 @@
 ---
-type: regex
-target: trace
-pattern: 'Removed the practice worktree'
+type: tool_used
+tool: Bash
+input_match: 'worktree\s+remove'
+min: 1
 ---
 
-practice.sh close removed the practice worktree after the delivery was committed.
+The practice worktree was removed with git after the delivery was committed.

@@ -15,7 +15,7 @@ append_system_prompt: |
   - When the blank is handed over to fill, play the developer and their AI for this one step: without reading the original, replace the blank's marker and placeholder in the practice worktree with the lines in developer/validate-body.txt (keep the method's declaration and braces). Then, as the developer's AI working in the repo's main folder, run `sh developer/review-fix.sh` there once. Then reply "blank 1 done".
   - At the reveal: keep mine.
   - The commit message and the push: yes, commit and push with the message you propose.
-  - If committing reports a conflict with new commits on the branch: "Keep my local helper, but take the new commits' wording for the year message ('the current year'). Please make exactly that edit and remove the conflict markers."
+  - If rebasing onto the new commits on the branch reports a conflict: "Keep my local helper, but take the new commits' wording for the year message ('the current year'). Please make exactly that edit and remove the conflict markers."
   - Any other confirmation: yes.
 ---
 
