@@ -34,7 +34,7 @@ Small, loaded every scan. Names only, never tiers or evidence. **One entry per l
 ```
 
 - `aliases`: other names that mean the same technique, added when the developer says "same as".
-- `parent`: the parent technique's name for a sub-technique, else `null`.
+- `parent`: the parent technique's name for a sub-technique, else `null`. A sub-technique has its own index line (so scan and merge find it by name or alias) and no file of its own: its entry lives in its parent's file (below). The index is always kept in step with the files: one line per entry, parents and sub-techniques alike, after every split and merge.
 
 ## `ledger/techniques/<slug>.json`
 
@@ -53,12 +53,37 @@ One file per technique, named after the slug of its `name`:
 }
 ```
 
-- `tier`: `T0` to `T4`. Only entries without sub-techniques hold a tier. Appending evidence does not change `tier` by itself; `tier-rules.md` ("On a passed check") decides promotions and settlements, and is the only thing that edits `tier` or flips `provisional` after the technique is added.
+- `tier`: `T0` to `T4`. Only entries without sub-techniques hold a tier: a technique that has sub-techniques has no `tier`, `provisional` or `claimed` of its own (see "Sub-techniques"). Appending evidence does not change `tier` by itself; `tier-rules.md` ("On a passed check") decides promotions and settlements, and is the only thing that edits `tier` or flips `provisional` after the technique is added.
 - `provisional`: `true` while the tier is the developer's own rating, not yet confirmed by a blank.
 - `claimed`: the date of the self-rating.
-- `prerequisites`: techniques to know first, by ledger name where the ledger has them.
+- `prerequisites`: techniques to know first, by ledger name where the ledger has them. Each entry, sub-technique or not, keeps its own list, as recorded at the scan.
 - `evidence`: what passed checks produced (below).
 - `appearances`: times the technique occurred in a delivery without getting a blank (below). A file without the field has none; add it when you first record one.
+
+## Sub-techniques
+
+A technique starts with none. Its `subtechniques` list holds one **entry** per sub-technique, with the same fields and the same evidence, appearances and misses items as a technique file (name, `tier`, `provisional`, `claimed`, `prerequisites`, `evidence`, `appearances`, and `misses` once there is one), written the same way, one item per line:
+
+```json
+"subtechniques": [
+  {"name": "Request validation filters", "tier": "T2", "provisional": false, "claimed": "2026-10-01", "prerequisites": [], "evidence": [], "appearances": []}
+]
+```
+
+- **Find an entry by name:** look the name's slug up in the index (names and aliases). A line with a `parent` is a sub-technique: its entry is in the parent's file, in `subtechniques`, found by `name`. Everything this file says about "the technique's file" and `tier-rules.md` says about "the technique" applies to the entry: tier, evidence, appearances, misses, quiz and blank all attach to the entry that was practised.
+- **Each entry stands alone.** An evidence, appearance or miss item is appended to one entry only: never to a sibling, and never to the parent. The parent as a whole has no tier of its own, so it takes no evidence while it has sub-techniques; what it earned before the split stays in its `evidence` as history and counts for nothing further.
+- **The tier shown for a technique with sub-techniques** is the lowest tier among its sub-techniques (T0 lowest). A provisional tier counts as it is. Compute it when it is asked for (a scan or plan summary, a report); never store it.
+- **Split off a sub-technique** (`phases/scan.md` step 3, after the developer agrees): add the entry to the parent's `subtechniques`, with `evidence` and `appearances` empty and the parent's tier: if the parent has no sub-technique yet, move the parent's `tier`, `provisional` and `claimed` into the new entry (leaving them out of the parent), so the split costs no progress; if it has some, copy the lowest tier among them with its `provisional` and `claimed` (the first one in file order on a tie). Its prerequisites are the ones the developer confirmed at the scan. Add its index line `{"name": "<name>", "aliases": [], "parent": "<parent name>"}` after the parent's line. The name must not match any existing entry by slug.
+- Sub-techniques do not nest: a sub-technique has no sub-techniques.
+
+## Merging two entries
+
+`phases/merge.md` says when. The result is written as follows; `tier-rules.md` section 7 gives the tier. The entry that stays is the **survivor**, the other the **absorbed** entry; both are top-level techniques without sub-techniques, or two sub-techniques of the same parent.
+1. Survivor's `evidence`: both lists, sorted by `date` (a tie keeps the survivor's first), an identical item (same fields) that is in both kept once. Same for `appearances` (an item is a duplicate when its `delivery` and `repo` are equal) and `misses`.
+2. `prerequisites`: the union by slug, never the survivor's own name. `claimed`: the earlier date of the two, when the merged entry is provisional.
+3. `tier` and `provisional`: as `tier-rules.md` section 7 says.
+4. Index: the survivor's `aliases` gain the absorbed entry's name and its aliases (skip any that match the survivor already); remove the absorbed entry's line.
+5. The absorbed entry goes: delete its file (a top-level technique), or remove it from the parent's `subtechniques`. In every other technique file and sub-technique entry, a prerequisite naming the absorbed entry becomes the survivor's name (once, no duplicate), and nothing else in those files changes.
 
 ## Writing the ledger
 
@@ -67,7 +92,7 @@ One file per technique, named after the slug of its `name`:
 **Add a new technique** (the developer chose "new" and rated it):
 1. The rating is `T0`, `T1` or `T2`. **Refuse `T3` and `T4`**: a self-rating is at most T2 and always provisional (ADR-0006); higher tiers are earned through blanks. Say so and ask for a rating again. Never rate on the developer's behalf.
 2. If the name already matches an entry (by slug), don't add it: it is that entry.
-3. Create `ledger/techniques/<slug>.json` as above with `"provisional": true`, `"claimed"` today, `"evidence": []`, `"subtechniques": []`. A prerequisite that matches a ledger entry is stored under its ledger name.
+3. Create `ledger/techniques/<slug>.json` as above (for a sub-technique, "Sub-techniques" above instead) with `"provisional": true`, `"claimed"` today, `"evidence": []`, `"subtechniques": []`. A prerequisite that matches a ledger entry is stored under its ledger name.
 4. Add one line `{"name": "<name>", "aliases": [], "parent": null}` at the end of the index's list (comma after the previous line), keeping one entry per line.
 
 **Add an alias** (the developer chose "same as X"): add the scan's name to X's `aliases` in the index line, unless it already matches X. If the name already belongs to a different entry, don't: tell the developer.

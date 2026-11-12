@@ -2,7 +2,7 @@
 
 Load this file every time you write a technique's ledger file (a new technique, evidence, a tier change) and whenever a phase needs a blank's shape or a primer. Never apply the tier rules from memory. The numbers (sizes, lengths, rungs) are in `settings.md`; only the rules are here. Later tiers and rules add sections to this file.
 
-A technique's tier is read from its ledger file; a provisional tier counts as its rating until it is settled. Only the rules below change a tier, and only on evidence from a passed check.
+A technique's tier is read from its ledger file (a sub-technique's, from its entry in the parent's file; section 7); a provisional tier counts as its rating until it is settled. Only the rules below change a tier, and only on evidence from a passed check.
 
 ## 1. Blank shapes follow the tier
 
@@ -32,7 +32,7 @@ A primer is a short explanation of what the technique is for and why it exists, 
 
 ## 3. On a passed check
 
-Applied once per blank, when the check records its evidence (`phases/check.md` step 4), after the evidence item is appended. Take the technique's tier and provisional flag from its file as they are before this check.
+Applied to the practised entry only (a sub-technique is its own entry, section 7), once per blank, when the check records its evidence (`phases/check.md` step 4), after the evidence item is appended. Take the technique's tier and provisional flag from its file as they are before this check.
 
 **3a. Provisional technique: the first blank settles it (ADR-0006).** Set `provisional` to `false` and the tier by the blank's evidence item:
 
@@ -112,3 +112,13 @@ A **repair** is a blank where whetstone plants one plausible bug in the original
 **Solved** when the original's tests pass again with the developer's code (or, if they cannot run at the check, reading shows the same) and the planted bug is gone in essence (`phases/check.md`). The evidence item has `kind` `repair` and `rung` the highest hint rung used (0 if none); only `rung` 0 counts as freehand (section 3b).
 
 **The bug never ships.** The planted bug exists only in the practice worktree, uncommitted. A repair is never committed open: at the reveal it ends as `mine` (their fix) or `original`, and `references/finishing.md` section 2 re-runs the tests before a `mine` repair is committed.
+
+## 7. Sub-techniques and merging
+
+**Sub-techniques** (`ledger.md` "Sub-techniques") follow every rule above as entries of their own: the same ladder, the same blank shapes and the same full-length primer at T0 and T1 (section 2), the same settlement, and the T4 count over the entry's own evidence. A blank, a primer, a quiz question, evidence or an appearance belongs to the one entry it was about; evidence for one sub-technique never counts for a sibling or for the parent. A new sub-technique starts at the parent's tier, then moves alone; it keeps the parent's provisional flag, so a provisional parent's claim is settled by the sub-technique's first blank. The tier of a technique with sub-techniques is the lowest among them, computed on reading, never stored. The ranking and the quiz treat each sub-technique as a technique.
+
+**Merging two entries.** The merged entry's tier comes from the combined evidence; the higher tier is kept only where the evidence supports it. Let `H` be the higher and `L` the lower of the two entries' tiers.
+1. **Supported tier `S`:** start at T0 and replay the combined evidence (`ledger.md` "Merging two entries" step 1, in that order) one item at a time, treating each as a passed check of the entry: section 3b for items of kind `aided`, `freehand` and `repair` (the T4 count looks at the items replayed so far), and section 4 for a `quiz` item (T0 to T1 only). Ignore every claim: no provisional rule applies in the replay.
+2. **Result `R` = the higher of `L` and the lower of `H` and `S`.** So a tier is never lowered below the lower entry's, and the higher entry's tier above that is kept only when the evidence reaches it.
+3. **`provisional`:** `true` when `R` is above `S` (then `R` is `L`, a self-rating the evidence has not confirmed), else `false`.
+4. Say what happened in one notice: `Merged: <absorbed> into <survivor>, now T3 (evidence: 1 freehand, 2 aided)`; when `H` was not kept, add `, T4 not kept: the evidence supports T3`. The merge changes nothing else, and it is not a tier change from a check: no evidence is created.
