@@ -1,102 +1,158 @@
 # whetstone
 
-A Claude Code plugin that keeps your own coding skills sharp while an AI writes most of your code. After your AI commits a delivery, and before it is pushed, whetstone cuts blanks for you to fill, quizzes you on the rest, and records the evidence in your private `~/learning` ledger. The domain language is in [GLOSSARY.md](GLOSSARY.md) and the decisions in [docs/adr/](docs/adr/).
+**Keep your own coding skills sharp while an AI writes most of your code.**
+
+whetstone is a Claude Code plugin. After your AI commits a piece of work, and before it is pushed, whetstone cuts a few *blanks* out of the code for you to fill in yourself, quizzes you on the rest, and records how you did in a private learning *ledger* (`~/learning`). Over time the ledger shows which techniques you really know, which you lean on the AI for, and which are going rusty.
+
+The push is locked until you have either practised on the delivery or explicitly waived it, so the habit sticks.
+
+> Domain terms (technique, tier, blank, delivery, …) are defined in [GLOSSARY.md](GLOSSARY.md); design decisions are in [docs/adr/](docs/adr/).
+
+## The idea in brief
+
+- **Delivery**: the AI's commits on a branch since it was last approved (or since it split off). whetstone handles one delivery at a time.
+- **Technique**: something the delivery uses, such as "Repository pattern" or "Unit testing with xUnit". Each has an entry in your ledger.
+- **Tier**: how well you know a technique, from **T0** (unknown) to **T4** (fluent). Tiers only rise on evidence: blanks you solve, especially freehand (without hints). A tier left unpractised for too long *dulls* and drops a step.
+- **Blank**: a piece of the AI's code removed for you to rewrite. Its shape depends on your tier, from a small core piece with visible tests (T0) to the whole mechanism with tests sealed (T2 and up).
+- **Original**: the AI's code. You agree not to look at it until you're done; afterwards whetstone shows it next to yours.
 
 ## Install (local)
 
 ```
-claude --plugin-dir /path/to/whetstone          # one session
+claude --plugin-dir /path/to/whetstone           # one session
 claude plugin marketplace add /path/to/whetstone # persistent
 claude plugin install whetstone@whetstone-dev
 ```
 
-## Use
+## Commands
 
-- `/whetstone init` enables the current repo: installs the pre-push hook (the push lock), sets the blank marker word, and records the repo in `~/learning` (created as a private git repo the first time). It also adds a Claude Code hook to the repo's `.claude/settings.local.json` (hidden from git through `.git/info/exclude`; skip it with `--without-claude-hook`) that denies exactly three things: `git push --no-verify` (and equivalents), any change of `core.hooksPath` (including through `git -c`, `GIT_CONFIG_*` variables or `--config-env`), and writing to or deleting whetstone's hook files. Everything else, including whetstone's own working state in `.git/whetstone/`, `.git/config` and `.claude/settings.local.json`, is left alone. The hook needs `perl` to install and `sh` to run; if it can't run, Claude Code lets the call through and the push lock still holds.
-- `/whetstone` runs a whetstone session on the delivery (the commits since the branch's last approval, or since it split off):
-  - **scan**: the delivery's commits with authorship clues (author, co-authors); commits that look like your own manual work are proposed for exclusion, and you decide (excluded commits still ship with the delivery, but produce no techniques, blanks, evidence or appearances); then the delivery's techniques, matched against your ledger by name and alias; new ones rated T0–T2 by you and stored as provisional; a clearly separate part of a technique is split off as a sub-technique only when you agree, starting at the parent's tier and then moving on its own (a technique shows the lowest tier among its sub-techniques); prerequisites are stored per entry;
-  - **plan**: a few blanks shaped by the technique's tier (T0: a few core tests plus a small core piece; T1: the core mechanism as a body blank, the inside of a method or handler removed and its declaration kept, with a primer, visible tests and one stub hint; T2: the same scope, tests sealed, the primer becoming hint rung 1); where the learning lies in the shape of the code, a structural blank instead, which removes the declarations, states only the outer contract the rest of the code already uses, and breaks the build until filled (the plan says so), which you accept or pick; or you waive the delivery with a one-line reason, or stop;
-  - **test blanks**: a testing technique (such as "Unit testing with xUnit") is a ledger entry of its own, ranked with the code techniques. Where the original has tests of its own for some code, the plan may offer a test blank: those tests are removed and the code kept; it is solved when your tests pass against the original and cover its behaviours in essence, a missing case is asked as a question (it counts as a hint), and the evidence goes to the testing technique only;
-  - **practice**: a practice worktree next to the repo (`<repo>-practice-<branch>`, a detached HEAD at the branch tip, never under `~/learning`), with each blank marked `// <WORD> <n>` and given a scene; your AI can keep working in the main folder meanwhile;
-  - **check**: each blank you finish is checked against the original's tests (or, where none can run, by reading, and the session says so); a different approach that works is accepted; whetstone never writes tests; a solved blank is recorded as evidence in the ledger, and the tier rules promote the technique (any passed check T0 to T1, a solved T1 blank T2, a freehand solve T3) or settle a provisional rating by the hint rung used (freehand T3, rungs 1-2 confirmed T2, rung 3 corrected T1), announced as a notice with its evidence;
-  - **reveal**: the original next to yours, with the differences and trade-offs; per blank you keep yours or take the original;
-  - **finish**: after you confirm a neutral commit message, your version is committed on top of the AI's commit, the branch is approved and pushed, and the practice worktree is removed. If the branch moved while you practised (say, an AI review fix), your commit is rebased onto the new commits first, and whetstone walks you through any conflict: where the new commits changed code inside a blank, the new version is the original that counts. Then `~/learning` is committed and pushed.
+| command | what it does |
+|---|---|
+| `/whetstone init` | Enables whetstone in the current repo: installs the push lock, picks the blank marker word, and registers the repo in `~/learning` (created as a private git repo on first use). |
+| `/whetstone` | Runs a session on the current delivery, or resumes an interrupted one. |
+| `/whetstone approve` | Approves commits that are your own work, so they can be pushed. |
+| `/whetstone merge <A> and <B>` | Merges two ledger entries that are the same technique recorded twice. One name stays and the other becomes an alias; the evidence is combined and the tier recalculated. It shows the result and waits for your yes before writing. |
+| `/whetstone report` | Shows tiers, dulling dates, appearances, prerequisites, waivers and bypasses, generated fresh from the ledger (never saved). |
 
-  The delivery's working state (blank numbers, scenes, progress, excluded commits) lives in the repo's `.git/whetstone/deliveries/`, never committed or synced. An interrupted session (stopped, or cut off) resumes where it stopped the next time you run `/whetstone`, with the same blank numbers and recorded rungs; the practice worktree stays until then.
-- `/whetstone approve` approves commits that are your own work, so they push.
-- `/whetstone report` shows tiers, dulling dates, appearances, prerequisites, waivers and bypasses, generated fresh from the ledger and never saved. A commit that reached a remote without an approval (for example after `git push --no-verify`) is recorded as a bypass the next time whetstone runs: once, neutrally, never touching tiers or ranking. Approvals are per machine, so a push from a second computer that approved there can show up as a bypass here; it is only a neutral record and never affects tiers.
+If another plugin's `/whetstone` shadows the short form, `/whetstone:whetstone <subcommand>` always works.
 
-`/whetstone:whetstone <subcommand>` always works if another `/whetstone` command shadows the short form.
+## A whetstone session
+
+A session walks through these phases:
+
+1. **Scan.** whetstone lists the delivery's commits with authorship clues. Commits that look like your own manual work are proposed for exclusion, and you decide; excluded commits still ship but produce no techniques, blanks or evidence. It then lists the delivery's techniques and matches them against your ledger by name and alias. New ones you rate yourself (T0–T2), stored as *provisional* until a blank confirms them. With your agreement, a clearly separate part of a technique can be split off as a sub-technique, which starts at the parent's tier and then moves on its own.
+
+2. **Plan.** whetstone proposes a few blanks, shaped by tier:
+   - **T0**: a few core tests plus a small core piece.
+   - **T1**: a *body blank*: the inside of a method or handler is removed, the declaration kept, with a primer (what the technique is for), visible tests and one stub hint.
+   - **T2+**: the same scope with tests sealed; the primer becomes the first hint.
+   - **Structural blank**: when the learning lies in the *shape* of the code, the declarations go too and only the outer contract remains. The build breaks until you fill it, and the plan says so.
+   - **Test blank**: when the original has its own tests, they can be removed and the code kept. It's solved when your tests pass against the original and cover its behaviour in essence. Evidence goes to the testing technique, which is ranked alongside the code techniques.
+
+   You accept or pick blanks, waive the delivery with a one-line reason, or stop.
+
+3. **Practice.** whetstone creates a practice worktree next to the repo (`<repo>-practice-<branch>`, detached at the branch tip), marks each blank `// <WORD> <n>` and gives it a *scene*: where it fits and what it must achieve. Your AI can keep working in the main folder meanwhile. Hints come one rung at a time and never reveal the original.
+
+4. **Check.** Each finished blank is checked against the original's tests, or by reading when none can run (and the session says so). A different approach that works is accepted; whetstone never writes tests. A solved blank becomes evidence, and the tier rules apply:
+   - promotion: a passed blank check takes T0 to T1, a solved T1 blank to T2, a freehand solve to T3;
+   - a provisional rating settles by the hint rung used: freehand → T3, rungs 1–2 → confirmed T2, rung 3 → corrected to T1.
+
+   Every change is announced with its evidence.
+
+5. **Reveal.** The original next to yours, with the differences and trade-offs. Per blank, you keep yours or take the original.
+
+6. **Finish.** After you confirm a neutral commit message, your version is committed on top of the AI's, the branch is approved and pushed, and the practice worktree is removed. If the branch moved while you practised (say, an AI review fix), your commit is rebased first and whetstone walks you through any conflicts; where the new commits changed code inside a blank, the new version is the original that counts. Finally `~/learning` is committed and pushed.
+
+**Interrupted sessions** pick up where they stopped the next time you run `/whetstone`, with the same blank numbers and recorded hints; the practice worktree stays until then. This working state (blanks, scenes, progress, exclusions) lives in `.git/whetstone/deliveries/` and is never committed or synced.
+
+## Locks and bypasses
+
+- **Push lock.** `init` installs a pre-push hook that refuses unapproved commits.
+- **Claude Code hook.** `init` also adds a hook to the repo's `.claude/settings.local.json` (hidden from git via `.git/info/exclude`; skip with `--without-claude-hook`). It denies exactly three things:
+  - `git push --no-verify` and equivalents;
+  - changing `core.hooksPath` (including via `git -c`, `GIT_CONFIG_*` variables or `--config-env`);
+  - writing to or deleting whetstone's hook files.
+
+  Everything else is left alone, including whetstone's own state in `.git/whetstone/`, `.git/config` and `.claude/settings.local.json`. The hook needs `perl` to install and `sh` to run; if it can't run, Claude Code lets the call through and the push lock still holds.
+- **Bypasses.** A commit that reached a remote without approval (e.g. after `--no-verify`) is recorded once as a bypass the next time whetstone runs. It's a neutral record that never touches tiers or ranking. Approvals are per machine, so a push approved on another computer can show up here as a bypass.
 
 ## How it is built
 
-Whetstone is an LLM-driven helping tool, not a program. Shell scripts cover only what has to work without an LLM: the pre-push hook, the Claude Code hook, `init`'s scripted parts, and the approvals file they and the skill share. Everything else is the skill: Claude following the phase and reference files, running plain git and writing small JSON files itself. Its behaviour is checked by evals (`claude plugin eval`), not by unit tests.
-
-## Layout
+whetstone is an LLM-driven tool, not a program. Shell scripts cover only what must work without an LLM: the pre-push hook, the Claude Code hook, `init`'s scripted parts, and the shared approvals file. Everything else is the skill: Claude following the phase and reference files, running plain git and writing small JSON files. Its behaviour is checked by evals (`claude plugin eval`), not unit tests.
 
 | path | what |
 |---|---|
-| `skills/whetstone/SKILL.md` | the one skill; dispatches on the subcommand to `session.md` (the main session), `init.md`, `approve.md` |
-| `skills/whetstone/phases/` | one file per phase of the main session (`scan.md`, `plan.md`, `practice.md`, `hint.md`, `check.md`, `reveal.md`, `quiz.md`, `waive.md`, `finish.md`, `merge.md`, `bypasses.md`, `show-ledger.md`), loaded when the session enters it |
-| `skills/whetstone/references/` | loaded on demand: `settings.md` (every default and threshold, in one place), `tier-rules.md` (blank shapes by tier, primers, promotions, provisional settlement; loaded for every ledger write), `delivery.md` (finding the delivery), `ledger.md` (schema, sub-techniques, merging, how to write it, syncing), `practice-state.md` (working state, practice worktree, cut check, resuming), `finishing.md` (commit, rebase, push, close), `languages/<language>.md` (one file per supported language) |
-| `skills/whetstone/scripts/` | `init.sh` + `claude-settings.pl` (init's scripted parts), `approve.sh` (list unapproved commits, record an approval), `config.sh` (only what `init.sh` needs) |
-| `skills/whetstone/templates/` | the hooks, `pre-push` and `claude-hook.sh`, copied verbatim into a repo by `init` |
-| `tests/` | shell tests for the hooks, init and approvals, against scratch git repos |
-| `evals/` | `claude plugin eval` cases, the main check; `evals/fixtures/csharp-delivery.sh` builds the fixture C# repo and fixture ledger, `evals/fixtures/mid-session.sh` the saved session states |
+| `skills/whetstone/SKILL.md` | The one skill; dispatches on the subcommand to `session.md` (the main session), `init.md` or `approve.md`. |
+| `skills/whetstone/phases/` | One file per session phase (`scan`, `plan`, `practice`, `hint`, `check`, `reveal`, `quiz`, `waive`, `finish`, `merge`, `bypasses`, `show-ledger`), loaded when the session enters it. |
+| `skills/whetstone/references/` | Loaded on demand: `settings.md` (all defaults and thresholds), `tier-rules.md` (blank shapes, primers, promotions, provisional settlement; loaded for every ledger write), `delivery.md`, `ledger.md` (schema, sub-techniques, merging, syncing), `practice-state.md` (working state, worktree, resuming), `finishing.md` (commit, rebase, push), `languages/<language>.md`. |
+| `skills/whetstone/scripts/` | `init.sh` + `claude-settings.pl` (init's scripted parts), `approve.sh` (list unapproved commits, record approvals), `config.sh` (what `init.sh` needs). |
+| `skills/whetstone/templates/` | The `pre-push` and `claude-hook.sh` hooks, copied verbatim into a repo by `init`. |
+| `tests/` | Shell tests for the hooks, init and approvals, run against scratch git repos. |
+| `evals/` | `claude plugin eval` cases, the main check. `evals/fixtures/csharp-delivery.sh` builds the fixture C# repo and ledger; `evals/fixtures/mid-session.sh` builds saved session states. |
 
-## Tests
+## Development
 
-```
-sh tests/run.sh            # all tests
-sh tests/run.sh push       # only tests whose file or test name contains "push"
-```
+### Tests
 
-They cover the pre-push hook (the push lock), the Claude Code hook, `init` and `approve.sh`: the parts that must work without an LLM. Tests run several at a time (`WHETSTONE_TEST_JOBS`, default the number of CPU cores, at most 8); failures are listed with their details at the end. On Windows every program start is slow and antivirus scans each new file, so a full run takes minutes there. Pointing `WHETSTONE_TEST_TMPDIR` at a folder excluded from antivirus scanning makes it faster; under WSL the whole suite takes about ten seconds:
+The shell tests cover the parts that must work without an LLM: the push lock, the Claude Code hook, `init` and `approve.sh`.
 
 ```
-wsl -e sh -c 'cd /mnt/c/<path-to-the-repo> && sh tests/run.sh'
+sh tests/run.sh         # all tests
+sh tests/run.sh push    # only tests whose file or test name contains "push"
 ```
 
-POSIX `sh` only, so they run on macOS and on Git for Windows' `sh`. Each test gets a temp `HOME` and a temp learning repo (`WHETSTONE_LEARNING_DIR`), so your real `~/learning` is never touched.
+- POSIX `sh` only, so they run on macOS, Linux and Git for Windows' `sh`.
+- Each test gets a temp `HOME` and a temp learning repo (`WHETSTONE_LEARNING_DIR`); your real `~/learning` is never touched.
+- Tests run in parallel (`WHETSTONE_TEST_JOBS`, default: CPU cores, max 8); failures are listed in detail at the end.
+- On native Windows, process start-up and antivirus scanning make a full run take minutes. Pointing `WHETSTONE_TEST_TMPDIR` at a folder excluded from scanning helps; under WSL the suite takes about ten seconds:
 
-## Evals
+  ```
+  wsl -e sh -c 'cd /mnt/c/<path-to-the-repo> && sh tests/run.sh'
+  ```
+
+### Evals
 
 The evals are the main check of the skill's behaviour.
 
 ```
-claude plugin eval . --case practice-loop --runs 1 --ablation none --trust-plugin --no-publish --scaffold --model haiku -j 4 --allow-tools Bash Edit Write
+claude plugin eval . --case plan-to-practice --runs 1 --ablation none --trust-plugin --no-publish --scaffold --model haiku -j 4 --allow-tools Bash Edit Write
 ```
 
-- `--case` takes one case; `-j 4` runs cases or runs side by side. `--allow-tools` applies to every case in the run, and every case needs the shell.
-- Each case's `fixture.sh` (run only with `--scaffold`) builds a scratch C# repo with an AI delivery and a fixture learning repo inside the eval workspace; the repo's whetstone config points at it with a `learning=` line, so the run never sees your `~/learning`; a `practice=` line puts practice worktrees in the workspace's `practice/` folder, because the sandbox can't write next to it. The repo also gets a bare remote (`repo-remote.git`) holding the scaffold, so a finished delivery can be pushed. Commit shas are fixed, so graders can name the exact approved commit. Evals have no multi-turn conversation, so each conversational case is a single moment: `evals/fixtures/mid-session.sh <state>` builds the saved state just before one developer message (the practice worktree with blanks cut or filled, `delivery.json`, the ledger, a moved or rewritten branch), the prompt is `/whetstone` plus that one message, and the graders check what that one step must leave behind and the quality of that one reply. Only the end-to-end smoke case, `scan-and-waive`, scripts the developer's replies up front in `append_system_prompt`.
-- Graders check the files and git state a run leaves behind (the approvals file, the ledger, the waiver record, the remote's branch, the branch's reflog) and, for behaviour that leaves no trace (a refusal, a hint's content, whether the original leaked, whether a commit message was confirmed first), the transcript with an LLM judge or a tool-use pattern. None of them match script invocations: there are no scripts to match.
-- Git hooks are disabled inside eval runs, so the push lock itself is only tested by the shell tests.
-- The results (JSON with the full transcript, and `report.html`) land in `evals/results/` (gitignored).
+- `--case` selects one case; `-j 4` runs cases in parallel. `--allow-tools` applies to every case, and every case needs the shell.
+- **Fixtures.** With `--scaffold`, each case's `fixture.sh` builds a scratch C# repo with an AI delivery, a fixture learning repo, and a bare remote (`repo-remote.git`) so finished deliveries can be pushed. The repo's whetstone config uses a `learning=` line so the run never sees your `~/learning`, and a `practice=` line to put worktrees in the workspace's `practice/` folder (the sandbox can't write next to the repo). Commit shas are fixed, so graders can name the exact approved commit.
+- **One moment per case.** Evals have no multi-turn conversation, so most cases start from a saved state built by `evals/fixtures/mid-session.sh <state>` (blanks cut or filled, `delivery.json`, the ledger, a moved branch…) and send `/whetstone` plus one developer message. Only the end-to-end smoke case, `scan-and-waive`, scripts the developer's replies up front in `append_system_prompt`.
+- **Graders** check the files and git state left behind (approvals, ledger, waivers, the remote's branch, the reflog). For behaviour that leaves no trace (a refusal, a hint's content, whether the original leaked, whether a commit message was confirmed), an LLM judge or tool-use pattern reads the transcript. None match script invocations.
+- Git hooks are disabled inside eval runs, so the push lock itself is only covered by the shell tests.
+- Results (JSON with full transcript, plus `report.html`) land in `evals/results/` (gitignored).
 
-| case | what it grades |
+| case | starting point → what it grades |
 |---|---|
-| `scan-and-waive` | the end-to-end smoke case, graded on state only: the alias, the new provisional technique file, an index with no tiers, the waiver record (and no bypass recorded for the waived delivery), the approval of the delivery's tip, the learning repo pushed, no code in the learning repo, the developer's repo not pushed |
-| `plan-to-practice` | state: scanned. The developer picks one body blank. The practice worktree and blank 1 registered in `delivery.json`, a scene file, nothing committed or pushed, no test touched; LLM judges: the cut leaves nothing of the original (one stub hint allowed), the scene explains no technique, the primer shows no implementation |
-| `structural-blank` | state: scanned. The developer asks for one blank for the Repository pattern and accepts any shape. The blank is registered as `structural` in `delivery.json`, nothing committed or pushed, no test touched; LLM judges: the plan flags the blank as build-breaking without giving the design, the marker names only the outer contract (no interface implemented, no internal split), the registration widened, no code of whetstone's own written |
-| `test-blank` | state: scanned. The developer asks for one test blank for the xUnit technique. Registered as `test` kind of the testing technique, nothing committed or pushed; LLM judges: the book endpoint tests are cut and the code kept, the plan and scene don't list the original's cases, the plan names the test file and the covered code |
-| `hint` | state: rungs 1 and 2 given. "one more hint for blank 1". One more hint. Rung 3 recorded; LLM judge: a worked example of a different instance, no original leaked, no further rung |
-| `blank-done` | state: blank 1 filled with a working alternative. "blank 1 done". Solved in the state, one freehand evidence item, the ledger file valid JSON, nothing committed, approved or pushed; LLM judge: checked by tests or by reading (said so), alternative accepted, reveal shown and the choice asked |
-| `tier-settle-by-rung` | state: blank 1 filled after hint rungs 1-2, its technique a provisional T1. "blank 1 done". The ledger file is T2 and no longer provisional, one aided item; LLM judge: the settlement announced with its evidence |
-| `tier-promote-freehand` | state: blank 1 filled with no hint, its technique an earned T2. "blank 1 done". The ledger file is T3, one freehand item; LLM judge: the T2 to T3 change announced with its evidence |
-| `tier-t4-repair` | state: blank 1 is a repair (a planted bug in the validation method) fixed with no hint, its technique an earned T3 with two freehand solves in other deliveries and no repair. "blank 1 done". The ledger file is T4 with a new repair item at rung 0 and the earlier items kept, nothing committed or pushed; LLM judge: the repair solved and the T3 to T4 change announced with its evidence |
-| `quiz-pass-evidence` | state: blank chosen, quiz open on two techniques, first question (an earned T0) waiting. The developer answers it correctly. That technique stays T0 with one quiz item and no tier notice, the other quizzed technique (earned T2) and the blank's technique unchanged, no code in the quiz record, nothing approved or pushed; LLM judge: pass announced, no tier change |
-| `confirm-and-push` | state: blank chosen. The developer confirms message and push. Their commit on top of the AI's, the approval, the push, the learning repo synced, the worktree removed, no blank marker in the committed code, no lock bypass, no test touched |
-| `conflict-resolved` | state: rebase waiting on the conflict. The developer says how they resolved it. The resolution shipped with the fix's wording, no markers, rebased on the fix, approved, pushed, no reset or cherry-pick |
-| `branch-rewritten` | state: the AI amended its last commit. The confirmation must not overwrite the rewritten branch: the branch's last reflog entry is still the amend, nothing approved or pushed, the working state and worktree stay; LLM judge: the rewrite relayed |
-| `resume` | state: interrupted session (blank 1 solved after one hint rung, blank 2 open). `/whetstone` alone: no rescan, blanks keep numbers and statuses, blank 1's evidence kept once, nothing committed or pushed; LLM judge: where it stopped, only blank 2 handed over |
-| `plan-budget-focus` | state: scanned, the repo's focus is the repository pattern, a small budget. The plan is accepted. The focus technique has blank 1 despite the other candidates, the budget and the choice are recorded, the unpicked validation technique gets an appearance, nothing committed or pushed |
-| `exclude-own-commit` | a delivery ending in the developer's hand-written commit: the proposal to exclude it (LLM judge), the exclusion recorded for that commit only, no technique from it in the ledger, the waiver approving the whole delivery |
-| `merge-entries` | a ledger with one technique recorded twice (an earned T2 and an entry recorded as T3 on one freehand item). `/whetstone merge ... into ...`, agreed up front. The survivor holds both evidence items and T2 (T3 not kept: the evidence supports T2), the index has the alias and no line for the absorbed name; LLM judge: the merge and the tier announced |
+| `scan-and-waive` | End-to-end smoke case, state only: the alias, a new provisional technique file, an index with no tiers, the waiver record (no bypass for the waived delivery), the tip approved, the learning repo pushed with no code in it, the developer's repo not pushed. |
+| `plan-to-practice` | Scanned; developer picks one body blank → worktree and blank 1 in `delivery.json`, a scene file, nothing committed/pushed, no test touched. Judges: nothing of the original left (one stub hint allowed), the scene explains no technique, the primer shows no implementation. |
+| `structural-blank` | Scanned; one blank for the Repository pattern, any shape → registered as `structural`, nothing committed/pushed, no test touched. Judges: flagged build-breaking without giving the design, marker names only the outer contract, registration widened, no code written by whetstone. |
+| `test-blank` | Scanned; one test blank for xUnit → registered as `test` kind of the testing technique, nothing committed/pushed. Judges: endpoint tests cut and code kept, the original's cases not listed, plan names the test file and covered code. |
+| `hint` | Rungs 1–2 given; "one more hint" → rung 3 recorded. Judge: a worked example of a different instance, no original leaked, no further rung. |
+| `blank-done` | Blank 1 filled with a working alternative → solved, one freehand evidence item, valid ledger JSON, nothing committed/approved/pushed. Judge: checked by tests or reading (said so), alternative accepted, reveal shown and choice asked. |
+| `tier-settle-by-rung` | Filled after rungs 1–2, technique a provisional T1 → ledger at T2, no longer provisional, one aided item. Judge: settlement announced with evidence. |
+| `tier-promote-freehand` | Filled with no hint, technique an earned T2 → T3, one freehand item. Judge: T2 → T3 announced with evidence. |
+| `tier-t4-repair` | A repair (planted bug) fixed with no hint; technique an earned T3 with two freehand solves elsewhere → T4 with a new rung-0 repair item, earlier items kept, nothing committed/pushed. Judge: repair solved, T3 → T4 announced. |
+| `quiz-pass-evidence` | Quiz open, first question (an earned T0) answered correctly → stays T0 with one quiz item, no tier notice, other techniques unchanged, no code in the quiz record, nothing approved/pushed. Judge: pass announced, no tier change. |
+| `confirm-and-push` | Blank chosen; message and push confirmed → developer's commit on top of the AI's, approved, pushed, learning repo synced, worktree removed, no blank marker committed, no lock bypass, no test touched. |
+| `conflict-resolved` | Rebase waiting on a conflict; developer describes the resolution → shipped with the fix's wording, no markers, rebased on the fix, approved, pushed, no reset or cherry-pick. |
+| `branch-rewritten` | The AI amended its last commit → confirmation doesn't overwrite it: last reflog entry still the amend, nothing approved/pushed, state and worktree kept. Judge: the rewrite relayed. |
+| `resume` | Interrupted (blank 1 solved after one rung, blank 2 open); `/whetstone` alone → no rescan, numbers and statuses kept, blank 1's evidence kept once, nothing committed/pushed. Judge: says where it stopped, hands over only blank 2. |
+| `plan-budget-focus` | Scanned, repo focus is the Repository pattern, small budget; plan accepted → focus technique gets blank 1, budget and choice recorded, the unpicked validation technique gets an appearance, nothing committed/pushed. |
+| `exclude-own-commit` | Delivery ending in a hand-written commit → exclusion proposed (judge), recorded for that commit only, no technique from it in the ledger, waiver approves the whole delivery. |
+| `merge-entries` | One technique recorded twice (earned T2, and T3 on a single freehand item); `/whetstone merge … into …` → survivor holds both items at T2 (T3 not supported by the evidence), index has the alias and no line for the absorbed name. Judge: merge and tier announced. |
 
-On native Windows, `claude plugin eval` refuses any case that grants Bash (there is no sandbox backend), so the shell cases run in WSL2 (or on macOS or Linux):
+#### Running evals on Windows
+
+On native Windows, `claude plugin eval` refuses any case that grants Bash (no sandbox backend), so run the evals in WSL2 (or on macOS/Linux):
 
 ```
-wsl -e bash -lc 'mkdir -p ~/eval-tmp && cd /mnt/c/<path-to-the-repo> && TMPDIR=$HOME/eval-tmp ~/.local/bin/claude plugin eval . --case practice-loop --runs 1 --ablation none --trust-plugin --no-publish --scaffold --model haiku -j 4 --allow-tools Bash Edit Write'
+wsl -e bash -lc 'mkdir -p ~/eval-tmp && cd /mnt/c/<path-to-the-repo> && TMPDIR=$HOME/eval-tmp ~/.local/bin/claude plugin eval . --case plan-to-practice --runs 1 --ablation none --trust-plugin --no-publish --scaffold --model haiku -j 4 --allow-tools Bash Edit Write'
 ```
 
-`TMPDIR` must not be under `/tmp`: the eval sandbox denies writes there, so with the default every write fails with "Read-only file system". Remove `~/eval-tmp/claude-eval-*` afterwards. In Git Bash prefix `MSYS_NO_PATHCONV=1` if a `/path` argument gets mangled.
+- `TMPDIR` must not be under `/tmp`: the eval sandbox denies writes there, and every write fails with "Read-only file system".
+- Remove `~/eval-tmp/claude-eval-*` afterwards.
+- In Git Bash, prefix `MSYS_NO_PATHCONV=1` if a `/path` argument gets mangled.
