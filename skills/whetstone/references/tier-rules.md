@@ -34,17 +34,19 @@ A primer is a short explanation of what the technique is for and why it exists, 
 
 Applied to the practised technique only, once per blank, when the check records its evidence (`phases/check.md` step 4), after the evidence item is appended. Take the technique's tier and provisional flag from its file as they are before this check.
 
-**3a. Provisional technique: the first blank settles it.** Set `provisional` to `false` and the tier by the blank's evidence item:
+**3a. Provisional technique: the first blank settles it.** Set `provisional` to `false`, then set the tier by the self-rating:
 
-| the evidence item | the tier becomes |
-|---|---|
-| freehand (`rung` 0) | T3 |
-| aided, `rung` in the confirm range of `settings.md` (1 to 2) | T2, confirmed |
-| aided, `rung` 3 | T1, corrected |
+- **Provisional T2:** by the blank's evidence item, in place of 3b for this check:
 
-This applies whatever the self-rating was, and it replaces 3b for this check.
+  | the evidence item | the tier becomes |
+  |---|---|
+  | freehand (`rung` 0) | T3 |
+  | aided, `rung` in the confirm range of `settings.md` (1 to 2) | T2, confirmed |
+  | aided, `rung` 3 | T1, corrected |
 
-**3b. Earned tier.** Exactly one step, never two for one check:
+- **Provisional T0 or T1:** by 3b, exactly as for an earned tier: one step (T0 to T1, T1 to T2), whatever the rung. Its blank had T0 or T1 support (primer, tests visible, stub hint), so even a freehand solve does not show T2 work; T3 is reached only through a T2 blank.
+
+**3b. Earned tier** (and a provisional T0 or T1, 3a). Exactly one step, never two for one check:
 
 | now at | evidence | the tier becomes |
 |---|---|---|
@@ -64,7 +66,7 @@ A tier never changes on anything else: not on a waiver, not on a hint, not on a 
 
 `Tier: <technique> T2 -> T3 (freehand solve of blank 1, no hint)`
 
-For a settlement, say it is settled and by what: `Tier: <technique> provisional T1 -> confirmed T2 (first blank solved with hint rung 2)`. Say it even when the tier stays the same (a confirmed T2). When 3a and 3b change nothing, say nothing about tiers.
+For a settlement, say it is settled and by what: `Tier: <technique> provisional T2 -> confirmed T2 (first blank solved with hint rung 2)`, or `Tier: <technique> provisional T1 -> settled T2 (first blank solved, no hint)`. Say it even when the tier stays the same (a confirmed T2). When 3a and 3b change nothing, say nothing about tiers.
 
 ## 4. On a quiz answer
 

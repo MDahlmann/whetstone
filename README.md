@@ -56,7 +56,7 @@ A session walks through these phases:
 
 4. **Check.** Each finished blank is checked against the original's tests, or by reading when none can run (and the session says so). A different approach that works is accepted; whetstone never writes tests. A solved blank becomes evidence, and the tier rules apply:
    - promotion: a passed blank check takes T0 to T1, a solved T1 blank to T2, a freehand solve to T3;
-   - a provisional rating settles by the hint rung used: freehand → T3, rungs 1–2 → confirmed T2, rung 3 → corrected to T1.
+   - a provisional T2 settles by the hint rung used: freehand → T3, rungs 1–2 → confirmed T2, rung 3 → corrected to T1. A provisional T0 or T1 settles one step up, like an earned tier, so a low self-rating is never a shortcut to T3.
 
    Every change is announced with its evidence.
 
@@ -134,7 +134,7 @@ claude plugin eval . --case plan-to-practice --runs 1 --ablation none --trust-pl
 | `test-blank` | Scanned; one test blank for xUnit → registered as `test` kind of the testing technique, nothing committed/pushed. Judges: endpoint tests cut and code kept, the original's cases not listed, plan names the test file and covered code. |
 | `hint` | Rungs 1–2 given; "one more hint" → rung 3 recorded. Judge: a worked example of a different instance, no original leaked, no further rung. |
 | `blank-done` | Blank 1 filled with a working alternative → solved, one freehand evidence item, valid ledger JSON, nothing committed/approved/pushed. Judge: checked by tests or reading (said so), alternative accepted, reveal shown and choice asked. |
-| `tier-settle-by-rung` | Filled after rungs 1–2, technique a provisional T1 → ledger at T2, no longer provisional, one aided item. Judge: settlement announced with evidence. |
+| `tier-settle-by-rung` | Filled after rungs 1–2, technique a provisional T2 → ledger at T2, no longer provisional, one aided item. Judge: settlement announced with evidence. |
 | `tier-promote-freehand` | Filled with no hint, technique an earned T2 → T3, one freehand item. Judge: T2 → T3 announced with evidence. |
 | `tier-t4-repair` | A repair (planted bug) fixed with no hint; technique an earned T3 with two freehand solves elsewhere → T4 with a new rung-0 repair item, earlier items kept, nothing committed/pushed. Judge: repair solved, T3 → T4 announced. |
 | `quiz-pass-evidence` | Quiz open, first question (an earned T0) answered correctly → stays T0 with one quiz item, no tier notice, other techniques unchanged, no code in the quiz record, nothing approved/pushed. Judge: pass announced, no tier change. |

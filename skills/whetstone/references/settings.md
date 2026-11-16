@@ -59,7 +59,7 @@ A plan has at most one blank per technique, and its blanks' estimated minutes ad
 | T1 blank: stub hints | 1 |
 | test blank: tests cut (`tier-rules.md` section 7) | 2 to 4 test members for one piece of code |
 | primer length | 3 to 5 sentences |
-| provisional settlement by the first blank | freehand: T3; confirm range (hint rungs 1 to 2): confirmed T2; hint rung 3: corrected T1 |
+| provisional settlement by the first blank | a provisional T2: freehand: T3; confirm range (hint rungs 1 to 2): confirmed T2; hint rung 3: corrected T1. A provisional T0 or T1: one step, as an earned tier |
 
 ## Dulling and touch-ups (rules: `tier-rules.md` section 9)
 
