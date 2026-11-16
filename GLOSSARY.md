@@ -14,12 +14,12 @@ _Avoid_: Skill list, profile
 A pattern, framework capability or method the developer can learn, such as "ASP.NET Core minimal APIs". Testing techniques, such as "ASP.NET Core integration testing", are techniques of their own and apply across the code they test. Individual API calls are not techniques.
 _Avoid_: Concept, skill, topic, artifact
 
-**Sub-technique**:
-A narrower part of a technique that can be learned on its own, such as model binding within minimal APIs.
-_Avoid_: Sub-skill, child technique, feature
+**Area**:
+A broad field that groups related techniques, such as ASP.NET Core or Testing. Every technique belongs to exactly one area. An area has no tier of its own.
+_Avoid_: Parent technique, sub-technique, category, domain
 
 **Tier**:
-How familiar the developer is with a technique or sub-technique, from T0 (Unknown) to T4 (Fluent). Only entries without sub-techniques hold a tier. A technique with sub-techniques shows the lowest tier among them.
+How familiar the developer is with a technique, from T0 (Unknown) to T4 (Fluent). Only techniques hold a tier; areas don't.
 _Avoid_: Level, rank, score
 
 **Evidence**:
@@ -65,7 +65,7 @@ The context given before every blank: what the delivery is for, where the blank 
 _Avoid_: Briefing, intro
 
 **Primer**:
-A short explanation of what a technique or sub-technique is for and why it exists, given before a blank at T0 or T1. It never shows how it's built. At T2 and above, the same explanation is the first rung of the hint ladder.
+A short explanation of what a technique is for and why it exists, given before a blank at T0 or T1. It never shows how it's built. At T2 and above, the same explanation is the first rung of the hint ladder.
 _Avoid_: Tutorial, lesson
 
 **Hint ladder**:
@@ -113,11 +113,11 @@ Whetstone's own conversation with the developer, separate from the AI session th
 _Avoid_: Sharpening session, tutor session, learning session
 
 **Focus**:
-A short list of techniques a developer wants to learn in one repo. Focus techniques rank first when whetstone proposes blanks there.
+A short list of what a developer wants to learn in one repo: techniques, areas, or topics the ledger doesn't have yet. Techniques that match the focus rank first when whetstone proposes blanks there.
 _Avoid_: Goal, learning target, subject
 
 **Scan**:
-The first step of a whetstone session: reading a delivery, listing its techniques and sub-techniques, matching them against the ledger, and proposing a budget and the blanks to make.
+The first step of a whetstone session: reading a delivery, listing its techniques, matching them against the ledger, and proposing a budget and the blanks to make.
 _Avoid_: Concept scan, analysis, triage
 
 ### Checks and locks

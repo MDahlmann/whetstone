@@ -1,6 +1,6 @@
 # Phase: scan
 
-Reads the delivery, lists its techniques, matches them against the ledger, and records new techniques with the developer's self-rating. Read `${CLAUDE_SKILL_DIR}/references/delivery.md` before step 1, and `${CLAUDE_SKILL_DIR}/references/ledger.md` before step 4.
+Reads the delivery, lists its techniques with their areas, matches them against the ledger, and records new techniques with the developer's self-rating. Read `${CLAUDE_SKILL_DIR}/references/delivery.md` before step 1, and `${CLAUDE_SKILL_DIR}/references/ledger.md` before step 3.
 
 1. **Find the delivery** as `delivery.md` says: the branch, the commits (with author, date and co-author trailers), the id. No branch (detached HEAD): relay it and end the session. No delivery: say so and end the session.
 
@@ -20,31 +20,41 @@ Reads the delivery, lists its techniques, matches them against the ledger, and r
 3. **List the techniques** the delivery exercises, using the language reference for the right size of a technique:
    - A technique is a pattern, a framework capability or a method the developer can learn. Individual API calls are not techniques.
    - Testing techniques (how the tests are written) are techniques of their own, separate from the code they test: one entry shared by all the code it tests, ranked with the code techniques (`tier-rules.md` section 7 says what a blank for one is).
-   - List each technique once. A technique starts without sub-techniques and the ledger should not fill up with small entries: **split off a sub-technique only when the delivery exercises a clearly separate part** of a technique (a part that can be learned and practised on its own, such as one distinct capability of a framework feature), not for a detail, a variation or a part of the same code. When it does, list that part as a sub-technique of the technique, named like any technique. A technique that already has sub-techniques in the ledger is listed by the sub-technique(s) the delivery exercises; a part of it that no sub-technique covers is a new split.
+   - List each technique once. A clearly separate capability of a feature (one that can be learned and practised on its own) is a technique of its own; a detail, a variation or another part of the same code belongs to the technique it is part of.
    - Name each technique in general terms that would fit any codebase, such as "ASP.NET Core minimal APIs", with none of the delivery's own class, method, file or project names.
+   - Give each technique its **area** (`ledger.md` "Areas"; the language reference gives the size): an existing area where one fits, else a new one named in general terms. A technique the ledger already has keeps its own area (step 4).
+   - Work from the delivery alone: the repo's focus plays no part in the scan, only in the plan's ranking.
 
-4. **Match them against the ledger.** Read `<learning>/ledger/index.json` (the learning repo is in `settings.md`; if it doesn't exist, the ledger is empty and `/whetstone init` will create it). For each technique, find the entry whose name or alias has the same slug (`ledger.md`); a name that matches a sub-technique in the index is that sub-technique.
-   - **Unmatched techniques**: only the developer decides that a new name is the same as a ledger entry. Pick up to three of the closest ledger names by meaning, or none if nothing is close, and offer them in step 5.
-   - **Dulling**: apply it to every matched entry (a sub-technique's own entry), as `tier-rules.md` section 9 says (read it now). The tiers shown in step 5 and used by the plan are the ones after dulling, and each step is announced as a notice in the step 5 message (or at once if the scan shows nothing).
-   - **Prerequisites**: propose them for each new technique and sub-technique: the techniques someone must know first, by their ledger names where the ledger has them. They are stored with the entry.
+4. **Match them against the ledger.** Read `<learning>/ledger/index.json` (the learning repo is in `settings.md`; if it doesn't exist, the ledger is empty and `/whetstone init` will create it). For each technique, find the ledger technique whose name or alias has the same slug (`ledger.md`); a match takes that technique's ledger name and area.
+   - **Unmatched techniques**: only the developer decides that a new name is the same as a ledger technique. Pick up to three of the closest ledger names by meaning, or none if nothing is close, and offer them in step 5.
+   - **Dulling**: apply it to every matched technique, as `tier-rules.md` section 9 says (read it now). The tiers shown in step 5 and used by the plan are the ones after dulling, and each step is announced as a notice in the step 5 message (or at once if the scan shows nothing).
+   - **Prerequisites**: propose them for each new technique: the techniques (never areas) someone must know first, in any area, by their ledger names where the ledger has them. They are stored with the technique.
+   - **New names in the slug space**: a new technique or area name must not share a slug with an existing area or technique (`ledger.md` "One slug space"); rename it before showing it.
 
 5. **Show the scan** to the developer in one message:
    - the delivery: branch, id and its commits (excluded ones marked);
-   - the techniques already in the ledger, under their ledger names (and the dulling notices, if any);
-   - each new technique, with its closest ledger names and proposed prerequisites;
-   - each proposed sub-technique, under its parent: say it is split off the parent, that it starts at the parent's tier (name it) and then moves on its own, and show its proposed prerequisites. A technique shows the lowest tier among its sub-techniques.
+   - the techniques already in the ledger, under their ledger names and areas, with their tiers (and the dulling notices, if any);
+   - each new technique, with its proposed area (marked `(new area)` when the ledger has no such area yet), its closest ledger names and its proposed prerequisites.
 
-   Then ask, for each new technique (not for a sub-technique, which needs no rating):
-   - **new**, or **same as** one of the names offered (or any other ledger name);
-   - if new, their own rating, **T0 to T2**: T0 = new to them; T1 = they've met it and can follow it; T2 = they could build it themselves with little help. The rating is theirs alone to choose. A self-rating tops out at T2 and is stored as provisional until a blank confirms it; if they name T3 or T4, say so and ask again;
+   Then ask, for each new technique:
+   - **new**, or **same as** one of the names offered (or any other ledger name); a technique that is the same as X takes X's area;
+   - if new, their own rating, **T0 to T2**, with no rating suggested. Show this legend once in the message, word for word:
+
+     ```
+     T0  new to you: you haven't used it, or only copied it
+     T1  you've met it: you can follow the code and explain what it does
+     T2  you could build it yourself with little help
+     (T3 and T4 are earned through blanks, never self-rated)
+     ```
+
+     The rating is theirs alone to choose and is stored as provisional until a blank confirms it; if they name T3 or T4, say so and ask again;
+   - the area: the proposed one stands unless they name another (an existing area or a new one, which passes the slug-space check);
    - whether the prerequisites are right.
-
-   For each proposed sub-technique ask only: **split** it off (or **not**: then the delivery's work counts for the parent as a whole, if the parent has no sub-techniques; otherwise drop it from the scan's list), and whether its prerequisites are right. Split only on a yes. A sub-technique whose parent is itself new is added after the parent is rated.
 
    Stop and wait for their answers; the ledger is written only after they have answered.
 
-6. **Record the answers** as `ledger.md` says: "same as X" adds an alias to X (the next scan matches it by itself); "new" adds the technique file and the index line, provisional, with the claim date today. A split adds the sub-technique as `ledger.md` "Sub-techniques" says. If a name turns out to belong to an entry already, treat the technique as that entry.
+6. **Record the answers** as `ledger.md` says: "same as X" adds an alias to X (the next scan matches it by itself); "new" adds the technique file in its area's folder and the index line with its area, provisional, with the claim date today. If a name turns out to belong to a ledger technique already, treat it as that technique.
 
-   Set `techniques` in `delivery.json` to the delivery's techniques (sub-techniques under their own names, not their parent's) under their ledger names, in the order listed (the quiz reads it; `practice-state.md`).
+   Set `techniques` in `delivery.json` to the delivery's techniques under their ledger names, in the order listed (the quiz reads it; `practice-state.md`).
 
-   Tell the developer in one line what was added (splits included) and which aliases were recorded. Then return to `session.md`.
+   Tell the developer in one line what was added (new areas included) and which aliases were recorded. Then return to `session.md`.

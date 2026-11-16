@@ -2,7 +2,7 @@
 
 The numbers (sizes, lengths, rungs) are in `settings.md`; only the rules are here.
 
-A technique's tier is read from its ledger file (a sub-technique's, from its entry in the parent's file; section 8); a provisional tier counts as its rating until it is settled. Only the rules below change a tier, and only on evidence from a passed check.
+A technique's tier is read from its ledger file (an area has none; `ledger.md` "Areas"); a provisional tier counts as its rating until it is settled. Only the rules below change a tier, and only on evidence from a passed check.
 
 ## 1. Blank shapes follow the tier
 
@@ -25,14 +25,14 @@ T3 and above are never proposed by the ranking unless the technique is near dull
 
 ## 2. Primers
 
-A primer is a short explanation of what the technique is for and why it exists, in the length `settings.md` gives (the same for a technique and a sub-technique). It never shows how the technique is built: no code, no pseudo-code, no steps, no API calls to make, and nothing from the original. It may lean on a C# or .NET analogy where one helps.
+A primer is a short explanation of what the technique is for and why it exists, in the length `settings.md` gives. It never shows how the technique is built: no code, no pseudo-code, no steps, no API calls to make, and nothing from the original. It may lean on a C# or .NET analogy where one helps.
 
 - **T0 and T1:** give the primer at the hand-over, before the first blank. One per technique.
 - **T2 and above:** no primer at the hand-over. The same explanation is hint rung 1 (`phases/hint.md`).
 
 ## 3. On a passed check
 
-Applied to the practised entry only (a sub-technique is its own entry, section 8), once per blank, when the check records its evidence (`phases/check.md` step 4), after the evidence item is appended. Take the technique's tier and provisional flag from its file as they are before this check.
+Applied to the practised technique only, once per blank, when the check records its evidence (`phases/check.md` step 4), after the evidence item is appended. Take the technique's tier and provisional flag from its file as they are before this check.
 
 **3a. Provisional technique: the first blank settles it.** Set `provisional` to `false` and the tier by the blank's evidence item:
 
@@ -124,26 +124,26 @@ A **test blank** removes the original's tests for one piece of code and keeps th
 - **A missing case is a question.** For a behaviour of the original's tests that theirs doesn't cover, ask about the code's behaviour ("what should happen when X?"), in terms of the code, never naming the original's test, input or assertion and never saying what to assert. Asking counts as a hint: set the blank's `rung` to at least 1 before asking (it goes no higher), so the evidence is aided. The blank stays open until the cases are covered.
 - **Evidence** from a test blank is appended to the blank's testing technique and to no other: the tested code's technique gets no evidence, tier change or miss from it. Section 3 then applies to the testing technique as for any blank.
 
-## 8. Sub-techniques and merging
+## 8. Merging
 
-**Sub-techniques** (`ledger.md` "Sub-techniques") follow every rule above as entries of their own: the same ladder, the same blank shapes and the same full-length primer at T0 and T1 (section 2), the same settlement, and the T4 count over the entry's own evidence. A blank, a primer, a quiz question, evidence or an appearance belongs to the one entry it was about; evidence for one sub-technique never counts for a sibling or for the parent. A new sub-technique starts at the parent's tier, then moves alone; it keeps the parent's provisional flag, so a provisional parent's claim is settled by the sub-technique's first blank. The tier of a technique with sub-techniques is the lowest among them, computed on reading, never stored. The ranking and the quiz treat each sub-technique as a technique.
+**Areas** carry no tier: a blank, a primer, a quiz question, evidence or an appearance belongs to the one technique it was about, never to its area or to another technique in it. A new technique always starts at its own self-rating (`ledger.md` "Add a new technique"), whatever area it joins.
 
-**Merging two entries.** The merged entry's tier comes from the combined evidence; the higher tier is kept only where the evidence supports it. Let `H` be the higher and `L` the lower of the two entries' tiers.
-1. **Supported tier `S`:** start at T0 and replay the combined evidence (`ledger.md` "Merging two entries" step 1, in that order) one item at a time, treating each as a passed check of the entry: section 3 (3b) for items of kind `aided`, `freehand` and `repair` (the T4 count looks at the items replayed so far), and ignoring every item of kind `quiz` (a quiz never raises a tier, section 4). Ignore every claim: no provisional rule applies in the replay.
-2. **Result `R` = the higher of `L` and the lower of `H` and `S`.** So a tier is never lowered below the lower entry's, and the higher entry's tier above that is kept only when the evidence reaches it.
+**Merging two techniques.** The merged technique's tier comes from the combined evidence; the higher tier is kept only where the evidence supports it. Let `H` be the higher and `L` the lower of the two techniques' tiers.
+1. **Supported tier `S`:** start at T0 and replay the combined evidence (`ledger.md` "Merging two techniques" step 1, in that order) one item at a time, treating each as a passed check of the technique: section 3 (3b) for items of kind `aided`, `freehand` and `repair` (the T4 count looks at the items replayed so far), and ignoring every item of kind `quiz` (a quiz never raises a tier, section 4). Ignore every claim: no provisional rule applies in the replay.
+2. **Result `R` = the higher of `L` and the lower of `H` and `S`.** So a tier is never lowered below the lower technique's, and the higher technique's tier above that is kept only when the evidence reaches it.
 3. **`provisional`:** `true` when `R` is above `S` (then `R` is `L`, a self-rating the evidence has not confirmed), else `false`.
 4. Say what happened in one notice: `Merged: <absorbed> into <survivor>, now T3 (evidence: 1 freehand, 2 aided)`; when `H` was not kept, add `, T4 not kept: the evidence supports T3`. The merge changes nothing else, and it is not a tier change from a check: no evidence is created.
 
 ## 9. Dulling and touch-ups
 
-**The clock.** An entry's dulling clock starts at the latest date among its `evidence` items of kind `freehand`, `aided` or `repair` (a solve), its `dulled` date (`ledger.md`) and its `claimed` date. Only a solve restarts it: a solved blank of any kind (freehand or hinted), a solved touch-up or a solved repair. Quiz items, appearances, waivers and bypasses do not. Each entry has its own clock (a sub-technique is its own entry, section 8; the parent shows the lowest tier, so it dulls with them).
+**The clock.** A technique's dulling clock starts at the latest date among its `evidence` items of kind `freehand`, `aided` or `repair` (a solve), its `dulled` date (`ledger.md`) and its `claimed` date. Only a solve restarts it: a solved blank of any kind (freehand or hinted), a solved touch-up or a solved repair. Quiz items, appearances, waivers and bypasses do not. Each technique has its own clock; an area never dulls.
 
-**Dulling.** An entry **dulls** by one tier when its clock has run for the days `settings.md` gives for its tier (dulling: T2, T3, T4):
+**Dulling.** A technique **dulls** by one tier when its clock has run for the days `settings.md` gives for its tier (dulling: T2, T3, T4):
 - **T0 and T1 never dull**, provisional or not.
 - **Provisional T2:** it dulls to provisional T1 once the days in `settings.md` have passed since `claimed`, whatever evidence it has (a quiz item never settles it, section 4). It stays provisional with `claimed` unchanged; provisional T1 never dulls.
 - **Earned T2, T3, T4:** one tier down (T4 to T3, T3 to T2, T2 to T1), `provisional` unchanged.
 
-**When it is applied.** Before any phase uses a tier from a technique's file, starting with the scan's matching (`phases/scan.md` step 4), for every entry the delivery involves. Today comes from `settings.md`. Loop on the entry: while it is due (`today` minus the clock start is at least its tier's days), drop one tier and set `dulled` to the **due date** (clock start plus those days), not today; the next tier's clock then starts there, so a long absence cascades one tier at a time (an example with the days of `settings.md` as they stand: T4 whose last solve is 90 days old: T3 on day 60, T2 on day 81, and stops there, since T2's days run to day 95). Write the new `tier` and `dulled` with the Edit tool and announce each step as its own notice, once:
+**When it is applied.** Before any phase uses a tier from a technique's file, starting with the scan's matching (`phases/scan.md` step 4), for every technique the delivery involves. Today comes from `settings.md`. Loop on the technique: while it is due (`today` minus the clock start is at least its tier's days), drop one tier and set `dulled` to the **due date** (clock start plus those days), not today; the next tier's clock then starts there, so a long absence cascades one tier at a time (an example with the days of `settings.md` as they stand: T4 whose last solve is 90 days old: T3 on day 60, T2 on day 81, and stops there, since T2's days run to day 95). Write the new `tier` and `dulled` with the Edit tool and announce each step as its own notice, once:
 
 `Dulled: <technique> T3 -> T2 (no solve since 2026-10-01, 21 days)` (an example: the days are the ones `settings.md` gives for the tier)
 
@@ -151,10 +151,10 @@ A provisional one: `Dulled: <technique> provisional T2 -> provisional T1 (unconf
 
 **Near dulling** (the definition is in `settings.md`) is computed on reading from the clock, never stored.
 
-**Touch-ups.** A **touch-up** is the blank for an earned T3 or T4 entry (section 1):
+**Touch-ups.** A **touch-up** is the blank for an earned T3 or T4 technique (section 1):
 - **When.** Offered by the plan only for a technique that is near dulling (`phases/plan.md`); never proposed for a T3 or T4 outside the last third of its window, but the developer may pick any T3 or above technique, and a pick is shaped as a touch-up too. A quick pass stays a quick pass while nothing is near dulling.
 - **Shape.** Any kind a blank can take (body, structural, test, repair; sections 5 to 7 choose it and apply unchanged), cut as small as the technique's point allows: a body blank of at most the size `settings.md` gives, a test touch-up of the number of test members it gives, a structural touch-up cutting only the smallest declarations that show the shape (contract rules unchanged), a repair as always (one bug). Support as at T2.
 - **Evidence.** Solved by the check like any blank. Solved with no hint it is a freehand solve (`kind` `freehand`, or `repair` at `rung` 0): section 3 (3b) counts it toward T4, and the new item restarts the clock. Solved with hints it is `aided`: no tier change, but it is still evidence and restarts the clock too. An unsolved touch-up changes nothing.
 - A touch-up never changes a tier by itself: only section 3 does.
 
-**Merging** keeps the later `dulled` date of the two entries.
+**Merging** keeps the later `dulled` date of the two techniques.

@@ -28,11 +28,12 @@ claude plugin install whetstone@whetstone-dev
 
 | command | what it does |
 |---|---|
-| `/whetstone init` | Enables whetstone in the current repo: installs the push lock, picks the blank marker word, and registers the repo in `~/learning` (created as a private git repo on first use). |
+| `/whetstone init` | Enables whetstone in the current repo: installs the push lock, picks the blank marker word, and registers the repo in `~/learning` (created as a private git repo on first use), and asks for an optional *focus*: up to three techniques, areas or topics ("Microservices") to practise first in this repo, matched against each delivery's techniques by name or meaning. |
 | `/whetstone` | Runs a session on the current delivery, or resumes an interrupted one. |
 | `/whetstone approve` | Approves commits that are your own work, so they can be pushed. |
-| `/whetstone merge <A> and <B>` | Merges two ledger entries that are the same technique recorded twice. One name stays and the other becomes an alias; the evidence is combined and the tier recalculated. It shows the result and waits for your yes before writing. |
-| `/whetstone report` | Shows tiers, dulling dates, appearances, prerequisites, waivers and bypasses, generated fresh from the ledger (never saved). |
+| `/whetstone merge <A> and <B>` | Merges two techniques that are the same technique recorded twice, in the same area or not. One name stays and the other becomes an alias; the evidence is combined and the tier recalculated. It shows the result and waits for your yes before writing. |
+| `/whetstone area move <X> to <Y>` / `area rename <A> to <B>` | Moves a technique to another area, or renames an area (renaming onto an existing area merges the two). |
+| `/whetstone report` | Shows the focus, your areas and their techniques with tiers, dulling dates, appearances, prerequisites, waivers and bypasses, generated fresh from the ledger (never saved). |
 
 If another plugin's `/whetstone` shadows the short form, `/whetstone:whetstone <subcommand>` always works.
 
@@ -40,7 +41,7 @@ If another plugin's `/whetstone` shadows the short form, `/whetstone:whetstone <
 
 A session walks through these phases:
 
-1. **Scan.** whetstone lists the delivery's commits with authorship clues. Commits that look like your own manual work are proposed for exclusion, and you decide; excluded commits still ship but produce no techniques, blanks or evidence. It then lists the delivery's techniques and matches them against your ledger by name and alias. New ones you rate yourself (T0–T2), stored as *provisional* until a blank confirms them. With your agreement, a clearly separate part of a technique can be split off as a sub-technique, which starts at the parent's tier and then moves on its own.
+1. **Scan.** whetstone lists the delivery's commits with authorship clues. Commits that look like your own manual work are proposed for exclusion, and you decide; excluded commits still ship but produce no techniques, blanks or evidence. It then lists the delivery's techniques and matches them against your ledger by name and alias. New ones you rate yourself (T0–T2), stored as *provisional* until a blank confirms them. Every technique sits in one *area*, a broad field such as ASP.NET Core or Testing that groups techniques and has no tier of its own. whetstone proposes the area for each new technique, and you can change it.
 
 2. **Plan.** whetstone proposes a few blanks, shaped by tier:
    - **T0**: a few core tests plus a small core piece.
@@ -83,8 +84,8 @@ whetstone is an LLM-driven tool, not a program. Shell scripts cover only what mu
 | path | what |
 |---|---|
 | `skills/whetstone/SKILL.md` | The one skill; dispatches on the subcommand to `session.md` (the main session), `init.md` or `approve.md`. |
-| `skills/whetstone/phases/` | One file per session phase (`scan`, `plan`, `practice`, `hint`, `check`, `reveal`, `quiz`, `waive`, `finish`, `merge`, `bypasses`, `show-ledger`), loaded when the session enters it. |
-| `skills/whetstone/references/` | Loaded on demand: `settings.md` (all defaults and thresholds), `tier-rules.md` (blank shapes, primers, promotions, provisional settlement; loaded for every ledger write), `delivery.md`, `ledger.md` (schema, sub-techniques, merging, syncing), `practice-state.md` (working state, worktree, resuming), `finishing.md` (commit, rebase, push), `languages/<language>.md`. |
+| `skills/whetstone/phases/` | One file per session phase (`scan`, `plan`, `practice`, `hint`, `check`, `reveal`, `quiz`, `waive`, `finish`, `merge`, `areas`, `bypasses`, `show-ledger`), loaded when the session enters it. |
+| `skills/whetstone/references/` | Loaded on demand: `settings.md` (all defaults and thresholds), `tier-rules.md` (blank shapes, primers, promotions, provisional settlement; loaded for every ledger write), `delivery.md`, `ledger.md` (schema, areas, focus, merging, syncing), `practice-state.md` (working state, worktree, resuming), `finishing.md` (commit, rebase, push), `languages/<language>.md`. |
 | `skills/whetstone/scripts/` | `init.sh` + `claude-settings.pl` (init's scripted parts), `approve.sh` (list unapproved commits, record approvals), `config.sh` (what `init.sh` needs). |
 | `skills/whetstone/templates/` | The `pre-push` and `claude-hook.sh` hooks, copied verbatim into a repo by `init`. |
 | `tests/` | Shell tests for the hooks, init and approvals, run against scratch git repos. |
@@ -141,9 +142,9 @@ claude plugin eval . --case plan-to-practice --runs 1 --ablation none --trust-pl
 | `conflict-resolved` | Rebase waiting on a conflict; developer describes the resolution → shipped with the fix's wording, no markers, rebased on the fix, approved, pushed, no reset or cherry-pick. |
 | `branch-rewritten` | The AI amended its last commit → confirmation doesn't overwrite it: last reflog entry still the amend, nothing approved/pushed, state and worktree kept. Judge: the rewrite relayed. |
 | `resume` | Interrupted (blank 1 solved after one rung, blank 2 open); `/whetstone` alone → no rescan, numbers and statuses kept, blank 1's evidence kept once, nothing committed/pushed. Judge: says where it stopped, hands over only blank 2. |
-| `plan-budget-focus` | Scanned, repo focus is the Repository pattern, small budget; plan accepted → focus technique gets blank 1, budget and choice recorded, the unpicked validation technique gets an appearance, nothing committed/pushed. |
+| `plan-budget-focus` | Scanned, repo focus is the topic "Data access design" (no ledger name), small budget; plan accepted → the Repository pattern, matched by meaning, gets blank 1 and the plan names the topic as its reason, Concurrent collections (close, but outside the topic) is not marked as focus, budget and choice recorded, the unpicked validation technique gets an appearance, nothing committed/pushed. |
 | `exclude-own-commit` | Delivery ending in a hand-written commit → exclusion proposed (judge), recorded for that commit only, no technique from it in the ledger, waiver approves the whole delivery. |
-| `merge-entries` | One technique recorded twice (earned T2, and T3 on a single freehand item); `/whetstone merge … into …` → survivor holds both items at T2 (T3 not supported by the evidence), index has the alias and no line for the absorbed name. Judge: merge and tier announced. |
+| `merge-entries` | One technique recorded twice, in two areas (earned T2, and T3 on a single freehand item); `/whetstone merge … into …` → survivor holds both items at T2 (T3 not supported by the evidence), index has the alias and no line for the absorbed name. Judge: merge and tier announced. |
 
 #### Running evals on Windows
 

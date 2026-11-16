@@ -25,7 +25,7 @@ A delivery's working state lives only inside the repo's `.git`, never committed 
 }
 ```
 
-- `techniques`: the ledger names (a sub-technique under its own name) of the techniques the scan settled for this delivery, in the order the scan listed them (set at scan step 6).
+- `techniques`: the ledger names of the techniques the scan settled for this delivery, in the order the scan listed them (set at scan step 6).
 - `quiz`: `null` until the quiz is set up, then `{"status": "open", "techniques": ["<ledger name>"], "next": 0, "started": 1760000000, "asking": null, "question": null}`. `techniques` are the quiz's questions, in order; `next` the index of the current one; `started` the epoch seconds of setup (for the time limit); `asking` `null`, `question` or `followup`; `question` the question being waited on, one plain line. `status` becomes `done` when the quiz ends (`phases/quiz.md`). The question text lives here because it may name the delivery's code; it never goes to the learning repo.
 
 - Created at the scan (`branch`, `id`, `commits`, `excluded`). Each scan refreshes those four and keeps the rest.

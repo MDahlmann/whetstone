@@ -5,4 +5,4 @@ pattern: 'tier|evidence|provisional|prerequisites|"T[0-4]"'
 match: not_contains
 ---
 
-The index holds names, aliases and parents only.
+The index holds names, aliases and areas only.

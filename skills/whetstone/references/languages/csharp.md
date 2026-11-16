@@ -6,20 +6,23 @@ Language-specific knowledge for C#/.NET deliveries. Each phase reads only its ow
 
 A delivery's files: `*.cs`, `*.csproj`, `*.sln`/`*.slnx`, `appsettings*.json`, `*.razor`. Test projects reference a test framework (xUnit, NUnit, MSTest) in their `.csproj`.
 
-A technique is something the developer can learn and reuse: a pattern, a framework capability or a method. Size them like these examples:
+A technique is something the developer can learn and reuse: a pattern, a framework capability or a method. Its area is the broad field it belongs to: a framework, the language, a discipline or a family of patterns. Size them like these examples:
 
-| too small (an API call) | a technique | too big |
+| too small (an API call) | a technique | its area |
 |---|---|---|
 | `MapGet`, `Results.Ok` | ASP.NET Core minimal APIs | ASP.NET Core |
-| `AddSingleton` | Dependency injection in ASP.NET Core | .NET |
+| `AddSingleton` | Dependency injection in ASP.NET Core | ASP.NET Core |
+| `Results.ValidationProblem` | Request validation in ASP.NET Core | ASP.NET Core |
 | `Where`, `Select` | LINQ | C# |
-| `record Book(...)` | C# records | C# types |
-| `ConcurrentDictionary.TryGetValue` | Concurrent collections | Threading |
-| `Results.ValidationProblem` | Request validation in ASP.NET Core | Error handling |
-| an interface with an in-memory implementation | Repository pattern | Architecture |
+| `record Book(...)` | C# records | C# |
+| `ConcurrentDictionary.TryGetValue` | Concurrent collections | Concurrency |
+| an interface with an in-memory implementation | Repository pattern | Design patterns |
 | `[Fact]`, `Assert.Equal` | Unit testing with xUnit | Testing |
 | `WebApplicationFactory<Program>` | ASP.NET Core integration testing | Testing |
-| `DbContext`, migrations | Entity Framework Core | Data access |
+| `DbContext`, `SaveChanges`, tracked entities | Entity Framework Core change tracking | Entity Framework Core |
+| `Add-Migration`, a `Migrations` folder | Entity Framework Core migrations | Entity Framework Core |
+
+Bigger than an area is too big (".NET", "Programming"). A technique's name never equals its area's: name the capability, as in the last two rows.
 
 - Name techniques after the framework capability or pattern, prefixed with the framework where that makes it clearer ("ASP.NET Core ...", "Entity Framework Core ...").
 - Tests are a testing technique of their own ("ASP.NET Core integration testing", "Unit testing with xUnit", "Mocking with Moq"), never part of the technique the tested code shows.

@@ -7,8 +7,8 @@ Everything about the developer lives in the learning repo (`settings.md` says wh
 ```
 <learning>/
   ledger/
-    index.json                 every technique's name, aliases and parent
-    techniques/<slug>.json     one file per technique: tier, provisional state, prerequisites, evidence
+    index.json                 every technique's name, aliases and area
+    <area slug>/<slug>.json    one file per technique, in its area's folder: tier, provisional state, prerequisites, evidence
   waivers-and-bypasses.jsonl   one JSON object per line
   repos/<repo>.json            the repos whetstone is enabled in (written by init), and each repo's focus
 ```
@@ -17,28 +17,42 @@ Everything about the developer lives in the learning repo (`settings.md` says wh
 
 A **slug** is the name lowercased, `#` written `sharp`, `+` written `plus`, every other run of characters outside `a-z0-9` replaced by one `-`, leading and trailing `-` removed. "C# records" is `csharp-records`; "ASP.NET Core minimal APIs" is `asp-net-core-minimal-apis`.
 
-Two names are the same technique when their slugs are equal, so case, spaces and punctuation don't count. A name matches an entry when its slug equals the slug of the entry's `name` or of any of its `aliases`.
+Two names are the same technique when their slugs are equal, so case, spaces and punctuation don't count. A name matches a technique when its slug equals the slug of the technique's `name` or of any of its `aliases`.
 
-A technique name (and an alias, prerequisite or reason) is one line and holds no `"`, `\`, `[`, `]`, `{` or `}`, and has a non-empty slug. Fix it with the developer if it doesn't.
+**One slug space.** No two techniques share a slug, whatever their areas, and no area shares a slug with a technique (name or alias). Check a new technique's name against the area names, and a new area's name against the technique names and aliases; on a clash, fix the name with the developer.
+
+A technique name (and an area name, alias, focus entry, prerequisite or reason) is one line and holds no `"`, `\`, `[`, `]`, `{` or `}`, and has a non-empty slug. Fix it with the developer if it doesn't.
 
 ## `ledger/index.json`
 
-Small, loaded every scan. Names only, never tiers or evidence. **One entry per line**, in exactly this layout:
+Small, loaded every scan. Names only, never tiers or evidence. **One technique per line**, in exactly this layout:
 
 ```json
 {
   "techniques": [
-    {"name": "ASP.NET Core minimal APIs", "aliases": ["Minimal API endpoints"], "parent": null}
+    {"name": "ASP.NET Core minimal APIs", "aliases": ["Minimal API endpoints"], "area": "ASP.NET Core"}
   ]
 }
 ```
 
 - `aliases`: other names that mean the same technique, added when the developer says "same as".
-- `parent`: the parent technique's name for a sub-technique, else `null`. A sub-technique has its own index line (so scan and merge find it by name or alias) and no file of its own: its entry lives in its parent's file (below). The index is always kept in step with the files: one line per entry, parents and sub-techniques alike, after every split and merge.
+- `area`: the name of the technique's area (below), spelled exactly as the area's other lines spell it.
 
-## `ledger/techniques/<slug>.json`
+The index is always kept in step with the files: one line per technique file, after every add, move, rename and merge.
 
-One file per technique, named after the slug of its `name`:
+## Areas
+
+An **area** is a broad field that groups techniques (`ASP.NET Core`, `Testing`, `Microservices`; the language reference gives the size). Every technique belongs to exactly one area. An area has no tier, evidence, dulling or file: it is the `area` value of its techniques' index lines and the folder `ledger/<area slug>/` that holds their files. It exists while one technique names it; when its last technique leaves, delete the empty folder.
+
+- **New area:** only with a new technique whose scan answer accepted it (`phases/scan.md`). Its name passes the slug-space check above.
+- **Move a technique** (`/whetstone area move X to Y`, `phases/areas.md`): change the `area` of X's index line to Y and move its file into Y's folder (`mv`, creating the folder for a new area). A new Y passes the slug-space check. The focus is unchanged.
+- **Rename an area** (`/whetstone area rename A to B`, `phases/areas.md`): rewrite `area` on every line naming A to B and move A's files into B's folder. If B already exists, the two areas become one. A new B passes the slug-space check. Then update the focus ("focus" below).
+
+Whetstone never moves a technique or renames an area on its own.
+
+## `ledger/<area slug>/<slug>.json`
+
+One file per technique, in its area's folder, named after the slug of its `name`:
 
 ```json
 {
@@ -48,53 +62,37 @@ One file per technique, named after the slug of its `name`:
   "claimed": "2026-11-11",
   "prerequisites": ["Dependency injection in ASP.NET Core"],
   "evidence": [],
-  "appearances": [],
-  "subtechniques": []
+  "appearances": []
 }
 ```
 
-- `tier`: `T0` to `T4`. Only entries without sub-techniques hold a tier: a technique that has sub-techniques has no `tier`, `provisional` or `claimed` of its own (see "Sub-techniques"). Appending evidence does not change `tier` by itself; `tier-rules.md` ("On a passed check") decides promotions and settlements, and is the only thing that edits `tier` or flips `provisional` after the technique is added.
+- `tier`: `T0` to `T4`. Appending evidence does not change `tier` by itself; `tier-rules.md` ("On a passed check") decides promotions and settlements, and is the only thing that edits `tier` or flips `provisional` after the technique is added.
 - `provisional`: `true` while the tier is the developer's own rating, not yet confirmed by a blank.
 - `claimed`: the date of the self-rating.
-- `dulled`: optional, the due date of the entry's latest dulling (`tier-rules.md` section 9, where a solve, never a quiz item, restarts the clock); absent until it first dulls. It is written only by dulling (and kept by a merge), and is a date, nothing else.
-- `prerequisites`: techniques to know first, by ledger name where the ledger has them. Each entry, sub-technique or not, keeps its own list, as recorded at the scan.
+- `dulled`: optional, the due date of the technique's latest dulling (`tier-rules.md` section 9, where a solve, never a quiz item, restarts the clock); absent until it first dulls. It is written only by dulling (and kept by a merge), and is a date, nothing else.
+- `prerequisites`: techniques to know first, in any area, by ledger name where the ledger has them; never an area. Recorded at the scan.
 - `evidence`: what passed checks produced (below).
 - `appearances`: times the technique occurred in a delivery without getting a blank (below). A file without the field has none; add it when you first record one.
 
-## Sub-techniques
+## Merging two techniques
 
-A technique starts with none. Its `subtechniques` list holds one **entry** per sub-technique, with the same fields and the same evidence, appearances and misses items as a technique file (name, `tier`, `provisional`, `claimed`, `prerequisites`, `evidence`, `appearances`, and `misses` and `dulled` once there is one), written the same way, one item per line:
-
-```json
-"subtechniques": [
-  {"name": "Request validation filters", "tier": "T2", "provisional": false, "claimed": "2026-10-01", "prerequisites": [], "evidence": [], "appearances": []}
-]
-```
-
-- **Find an entry by name:** look the name's slug up in the index (names and aliases). A line with a `parent` is a sub-technique: its entry is in the parent's file, in `subtechniques`, found by `name`. Everything this file says about "the technique's file" and `tier-rules.md` says about "the technique" applies to the entry: tier, evidence, appearances, misses, quiz and blank all attach to the entry that was practised.
-- **Each entry stands alone.** An evidence, appearance or miss item is appended to one entry only: never to a sibling, and never to the parent. The parent as a whole has no tier of its own, so it takes no evidence while it has sub-techniques; what it earned before the split stays in its `evidence` as history and counts for nothing further.
-- **The tier shown for a technique with sub-techniques** is the lowest tier among its sub-techniques (T0 lowest). A provisional tier counts as it is. Compute it when it is asked for (a scan or plan summary, a report); never store it.
-- **Split off a sub-technique** (`phases/scan.md` step 3, after the developer agrees): add the entry to the parent's `subtechniques`, with `evidence` and `appearances` empty and the parent's tier: if the parent has no sub-technique yet, move the parent's `tier`, `provisional` and `claimed` into the new entry (leaving them out of the parent), so the split costs no progress; if it has some, copy the lowest tier among them with its `provisional` and `claimed` (the first one in file order on a tie). Its prerequisites are the ones the developer confirmed at the scan. Add its index line `{"name": "<name>", "aliases": [], "parent": "<parent name>"}` after the parent's line. The name must not match any existing entry by slug.
-- Sub-techniques do not nest: a sub-technique has no sub-techniques.
-
-## Merging two entries
-
-`phases/merge.md` says when. The result is written as follows; `tier-rules.md` section 8 gives the tier. The entry that stays is the **survivor**, the other the **absorbed** entry; both are top-level techniques without sub-techniques, or two sub-techniques of the same parent.
+`phases/merge.md` says when. The result is written as follows; `tier-rules.md` section 8 gives the tier. The technique that stays is the **survivor**, the other the **absorbed** technique; they may be in different areas, and the survivor keeps its own.
 1. Survivor's `evidence`: both lists, sorted by `date` (a tie keeps the survivor's first), an identical item (same fields) that is in both kept once. Same for `appearances` (an item is a duplicate when its `delivery` and `repo` are equal) and `misses`.
-2. `prerequisites`: the union by slug, never the survivor's own name. `claimed`: the earlier date of the two, when the merged entry is provisional. `dulled`: the later of the two, if either has one.
+2. `prerequisites`: the union by slug, never the survivor's own name. `claimed`: the earlier date of the two, when the merged technique is provisional. `dulled`: the later of the two, if either has one.
 3. `tier` and `provisional`: as `tier-rules.md` section 8 says.
-4. Index: the survivor's `aliases` gain the absorbed entry's name and its aliases (skip any that match the survivor already); remove the absorbed entry's line.
-5. The absorbed entry goes: delete its file (a top-level technique), or remove it from the parent's `subtechniques`. In every other technique file and sub-technique entry, a prerequisite naming the absorbed entry becomes the survivor's name (once, no duplicate), and nothing else in those files changes.
+4. Index: the survivor's `aliases` gain the absorbed technique's name and its aliases (skip any that match the survivor already); remove the absorbed technique's line.
+5. The absorbed technique goes: delete its file (and its area's folder, if that leaves it empty). In every other technique file, a prerequisite naming the absorbed technique becomes the survivor's name (once, no duplicate), and nothing else in those files changes.
+6. Update the focus ("focus" below): an entry naming the absorbed technique becomes the survivor's name.
 
 ## Writing the ledger
 
-**Add a new technique** (the developer chose "new" and rated it):
+**Add a new technique** (the developer chose "new", rated it and accepted or named its area):
 1. The developer's rating is `T0`, `T1` or `T2`: a self-rating is at most T2 and always provisional; higher tiers are earned through blanks. If they give `T3` or `T4`, say so and ask for a rating again.
-2. If the name already matches an entry (by slug), don't add it: it is that entry.
-3. Create `ledger/techniques/<slug>.json` as above (for a sub-technique, "Sub-techniques" above instead) with `"provisional": true`, `"claimed"` today, `"evidence": []`, `"subtechniques": []`. A prerequisite that matches a ledger entry is stored under its ledger name.
-4. Add one line `{"name": "<name>", "aliases": [], "parent": null}` at the end of the index's list (comma after the previous line), keeping one entry per line.
+2. If the name already matches a technique (by slug), don't add it: it is that technique.
+3. Create `ledger/<area slug>/<slug>.json` as above (creating the folder for a new area) with `"provisional": true`, `"claimed"` today, `"evidence": []`, `"appearances": []`. A prerequisite that matches a ledger technique is stored under its ledger name.
+4. Add one line `{"name": "<name>", "aliases": [], "area": "<area name>"}` at the end of the index's list (comma after the previous line), keeping one technique per line. An existing area keeps its exact spelling.
 
-**Add an alias** (the developer chose "same as X"): add the scan's name to X's `aliases` in the index line, unless it already matches X. If the name already belongs to a different entry, don't: tell the developer.
+**Add an alias** (the developer chose "same as X"): add the scan's name to X's `aliases` in the index line, unless it already matches X. If the name already belongs to a different technique or to an area, don't: tell the developer.
 
 **Append evidence** when a check is passed (a solved blank: see `phases/check.md`). Add one item to the technique's own `evidence` list, one item per line, in exactly this shape:
 
@@ -130,17 +128,24 @@ An appearance counts for priority only while its `date` is within the appearance
 
 ## `repos/<repo>.json`: focus
 
-Besides `name` and `enabled` (written by init), the file holds the repo's **focus**: up to the focus limit of `settings.md` (3) techniques the developer wants practised first in this repo. Keep one entry per line:
+Besides `name` and `enabled` (written by init), the file holds the repo's **focus**: up to the focus limit of `settings.md` (3) entries for what the developer wants practised first in this repo. Keep one entry per line:
 
 ```json
 {
   "name": "bookshelf",
   "enabled": "2026-11-01",
-  "focus": ["Repository pattern", "C# records"]
+  "focus": ["Repository pattern", "ASP.NET Core", "Microservices"]
 }
 ```
 
-`focus` lists ledger names (the technique must be in the ledger); no field means no focus. Only the developer sets it ("focus on X", "drop X from the focus", in any session): add or remove the name with the Edit tool. If it would make more than the limit, say so and ask which to drop. Whetstone never changes the focus on its own.
+An entry is a plain string in general terms (the name rules above; no repo, project, class or file names): a technique name, an area name, or a **topic** the ledger doesn't have yet. It is never written to the ledger. No field means no focus.
+
+**Matching an entry**, whenever a phase needs it, in this order:
+1. its slug matches a technique (name or alias): that technique;
+2. its slug matches an area: every technique of that area;
+3. otherwise it is a topic: the techniques at hand (the delivery's at a plan, the whole ledger in show-ledger) whose subject falls squarely within it, judged by meaning. A technique that only touches the topic in passing does not match.
+
+**Setting it.** Only the developer sets it (at init, or "focus on X", "drop X from the focus", in any session): add or remove the entry with the Edit tool. If it would make more than the limit, say so and ask which to drop. Whetstone changes it on its own only as part of the developer's area rename or merge: in every `repos/*.json`, an entry whose slug matches the old name becomes the new name, and that command's notice says so (`focus in bookshelf: <old> -> <new>`). A topic entry is never rewritten.
 
 ## `waivers-and-bypasses.jsonl`
 
@@ -163,7 +168,7 @@ A **bypass** (`phases/bypasses.md`) is one line for a set of commits that reache
 - Code, diffs, file paths, or class, method or project names from the developer's repos.
 - Anything quoted from the original. Describe techniques and quiz misses in general terms.
 
-Before syncing, check what you wrote: `grep -rnE '\.cs\b|=>|;' <learning>/ledger <learning>/waivers-and-bypasses.jsonl` should find nothing.
+Before syncing, check what you wrote: `grep -rnE '\.cs\b|=>|;' <learning>/ledger <learning>/repos <learning>/waivers-and-bypasses.jsonl` should find nothing.
 
 ## Syncing
 

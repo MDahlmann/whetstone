@@ -1,6 +1,6 @@
 ---
 type: regex
-target: { source: file, path: learning/ledger/techniques/request-validation-in-asp-net-core.json }
+target: { source: file, path: learning/ledger/asp-net-core/request-validation-in-asp-net-core.json }
 pattern: '"tier": "T3",\s*"provisional": false'
 ---
 

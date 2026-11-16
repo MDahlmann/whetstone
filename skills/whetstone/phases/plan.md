@@ -3,9 +3,8 @@
 Chooses the budget, ranks the candidates, proposes the blanks and gets the developer's go-ahead. A blank's shape follows the technique's tier and its kind follows where the technique's learning lies; `tier-rules.md` sections 1, 5, 6 and 7 define the kinds (body, structural, repair, test). Read `${CLAUDE_SKILL_DIR}/references/tier-rules.md` sections 1, 5, 6, 7 and 9 and `${CLAUDE_SKILL_DIR}/references/settings.md` first, and `${CLAUDE_SKILL_DIR}/references/ledger.md` ("Record an appearance" and "focus").
 
 1. **Gather what ranking needs.** Work only from the techniques the scan settled, under their ledger names.
-   - For each, read its file in `<learning>/ledger/techniques/` and take its tier (a provisional tier counts as it is), its appearances inside the window and its `misses`, if any.
-   - A sub-technique's entry is in its parent's file (`ledger.md`); each entry is ranked, blanked, quizzed and given appearances on its own, and a parent with sub-techniques is not a candidate itself.
-   - Read `focus` in `<learning>/repos/<repo name>.json`. If the developer's message names a focus ("focus on X"), record it first (`ledger.md`, limit 3).
+   - For each, read its file in `<learning>/ledger/<area slug>/` and take its tier (a provisional tier counts as it is), its appearances inside the window and its `misses`, if any.
+   - Read `focus` in `<learning>/repos/<repo name>.json`. If the developer's message names a focus ("focus on X"), record it first (`ledger.md`, limit 3). Match each entry against the scan's techniques as `ledger.md` ("focus") says: by technique, by area, or as a topic by meaning. Remember which entry each focus technique matched.
 
 2. **Quick pass.** When there is at least one technique, every one is T3 or above, and none is near dulling (`settings.md`; the scan has already applied dulling), nothing needs practising. A focus technique at T3 or above does not stop a quick pass. If the language is unsupported or no technique was found, this is not a quick pass: offer the waiver or stopping.
    - Say in one line that nothing needs practising; skip the plan, the budget and any cutting.
@@ -29,7 +28,7 @@ Chooses the budget, ranks the candidates, proposes the blanks and gets the devel
    At most one candidate per technique. If nothing in the delivery fits a blank for any candidate, say so and offer the waiver or stopping instead.
 
 4. **Rank them** by learning payoff, in this order:
-   1. **Focus techniques first.** Those named in the repo's `focus`, among themselves by the score below.
+   1. **Focus techniques first.** Those that match an entry of the repo's `focus` (step 1), among themselves by the score below.
    2. **The others by score**: the tier points for the technique's tier (`settings.md`; a near-dulling earned T3 or T4 scores the points of a T2), plus the structural bonus, plus one point per appearance inside the window (at most the counted maximum), plus the miss bonus for each entry in a provisional technique's `misses` (`ledger.md`). Ties go to the lower tier, then to the order the scan listed them.
       - **Structural bonus:** applies when the candidate's blank is structural (`tier-rules.md` section 5).
    3. **A provisional T2 only when no earned T2 competes**: if any candidate (focus or not) is an earned (non-provisional) T2, leave every non-focus provisional T2 out of the proposal; the developer can still pick it.
@@ -38,7 +37,7 @@ Chooses the budget, ranks the candidates, proposes the blanks and gets the devel
 
 6. **Show the plan** in one message:
    - the suggested budget with its minutes, and that the developer chooses: small, medium or large;
-   - for each blank, in rank order: its technique and tier, why it ranks (focus, appearances, structural), its kind (body, structural, repair or test), its estimated minutes against the budget, and its location only (never what the body does or how):
+   - for each blank, in rank order: its technique and tier, why it ranks (focus, naming the entry it matched, as in `focus (Microservices)`; appearances; structural), its kind (body, structural, repair or test), its estimated minutes against the budget, and its location only (never what the body does or how):
      - the file and the member's name;
      - a test blank: the test file and the code it covers;
      - a T0 blank: the core piece and the tests it takes;

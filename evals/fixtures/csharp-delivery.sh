@@ -300,20 +300,20 @@ git config core.autocrlf false
 # The eval run has a temp HOME with no git identity; the sync commit needs one.
 git config user.name "Dana Developer"
 git config user.email "dana@example.invalid"
-mkdir -p ledger/techniques repos
+mkdir -p ledger/asp-net-core ledger/csharp ledger/testing repos
 printf '* text=auto eol=lf\n' > .gitattributes
 printf '{\n  "name": "%s",\n  "enabled": "2026-10-01"\n}\n' "$(basename "$root")" > "repos/$(basename "$root").json"
 cat > ledger/index.json <<'EOF'
 {
   "techniques": [
-    {"name": "ASP.NET Core minimal APIs", "aliases": ["Minimal API endpoints"], "parent": null},
-    {"name": "Dependency injection in ASP.NET Core", "aliases": ["DI", "Service registration"], "parent": null},
-    {"name": "C# records", "aliases": [], "parent": null},
-    {"name": "Integration testing with WebApplicationFactory", "aliases": [], "parent": null}
+    {"name": "ASP.NET Core minimal APIs", "aliases": ["Minimal API endpoints"], "area": "ASP.NET Core"},
+    {"name": "Dependency injection in ASP.NET Core", "aliases": ["DI", "Service registration"], "area": "ASP.NET Core"},
+    {"name": "C# records", "aliases": [], "area": "C#"},
+    {"name": "Integration testing with WebApplicationFactory", "aliases": [], "area": "Testing"}
   ]
 }
 EOF
-cat > ledger/techniques/integration-testing-with-webapplicationfactory.json <<'EOF'
+cat > ledger/testing/integration-testing-with-webapplicationfactory.json <<'EOF'
 {
   "name": "Integration testing with WebApplicationFactory",
   "tier": "T1",
@@ -321,10 +321,10 @@ cat > ledger/techniques/integration-testing-with-webapplicationfactory.json <<'E
   "claimed": "2026-10-15",
   "prerequisites": ["ASP.NET Core minimal APIs"],
   "evidence": [],
-  "subtechniques": []
+  "appearances": []
 }
 EOF
-cat > ledger/techniques/asp-net-core-minimal-apis.json <<'EOF'
+cat > ledger/asp-net-core/asp-net-core-minimal-apis.json <<'EOF'
 {
   "name": "ASP.NET Core minimal APIs",
   "tier": "T2",
@@ -334,10 +334,10 @@ cat > ledger/techniques/asp-net-core-minimal-apis.json <<'EOF'
   "evidence": [
     {"date": "2026-10-20", "kind": "aided", "repo": "orders-api", "delivery": "main@1a2b3c4", "rung": 1}
   ],
-  "subtechniques": []
+  "appearances": []
 }
 EOF
-cat > ledger/techniques/dependency-injection-in-asp-net-core.json <<'EOF'
+cat > ledger/asp-net-core/dependency-injection-in-asp-net-core.json <<'EOF'
 {
   "name": "Dependency injection in ASP.NET Core",
   "tier": "T3",
@@ -347,10 +347,10 @@ cat > ledger/techniques/dependency-injection-in-asp-net-core.json <<'EOF'
   "evidence": [
     {"date": "2026-10-28", "kind": "freehand", "repo": "orders-api", "delivery": "main@5d6e7f8", "rung": 0}
   ],
-  "subtechniques": []
+  "appearances": []
 }
 EOF
-cat > ledger/techniques/csharp-records.json <<'EOF'
+cat > ledger/csharp/csharp-records.json <<'EOF'
 {
   "name": "C# records",
   "tier": "T1",
@@ -358,7 +358,7 @@ cat > ledger/techniques/csharp-records.json <<'EOF'
   "claimed": "2026-10-01",
   "prerequisites": [],
   "evidence": [],
-  "subtechniques": []
+  "appearances": []
 }
 EOF
 git add -A

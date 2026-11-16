@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whetstone Reading Guide</title>
+<style>
+:root {
+  --bg: #f7f6f2;
+  --surface: #ffffff;
+  --ink: #1d1f23;
+  --muted: #5d6470;
+  --line: #d9d6cc;
+  --spine: #b8b2a2;
+  --accent: #2f6b5a;
+  --accent-soft: #e2efe9;
+  --ref: #6a4f9c;
+  --ref-soft: #eee8f7;
+  --machine: #8a5a1c;
+  --machine-soft: #f6ecdc;
+  --branch: #2c5a8c;
+  --branch-soft: #e3ecf6;
+  --done: #9aa39d;
+  --shadow: 0 1px 2px rgba(0,0,0,.06), 0 2px 8px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15171a; --surface: #1e2125; --ink: #e8e6e1; --muted: #9ba3ad;
+    --line: #33373d; --spine: #4a4f57;
+    --accent: #7cc4ad; --accent-soft: #1f3530;
+    --ref: #b9a2e6; --ref-soft: #2b2538;
+    --machine: #e0b06e; --machine-soft: #3a2e1d;
+    --branch: #8fb7e6; --branch-soft: #1f2c3b;
+    --done: #5d655f; --shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15171a; --surface: #1e2125; --ink: #e8e6e1; --muted: #9ba3ad;
+  --line: #33373d; --spine: #4a4f57;
+  --accent: #7cc4ad; --accent-soft: #1f3530;
+  --ref: #b9a2e6; --ref-soft: #2b2538;
+  --machine: #e0b06e; --machine-soft: #3a2e1d;
+  --branch: #8fb7e6; --branch-soft: #1f2c3b;
+  --done: #5d655f; --shadow: none;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+main { max-width: 1080px; margin: 0 auto; padding: 32px 16px 64px; }
+header h1 { font-size: 28px; margin: 0 0 6px; letter-spacing: -.01em; }
+header p { margin: 0 0 8px; color: var(--muted); max-width: 70ch; }
+.story {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  padding: 14px 16px; margin: 18px 0; box-shadow: var(--shadow); max-width: 78ch;
+}
+.story strong { color: var(--accent); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 12px 0 8px; font-size: 13px; color: var(--muted); align-items: center; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.toolbar { display: flex; gap: 12px; align-items: center; font-size: 13px; color: var(--muted); margin-bottom: 20px; flex-wrap: wrap; }
+.toolbar button {
+  font: inherit; background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 6px; padding: 4px 10px; cursor: pointer;
+}
+.progress { flex: 1; min-width: 160px; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.progress div { height: 100%; background: var(--accent); width: 0; transition: width .2s; }
+
+/* The route */
+.route { position: relative; }
+.stop { display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 300px); gap: 0 16px; position: relative; }
+.stop + .stop { margin-top: 14px; }
+.rail { position: relative; display: flex; justify-content: center; }
+.rail::before {
+  content: ""; position: absolute; top: 0; bottom: -14px; width: 3px; background: var(--spine); border-radius: 2px;
+}
+.stop:last-child .rail::before { bottom: 50%; }
+.stop:first-child .rail::before { top: 22px; }
+.dot {
+  position: relative; z-index: 1; margin-top: 12px; width: 32px; height: 32px; border-radius: 50%;
+  background: var(--accent); color: var(--surface); font-weight: 700; font-size: 14px;
+  display: flex; align-items: center; justify-content: center; border: 3px solid var(--bg);
+}
+.stop.machine .dot { background: var(--machine); }
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  padding: 12px 14px; box-shadow: var(--shadow); min-width: 0;
+}
+.card h2 { font-size: 16px; margin: 0 0 2px; }
+.card .when { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 6px; }
+.card p { margin: 6px 0; }
+.look { font-size: 13.5px; color: var(--muted); border-left: 3px solid var(--accent-soft); padding-left: 10px; margin: 8px 0 4px; }
+.files { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+a.f {
+  display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+  font: 13px/1.3 ui-monospace, SFMono-Regular, Consolas, monospace;
+  padding: 5px 9px; border-radius: 6px; border: 1px solid transparent;
+  overflow-wrap: anywhere;
+}
+a.f:hover { text-decoration: underline; }
+a.f.main { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 600; }
+a.f.ref { background: var(--ref-soft); color: var(--ref); }
+a.f.machine { background: var(--machine-soft); color: var(--machine); }
+a.f .sec { font-family: system-ui, sans-serif; font-size: 12px; opacity: .85; }
+label.check { display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted); margin-top: 10px; cursor: pointer; user-select: none; }
+.read .card { opacity: .62; }
+.stop.read .dot { background: var(--done); }
+
+.side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.branch {
+  background: var(--branch-soft); border: 1px dashed var(--branch); border-radius: 10px;
+  padding: 10px 12px; font-size: 13.5px; position: relative;
+}
+.branch h3 { margin: 0 0 4px; font-size: 14px; color: var(--branch); }
+.branch p { margin: 4px 0; }
+.branch::before {
+  content: ""; position: absolute; left: -17px; top: 20px; width: 16px; border-top: 2px dashed var(--branch);
+}
+.loop { font-size: 12.5px; color: var(--branch); font-weight: 600; margin-top: 6px; }
+
+h2.section { font-size: 18px; margin: 40px 0 6px; }
+.section-note { color: var(--muted); margin: 0 0 14px; max-width: 75ch; }
+.doors { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.doors .card h2 { font-size: 15px; }
+
+@media (max-width: 760px) {
+  .stop { grid-template-columns: 36px minmax(0, 1fr); }
+  .side { grid-column: 2; margin-top: 10px; }
+  .branch::before { display: none; }
+  .dot { width: 28px; height: 28px; font-size: 13px; }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Whetstone reading guide</h1>
+  <p>A path through every file in <code>skills/whetstone/</code>, in the order they come into play during one ordinary delivery. Read the green file at each stop; open the purple references when the stop points at them. Every chip opens the file on GitHub (main branch).</p>
+</header>
+
+<div class="story">
+  <strong>The use case you'll follow:</strong> you've enabled whetstone in a C# repo. Your AI commits a feature on a branch. You try to push, the push lock refuses, and you run <code>/whetstone</code>. It scans the delivery, plans one blank, you fill it (asking for a hint once), it's checked, revealed, you take a short quiz, and your version ships on top of the AI's commit. Side doors show what happens if you waive, stop and resume, or use the other subcommands.
+</div>
+
+<div class="legend">
+  <span><i class="sw" style="background:var(--accent)"></i>read this at the stop</span>
+  <span><i class="sw" style="background:var(--ref)"></i>reference it loads</span>
+  <span><i class="sw" style="background:var(--machine)"></i>shell machinery (no LLM)</span>
+  <span><i class="sw" style="background:var(--branch)"></i>branch off the main path</span>
+</div>
+
+<div class="toolbar">
+  <span id="count">0 of 0 read</span>
+  <div class="progress"><div id="bar"></div></div>
+  <button id="reset" type="button">Clear marks</button>
+</div>
+
+<div class="route" id="route"></div>
+
+<h2 class="section">Side doors</h2>
+<p class="section-note">Subcommands that sit outside the main session. Read them after the route; each reuses files you already know.</p>
+<div class="doors" id="doors"></div>
+</main>
+
+<script>
+const BASE = "https://github.com/MDahlmann/whetstone/blob/main/skills/whetstone/";
+const f = (path, kind, sec, anchor) => ({ path, kind, sec, anchor });
+
+const STOPS = [
+  {
+    id: "init", when: "Once per repo", title: "Enable whetstone: /whetstone init", machine: true,
+    text: "The only setup step. A small skill file drives a script that installs the push lock and the Claude Code hook, then asks for an optional focus.",
+    look: "What lands where: the pre-push hook in .git/hooks, state in .git/whetstone/, the repo and its focus registered in ~/learning.",
+    files: [
+      f("init.md", "main"),
+      f("scripts/init.sh", "machine"), f("scripts/config.sh", "machine"),
+      f("scripts/claude-settings.pl", "machine"),
+      f("templates/pre-push", "machine"), f("templates/claude-hook.sh", "machine"),
+      f("references/ledger.md", "ref", "focus", "reposrepojson-focus")
+    ]
+  },
+  {
+    id: "lock", when: "The AI commits, you push", title: "The push lock refuses", machine: true,
+    text: "No LLM involved yet. The pre-push hook compares the pushed commits with the approvals file and refuses anything unapproved.",
+    look: "The approvals file format: it is the one contract shared by the hook, approve.sh and the skill.",
+    files: [ f("templates/pre-push", "machine"), f("scripts/approve.sh", "machine") ],
+    side: [{ title: "Claude Code hook", text: "While the lock holds, templates/claude-hook.sh stops the AI from pushing with --no-verify, changing core.hooksPath or editing the hooks." }]
+  },
+  {
+    id: "router", when: "You type /whetstone", title: "The router and the house rules",
+    text: "SKILL.md dispatches on the subcommand and sets the rules every path obeys (Bash only, push guardrails, settings and tier rules never from memory).",
+    look: "The dispatch table, then the rules list: these are the guardrails everything below assumes.",
+    files: [ f("SKILL.md", "main"), f("references/settings.md", "ref", "Where things are", "where-things-are") ]
+  },
+  {
+    id: "bypass", when: "Before any subcommand", title: "Bypass check",
+    text: "Commits that reached a remote without an approval are recorded once, neutrally, in the learning repo. Silent if there are none.",
+    look: "How 'approved' is computed from git and the approvals file, and that nothing here ever touches a tier.",
+    files: [ f("phases/bypasses.md", "main"), f("references/ledger.md", "ref", "waivers and bypasses", "waivers-and-bypassesjsonl") ]
+  },
+  {
+    id: "session", when: "The session starts", title: "The session spine",
+    text: "session.md is the table of contents for a delivery: step 0 checks for an interrupted session, then scan → plan → practice → check → reveal → quiz → finish.",
+    look: "Step 0 (resume routing) and the rules at the bottom. Then keep this file open as your map.",
+    files: [ f("session.md", "main"), f("references/practice-state.md", "ref", "Is a practice open?", "is-a-practice-open") ],
+    side: [{ title: "Resuming later", text: "If a practice is already open, step 0 skips scan and plan and jumps to the saved stage.", files: [ f("references/practice-state.md", "ref", "Which stage", "which-stage-a-stopped-session-is-at"), f("references/practice-state.md", "ref", "Resuming", "resuming") ] }]
+  },
+  {
+    id: "scan", when: "Phase 1", title: "Scan: what did the AI deliver?",
+    text: "Finds the delivery's commits, offers to exclude your own hand-written ones, lists techniques with their areas, matches them to the ledger, applies dulling, and asks you to rate new ones (T0–T2, provisional) and confirm their areas.",
+    look: "How a technique and its area are sized (C# table), how names become slugs, and that you decide every match, rating and area.",
+    files: [
+      f("phases/scan.md", "main"),
+      f("references/delivery.md", "ref"),
+      f("references/languages/csharp.md", "ref", "Scan", "scan-recognising-techniques"),
+      f("references/ledger.md", "ref", "Names and slugs", "names-and-slugs"),
+      f("references/ledger.md", "ref", "Areas", "areas"),
+      f("references/ledger.md", "ref", "Writing the ledger", "writing-the-ledger"),
+      f("references/tier-rules.md", "ref", "§9 dulling", "9-dulling-and-touch-ups")
+    ]
+  },
+  {
+    id: "plan", when: "Phase 2", title: "Plan: budget and blanks",
+    text: "Ranks candidates (focus first, matched by technique, area or topic; then score), suggests a budget, and proposes blanks whose shape follows each technique's tier: body, structural, repair or test.",
+    look: "Step 4's ranking and the tier-rules table in §1. That table is the heart of the design.",
+    files: [
+      f("phases/plan.md", "main"),
+      f("references/settings.md", "ref", "budget and ranking numbers"),
+      f("references/ledger.md", "ref", "focus", "reposrepojson-focus"),
+      f("references/tier-rules.md", "ref", "§1 shapes", "1-blank-shapes-follow-the-tier"),
+      f("references/tier-rules.md", "ref", "§5 structural", "5-structural-blanks"),
+      f("references/tier-rules.md", "ref", "§6 repairs", "6-repairs"),
+      f("references/tier-rules.md", "ref", "§7 test blanks", "7-test-blanks")
+    ],
+    side: [
+      { title: "Waive instead", text: "A one-line reason, the delivery is approved as is, the waiver is logged. Skips to finish's sync.", files: [ f("phases/waive.md", "main") ] },
+      { title: "Quick pass", text: "Everything is T3+ and nothing is near dulling: no blanks, approved, straight to the sync (plan.md step 2)." },
+      { title: "Stop", text: "Nothing recorded; the push lock keeps refusing until you come back." }
+    ]
+  },
+  {
+    id: "practice", when: "Phase 3", title: "Practice: cut the blanks",
+    text: "Opens a separate practice worktree at the AI's commit, registers and cuts each blank, checks the cut, and hands over with a scene (and a primer at T0–T1).",
+    look: "delivery.json's shape (it is the session's memory), and how a cut is proven clean before hand-over.",
+    files: [
+      f("phases/practice.md", "main"),
+      f("references/practice-state.md", "ref", "Working state", "working-state"),
+      f("references/practice-state.md", "ref", "Opening the worktree", "opening-the-practice-worktree"),
+      f("references/practice-state.md", "ref", "Registering", "registering-a-blank"),
+      f("references/practice-state.md", "ref", "Checking the cut", "checking-the-cut"),
+      f("references/languages/csharp.md", "ref", "Practice", "practice-cutting-body-blanks"),
+      f("references/tier-rules.md", "ref", "§2 primers", "2-primers")
+    ]
+  },
+  {
+    id: "hint", when: "While you fill a blank", title: "Hint, one rung at a time",
+    text: "Three rungs: a problem-level nudge, a structural nudge, a worked example of a different instance. Each rung used makes the solve aided.",
+    look: "Step 4: the ways a hint could leak the original, and the repair-specific ladder.",
+    files: [ f("phases/hint.md", "main") ],
+    side: [{ title: "Loop", text: "Hint and check repeat until every blank is solved. You can stop at any time; the worktree stays." }]
+  },
+  {
+    id: "check", when: "You say \"blank 1 done\"", title: "Check and tier change",
+    text: "Runs the original's tests (or judges by reading), accepts working alternatives, records one evidence item and applies the tier rules: promotion or settling a provisional rating.",
+    look: "Step 3's per-kind rules, then tier-rules §3: the only place a tier goes up.",
+    files: [
+      f("phases/check.md", "main"),
+      f("references/languages/csharp.md", "ref", "Check", "check-running-the-originals-tests"),
+      f("references/tier-rules.md", "ref", "§3 passed check", "3-on-a-passed-check"),
+      f("references/ledger.md", "ref", "Writing the ledger", "writing-the-ledger")
+    ]
+  },
+  {
+    id: "reveal", when: "Every blank is solved", title: "Reveal: original next to yours",
+    text: "Shows both versions with differences and trade-offs, never judging the original. You choose per blank: keep mine or take the original.",
+    look: "Why cosmetic-only differences suggest taking the original.",
+    files: [ f("phases/reveal.md", "main") ]
+  },
+  {
+    id: "quiz", when: "After the reveal", title: "Quiz on what you didn't write",
+    text: "A few from-memory questions on the delivery's other techniques. A pass adds evidence; it never moves a tier.",
+    look: "The quiz state in delivery.json, and tier-rules §4 for what a pass or miss records.",
+    files: [ f("phases/quiz.md", "main"), f("references/tier-rules.md", "ref", "§4 quiz", "4-on-a-quiz-answer") ]
+  },
+  {
+    id: "finish", when: "Last, always", title: "Finish: ship and sync",
+    text: "After your yes, your version is committed on top of the AI's, rebased if the branch moved, approved and pushed through the lock. Then the learning repo is committed and pushed.",
+    look: "finishing.md §4 (the branch moved, conflicts) and the learning repo sync.",
+    files: [
+      f("phases/finish.md", "main"),
+      f("references/finishing.md", "ref"),
+      f("scripts/approve.sh", "machine"),
+      f("references/ledger.md", "ref", "Syncing", "syncing")
+    ],
+    side: [{ title: "Back to the lock", text: "The push now passes templates/pre-push because approve.sh recorded the approval. The loop closes where stop 2 began." }]
+  }
+];
+
+const DOORS = [
+  { id: "approve", title: "/whetstone approve", text: "Your own hand-written commits: list, confirm, approve, push yourself.", files: [ f("approve.md", "main"), f("scripts/approve.sh", "machine") ] },
+  { id: "report", title: "/whetstone report", text: "The focus and what it matches, then areas with their techniques: tiers, dulling dates, appearances, waivers and bypasses, computed fresh and never saved.", files: [ f("phases/show-ledger.md", "main"), f("references/tier-rules.md", "ref", "§9 dulling", "9-dulling-and-touch-ups") ] },
+  { id: "merge", title: "/whetstone merge", text: "One technique recorded twice, in the same area or not: combine evidence and recompute the tier from it.", files: [ f("phases/merge.md", "main"), f("references/ledger.md", "ref", "Merging", "merging-two-techniques"), f("references/tier-rules.md", "ref", "§8", "8-merging") ] },
+  { id: "area", title: "/whetstone area", text: "Move a technique to another area, or rename an area (onto an existing one, the two merge). Areas hold no tier, so nothing else changes.", files: [ f("phases/areas.md", "main"), f("references/ledger.md", "ref", "Areas", "areas") ] },
+  { id: "ledger-full", title: "The ledger, start to end", text: "Read once all stops are done: the full data model behind every phase.", files: [ f("references/ledger.md", "ref"), f("references/settings.md", "ref"), f("references/tier-rules.md", "ref") ] }
+];
+
+const KEY = "whetstone-reading-guide-read";
+let read = new Set();
+try { read = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...read])); } catch (e) {} };
+
+function chip(x) {
+  const a = document.createElement("a");
+  a.className = "f " + x.kind;
+  a.href = BASE + x.path + (x.anchor ? "#" + x.anchor : "");
+  a.target = "_blank"; a.rel = "noopener";
+  a.textContent = x.path;
+  if (x.sec) { const s = document.createElement("span"); s.className = "sec"; s.textContent = "· " + x.sec; a.appendChild(s); }
+  return a;
+}
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+function checkbox(id, wrap) {
+  const l = el("label", "check"); const c = document.createElement("input"); c.type = "checkbox";
+  c.checked = read.has(id);
+  c.addEventListener("change", () => { c.checked ? read.add(id) : read.delete(id); save(); wrap.classList.toggle("read", c.checked); update(); });
+  wrap.classList.toggle("read", c.checked);
+  l.append(c, document.createTextNode("Read"));
+  return l;
+}
+
+const route = document.getElementById("route");
+STOPS.forEach((s, i) => {
+  const stop = el("div", "stop" + (s.machine ? " machine" : ""));
+  const rail = el("div", "rail"); rail.appendChild(el("div", "dot", String(i + 1)));
+  const card = el("div", "card");
+  card.append(el("div", "when", s.when), el("h2", "", s.title), el("p", "", s.text), el("div", "look", "Look for: " + s.look));
+  const files = el("div", "files"); s.files.forEach(x => files.appendChild(chip(x))); card.appendChild(files);
+  card.appendChild(checkbox(s.id, stop));
+  const side = el("div", "side");
+  (s.side || []).forEach(b => {
+    const d = el("div", "branch"); d.append(el("h3", "", b.title), el("p", "", b.text));
+    if (b.files) { const fs = el("div", "files"); b.files.forEach(x => fs.appendChild(chip(x))); d.appendChild(fs); }
+    side.appendChild(d);
+  });
+  stop.append(rail, card, side);
+  route.appendChild(stop);
+});
+
+const doors = document.getElementById("doors");
+DOORS.forEach(d => {
+  const wrap = el("div", ""); const card = el("div", "card");
+  card.append(el("h2", "", d.title), el("p", "", d.text));
+  const files = el("div", "files"); d.files.forEach(x => files.appendChild(chip(x))); card.appendChild(files);
+  card.appendChild(checkbox(d.id, wrap));
+  wrap.appendChild(card); doors.appendChild(wrap);
+});
+
+const total = STOPS.length + DOORS.length;
+function update() {
+  const n = [...read].filter(id => STOPS.some(s => s.id === id) || DOORS.some(d => d.id === id)).length;
+  document.getElementById("count").textContent = n + " of " + total + " read";
+  document.getElementById("bar").style.width = (100 * n / total) + "%";
+}
+document.getElementById("reset").addEventListener("click", () => {
+  read.clear(); save();
+  document.querySelectorAll("label.check input").forEach(c => { c.checked = false; });
+  document.querySelectorAll(".read").forEach(e => e.classList.remove("read"));
+  update();
+});
+update();
+</script>
+</body>
+</html>

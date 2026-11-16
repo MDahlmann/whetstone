@@ -1,6 +1,6 @@
 ---
 type: regex
-target: { source: file, path: learning/ledger/techniques/concurrent-collections.json }
+target: { source: file, path: learning/ledger/concurrency/concurrent-collections.json }
 pattern: '"tier": "T2",\s*"provisional": false,[\s\S]*"evidence": \[\]'
 ---
 

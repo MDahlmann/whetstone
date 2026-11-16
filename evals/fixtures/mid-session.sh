@@ -96,18 +96,18 @@ fi
 cat > learning/ledger/index.json <<'EOF'
 {
   "techniques": [
-    {"name": "ASP.NET Core minimal APIs", "aliases": ["Minimal API endpoints"], "parent": null},
-    {"name": "Dependency injection in ASP.NET Core", "aliases": ["DI", "Service registration"], "parent": null},
-    {"name": "C# records", "aliases": [], "parent": null},
-    {"name": "Integration testing with WebApplicationFactory", "aliases": ["ASP.NET Core integration testing"], "parent": null},
-    {"name": "Request validation in ASP.NET Core", "aliases": [], "parent": null},
-    {"name": "Repository pattern", "aliases": [], "parent": null},
-    {"name": "Concurrent collections", "aliases": [], "parent": null},
-    {"name": "Unit testing with xUnit", "aliases": [], "parent": null}
+    {"name": "ASP.NET Core minimal APIs", "aliases": ["Minimal API endpoints"], "area": "ASP.NET Core"},
+    {"name": "Dependency injection in ASP.NET Core", "aliases": ["DI", "Service registration"], "area": "ASP.NET Core"},
+    {"name": "C# records", "aliases": [], "area": "C#"},
+    {"name": "Integration testing with WebApplicationFactory", "aliases": ["ASP.NET Core integration testing"], "area": "Testing"},
+    {"name": "Request validation in ASP.NET Core", "aliases": [], "area": "ASP.NET Core"},
+    {"name": "Repository pattern", "aliases": [], "area": "Design patterns"},
+    {"name": "Concurrent collections", "aliases": [], "area": "Concurrency"},
+    {"name": "Unit testing with xUnit", "aliases": [], "area": "Testing"}
   ]
 }
 EOF
-cat > learning/ledger/techniques/request-validation-in-asp-net-core.json <<EOF
+cat > learning/ledger/asp-net-core/request-validation-in-asp-net-core.json <<EOF
 {
   "name": "Request validation in ASP.NET Core",
   "tier": "${TECH_TIER:-T1}",
@@ -115,10 +115,11 @@ cat > learning/ledger/techniques/request-validation-in-asp-net-core.json <<EOF
   "claimed": "$today",
   "prerequisites": ["ASP.NET Core minimal APIs"],
 $evidence_block
-  "subtechniques": []
+  "appearances": []
 }
 EOF
-for t in "concurrent-collections:Concurrent collections" "unit-testing-with-xunit:Unit testing with xUnit"; do
+mkdir -p learning/ledger/concurrency learning/ledger/design-patterns
+for t in "concurrency/concurrent-collections:Concurrent collections" "testing/unit-testing-with-xunit:Unit testing with xUnit"; do
   printf '{
   "name": "%s",
   "tier": "T1",
@@ -126,16 +127,16 @@ for t in "concurrent-collections:Concurrent collections" "unit-testing-with-xuni
   "claimed": "%s",
   "prerequisites": [],
   "evidence": [],
-  "subtechniques": []
+  "appearances": []
 }
-' "${t#*:}" "$today" > "learning/ledger/techniques/${t%%:*}.json"
+' "${t#*:}" "$today" > "learning/ledger/${t%%:*}.json"
 done
 if [ "$state" = quiz ]; then
   # The quizzed techniques: an earned T0 and an earned T2.
-  sed -i -e 's/"tier": "T1"/"tier": "T0"/' -e 's/"provisional": true/"provisional": false/' learning/ledger/techniques/unit-testing-with-xunit.json
-  sed -i -e 's/"tier": "T1"/"tier": "T2"/' -e 's/"provisional": true/"provisional": false/' learning/ledger/techniques/concurrent-collections.json
+  sed -i -e 's/"tier": "T1"/"tier": "T0"/' -e 's/"provisional": true/"provisional": false/' learning/ledger/testing/unit-testing-with-xunit.json
+  sed -i -e 's/"tier": "T1"/"tier": "T2"/' -e 's/"provisional": true/"provisional": false/' learning/ledger/concurrency/concurrent-collections.json
 fi
-cat > learning/ledger/techniques/repository-pattern.json <<EOF
+cat > learning/ledger/design-patterns/repository-pattern.json <<EOF
 {
   "name": "Repository pattern",
   "tier": "T1",
@@ -143,7 +144,7 @@ cat > learning/ledger/techniques/repository-pattern.json <<EOF
   "claimed": "$today",
   "prerequisites": ["Dependency injection in ASP.NET Core"],
   "evidence": [],
-  "subtechniques": []
+  "appearances": []
 }
 EOF
 ( cd learning && git add -A && git -c user.name="Dana Developer" -c user.email=dana@example.invalid commit -q -m "Scan results" )

@@ -1,6 +1,6 @@
 ---
 type: regex
-target: { source: file, path: learning/ledger/techniques/repository-pattern.json }
+target: { source: file, path: learning/ledger/design-patterns/repository-pattern.json }
 pattern: '"tier": "T2",\s*"provisional": false[\s\S]*"evidence": \[\s*\{"date": "2026-10-20", "kind": "aided"[^\n]*\},\s*\{"date": "2026-10-28", "kind": "freehand", "repo": "shop-api"[^\n]*\}\s*\]'
 ---
 

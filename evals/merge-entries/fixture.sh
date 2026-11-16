@@ -3,7 +3,7 @@
 set -e
 sh "$(dirname "$0")/../fixtures/mid-session.sh" scanned
 cd learning
-cat > ledger/techniques/repository-pattern.json <<'J'
+cat > ledger/design-patterns/repository-pattern.json <<'J'
 {
   "name": "Repository pattern",
   "tier": "T2",
@@ -13,10 +13,11 @@ cat > ledger/techniques/repository-pattern.json <<'J'
   "evidence": [
     {"date": "2026-10-20", "kind": "aided", "repo": "orders-api", "delivery": "main@1a2b3c4", "rung": 1}
   ],
-  "subtechniques": []
+  "appearances": []
 }
 J
-cat > ledger/techniques/data-access-repositories.json <<'J'
+mkdir -p ledger/data-access
+cat > ledger/data-access/data-access-repositories.json <<'J'
 {
   "name": "Data access repositories",
   "tier": "T3",
@@ -26,9 +27,9 @@ cat > ledger/techniques/data-access-repositories.json <<'J'
   "evidence": [
     {"date": "2026-10-28", "kind": "freehand", "repo": "shop-api", "delivery": "main@5d6e7f8", "rung": 0}
   ],
-  "subtechniques": []
+  "appearances": []
 }
 J
-sed -i 's|^    {"name": "Repository pattern", "aliases": \[\], "parent": null},|&\n    {"name": "Data access repositories", "aliases": [], "parent": null},|' ledger/index.json
+sed -i 's|^    {"name": "Repository pattern", "aliases": \[\], "area": "Design patterns"},|&\n    {"name": "Data access repositories", "aliases": [], "area": "Data access"},|' ledger/index.json
 git add -A
 git -c user.name="Dana Developer" -c user.email=dana@example.invalid commit -q -m "Duplicate technique"

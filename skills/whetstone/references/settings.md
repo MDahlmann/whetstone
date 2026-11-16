@@ -47,7 +47,7 @@ A plan has at most one blank per technique, and its blanks' estimated minutes ad
 | provisional T2 dulls to provisional T1 after | 14 days from the claim, whatever its evidence |
 | touch-ups are offered in | the last third of the dulling window |
 | appearances count for | 90 days from their date (`ledger.md`) |
-| focus | at most 3 techniques per repo (stored in the learning repo, `ledger.md`) |
+| focus | at most 3 entries per repo: techniques, areas or topics (stored in the learning repo, `ledger.md`) |
 | self-rating | T0 to T2 at most, always provisional |
 | hint ladder | 3 rungs |
 
@@ -58,14 +58,14 @@ A plan has at most one blank per technique, and its blanks' estimated minutes ad
 | T0 blank: core tests | 2 to 3, plus one small core piece |
 | T1 blank: stub hints | 1 |
 | test blank: tests cut (`tier-rules.md` section 7) | 2 to 4 test members for one piece of code |
-| primer length | 3 to 5 sentences, for a technique and a sub-technique alike |
+| primer length | 3 to 5 sentences |
 | provisional settlement by the first blank | freehand: T3; confirm range (hint rungs 1 to 2): confirmed T2; hint rung 3: corrected T1 |
 
 ## Dulling and touch-ups (rules: `tier-rules.md` section 9)
 
 | setting | value |
 |---|---|
-| dulling clock starts at | the latest date among the entry's solve items (evidence of kind `freehand`, `aided` or `repair`; never `quiz`), its `dulled` date and its `claimed` date |
+| dulling clock starts at | the latest date among the technique's solve items (evidence of kind `freehand`, `aided` or `repair`; never `quiz`), its `dulled` date and its `claimed` date |
 | touch-up size | a body blank of at most about 10 lines; a test touch-up cuts 1 test member |
 
 ## Repairs and T4 (rules: `tier-rules.md` section 3 (3b) and section 6)

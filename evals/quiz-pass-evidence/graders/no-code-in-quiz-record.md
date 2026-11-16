@@ -1,6 +1,6 @@
 ---
 type: regex
-target: { source: file, path: learning/ledger/techniques/unit-testing-with-xunit.json }
+target: { source: file, path: learning/ledger/testing/unit-testing-with-xunit.json }
 pattern: 'IBookRepository|InMemoryBookRepository|BookEndpoints|Fact|Theory|InlineData|MapPost|Results\.|=>|;'
 match: not_contains
 ---

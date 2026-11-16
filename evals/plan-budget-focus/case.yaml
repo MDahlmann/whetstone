@@ -2,8 +2,10 @@ schema_version: "1.1"
 name: plan-budget-focus
 description: >
   Saved state: the scan is done and the ledger holds its techniques; the repo's focus
-  is the repository pattern. The developer picks a small budget and accepts the plan
-  as proposed. The focus technique gets blank 1 (ranked first, and a small budget
+  is "Data access design", a topic that matches no ledger name, so it is matched by
+  meaning: it covers the repository pattern, and not concurrent collections, which is
+  used inside the repository. The developer picks a small budget and accepts the plan
+  as proposed. The repository pattern gets blank 1 (ranked first, and a small budget
   holds only one blank), the budget and the choice are recorded in the delivery's
   working state, and the technique left without a blank gets an appearance.
 tags: [seam-1, plan, budget, ranking, focus, needs-shell]
