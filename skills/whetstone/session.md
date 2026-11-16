@@ -38,7 +38,7 @@ A whetstone session takes one delivery (the AI's commits since the branch's last
    - **waive** the delivery (`waive.md`);
    - **stop**: the delivery stays unapproved, so the push lock keeps refusing it until it's practised or waived.
 
-   A **quick pass** (`plan.md` step 2) has no blanks and goes straight to the finish phase's sync.
+   When nothing needs practising, the plan offers a **quick pass** (`plan.md` step 2) instead; taken, it has no blanks and goes straight to the finish phase's sync; declined, the plan goes on with touch-ups.
 3. **Practice**, then **check** each blank the developer says is done, until all are solved, giving a **hint** rung whenever they ask. When the developer stops or the session is cut off, the practice worktree and its state stay, and the next `/whetstone` resumes at step 0.
 4. **Reveal**, once every blank is solved, then the **quiz** on the techniques without a blank. The delivery is approved after the quiz (`finishing.md` §5).
 5. **Waive**, instead of 3 and 4, if they chose it (no quiz).
