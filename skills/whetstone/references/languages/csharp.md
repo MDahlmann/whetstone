@@ -61,7 +61,7 @@ Where the learning is in the shape of the code (`tier-rules.md` section 5). In C
 - The build must fail afterwards with CS0246, CS0103, CS0234 or similar missing-name errors, and nowhere else.
 - When the developer fills the blank they may add new files (a new type, a new file): that is fine and is committed with their version. Never write an adapter, an extra interface or a using alias for them.
 
-**Build** the practice worktree after cutting, from its root: `dotnet build <solution or project>`, naming the solution file if there is one (`*.sln`/`*.slnx`), else each project that holds a blank (`dotnet` refuses to guess when the folder has no project file of its own). Warnings are fine (for example CS1998 for an `async` method with no `await` yet); errors mean the cut is wrong. Build output (`bin/`, `obj/`) is untracked and never committed.
+**Build** the practice worktree after cutting, from its root: `dotnet build <solution or project>`, naming the solution file if there is one (`*.sln`/`*.slnx`), else each project that holds a blank (`dotnet` refuses to guess when the folder has no project file of its own). Warnings are fine (for example CS1998 for an `async` method with no `await` yet). With only body, test and repair blanks, any error means the cut is wrong. With a structural blank in, the build must fail, and only with the missing-name errors above (`practice-state.md` "Checking the cut"). Build output (`bin/`, `obj/`) is untracked and never committed.
 
 ## Check: running the original's tests
 

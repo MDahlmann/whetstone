@@ -5,6 +5,7 @@ Decides whether a blank the developer says is done is solved. Whetstone teaches;
 1. **Read their code** for blank `<n>` in the practice worktree (`delivery.json` has its file; the marker is gone because filling a blank replaces it). Read the original's version for yourself with `git show <original>:<file>`.
 
 2. **Run the original's tests** in the practice worktree, as the language reference says. The original's tests are the only tests. Tests that fail only because another blank is still open (its placeholder throws) don't count against this blank.
+   - **Another structural blank is still open:** the build fails until it is filled, so nothing can be checked yet. Tell the developer the check waits until that blank (by number) is filled, record nothing, and go back to waiting. Don't judge by reading instead.
    - **For a repair**, report which test still fails and what it observed, and leave out where the bug is.
    - **No runnable tests** cover this blank (there are none, or they can't run here: the SDK is missing, restoring packages fails, they need a database or other service): say so plainly, judge by reading their code alongside the original, and tell the developer the check was made by reading. Evidence from reading counts the same.
    - **A test blank** (`tier-rules.md` section 7) is judged by the developer's own tests, not the original's: run them against the code in the practice worktree, which is the original, and read the original's tests (`git show <original>:<file>`) to list the behaviours they pin.
