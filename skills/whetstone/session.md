@@ -32,7 +32,7 @@ A whetstone session takes one delivery (the AI's commits since the branch's last
       - `quiz`: the message is the answer to the saved `question` (`quiz.md` step 3); with none, ask the saved question again;
       - `finish`: a message that gives a commit message and says yes to the push is the confirmation `finish.md` step 1.2 asks for (use their wording, check it as `finishing.md` §1 says); otherwise propose the message and ask;
       - `conflict`: the message says how they resolved it or what to keep (`finishing.md` §4);
-      - no message: say where it stopped and hand over, as above.
+      - no message: say where it stopped and point to the practice notes, as above.
 1. **Scan.** Always first, unless step 0 resumed. It also settles which commits are the developer's own work and stay out of the session.
 2. **Plan.** The developer chooses a budget and accepts or picks the proposed blanks, or instead:
    - **waive** the delivery (`waive.md`);

@@ -3,7 +3,7 @@
 Opens the practice worktree, cuts the accepted blanks into it, and hands them to the developer with their scenes. Read `${CLAUDE_SKILL_DIR}/references/tier-rules.md` and `${CLAUDE_SKILL_DIR}/references/practice-state.md` first, and the language reference's "Practice" section (for C#, `${CLAUDE_SKILL_DIR}/references/languages/csharp.md`) before step 3.
 
 1. **Open the practice worktree** as `practice-state.md` says ("Opening the practice worktree"): a separate worktree next to the repo, **never under the learning repo**, at a detached HEAD on the original. The main folder stays as it is, so the developer's AI can carry on there; work only inside the practice worktree from now on.
-   - If a practice is already open, the session is resuming: follow `practice-state.md` "Resuming", register only blanks of the plan that aren't in `delivery.json` yet, then go to step 5 and hand over only the blanks still `open`.
+   - If a practice is already open, the session is resuming: follow `practice-state.md` "Resuming", register and cut only blanks of the plan that aren't in `delivery.json` yet, add a section for each to the practice notes, then go to step 5 with the short message only, naming the blanks still `open`.
    - If the path is in the way, or would be inside the learning repo, relay it and end the session (go to `finish.md` only to sync).
 
 2. **Register each blank**, in the plan's order, as `practice-state.md` says ("Registering a blank"): the next number, status `open`, its `kind` (and `parts`; a repair's `bug` is set when it is planted, step 3), its scene in the blank's `scene` field. The marker for blank n is `<WORD> <n>`, so the developer can say "blank 2". Say the number and marker.
@@ -27,17 +27,24 @@ Opens the practice worktree, cuts the accepted blanks into it, and hands them to
 
 4. **Check the cut** as `practice-state.md` says ("Checking the cut"), including the build the language reference describes; fix and check again until it passes.
 
-5. **Hand the blanks over** in one message:
+5. **Hand the blanks over**: the full hand-over goes into the practice notes, and the chat gets a short message pointing to them.
+
+   **The practice notes** (`practice-state.md` "Practice notes", at `<worktree>.md`), written now with the Write tool, hold:
    - the **primer** for each blank whose technique is at T0 or T1, as `tier-rules.md` section 2 says (a primer shows no implementation; at T2 and above the primer is hint rung 1);
-   - the practice worktree's path, to open in their editor; they may build and run the tests there as often as they like. At T2 and above (touch-ups included) the tests are sealed: they run them but don't open the test files, and the check reports names and pass or fail only;
    - each blank's number, file and member, and its scene, plus by kind:
      - repair: that one bug is planted somewhere in that member, that the original's tests are visible and one or more fail until it is fixed, and that they fix it so the original's tests pass again (the bug itself stays unnamed);
      - test blank: the code it covers, and that they write the tests for it, which must pass and cover its behaviours;
      - structural blank: its files, and that the **build fails until it is filled**, so the developer fills it before running anything (its tests are sealed when it was widened);
-   - the deal: the original is one `git show` away, and in the main folder, but they agree not to look until their blanks are solved; it is revealed afterwards;
-   - how to go on: say "blank 1 done" when a blank is done, ask for a hint on a blank by its number ("hint for blank 1"; any hint makes that blank's evidence aided), or stop for now (the worktree stays for next time).
+     - sealed tests (T2 and above, touch-ups included): they run them but don't open the test files, and the check reports names and pass or fail only;
+   - how to go on, as in the message below.
 
-   Stop and wait.
+   **The message**, short:
+   - the practice worktree's path, to open in their editor (they may build and run the tests there as often as they like), and the notes' path, where the primers, scenes and hints are;
+   - one line per blank: number, file and member, kind, and for a structural blank that the build fails until it is filled; for a blank with sealed tests, not to open the test files;
+   - the deal: the original is one `git show` away, and in the main folder, but they agree not to look until their blanks are solved; it is revealed afterwards;
+   - how to go on: say "blank 1 done" when a blank is done, ask for a hint on a blank by its number ("hint for blank 1"; any hint makes that blank's evidence aided, and each hint is also added to the notes), or stop for now (the worktree and the notes stay for next time).
+
+   When the developer asks for a blank's details again, point to its section in the notes instead of repeating them. Stop and wait.
    - A blank is done: go to the check (`${CLAUDE_SKILL_DIR}/phases/check.md`).
    - A hint is asked: go to `${CLAUDE_SKILL_DIR}/phases/hint.md`.
    - A question about a blank: restate or clarify its scene; the technique and how the original does it come only as a rung of the hint ladder.

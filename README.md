@@ -52,7 +52,7 @@ A session walks through these phases:
 
    You accept or pick blanks, waive the delivery with a one-line reason, or stop.
 
-3. **Practice.** whetstone creates a practice worktree next to the repo (`<repo>-practice-<branch>`, detached at the branch tip), marks each blank `// <WORD> <n>` and gives it a *scene*: where it fits and what it must achieve. Your AI can keep working in the main folder meanwhile. Hints come one rung at a time and never reveal the original.
+3. **Practice.** whetstone creates a practice worktree next to the repo (`<repo>-practice-<branch>`, detached at the branch tip), marks each blank `// <WORD> <n>` and gives it a *scene*: where it fits and what it must achieve. Your AI can keep working in the main folder meanwhile. The chat gets a short overview; the full hand-over (primers, scenes) is in the *practice notes*, a Markdown file beside the worktree (`<repo>-practice-<branch>.md`). Hints come one rung at a time, never reveal the original, and are added to the notes too.
 
 4. **Check.** Each finished blank is checked against the original's tests, or by reading when none can run (and the session says so). A different approach that works is accepted; whetstone never writes tests. A solved blank becomes evidence, and the tier rules apply:
    - promotion: a passed blank check takes T0 to T1, a solved T1 blank to T2, a freehand solve to T3;
@@ -62,9 +62,9 @@ A session walks through these phases:
 
 5. **Reveal.** The original next to yours, with the differences and trade-offs. Per blank, you keep yours or take the original.
 
-6. **Finish.** After you confirm a neutral commit message, your version is committed on top of the AI's, the branch is approved and pushed, and the practice worktree is removed. If the branch moved while you practised (say, an AI review fix), your commit is rebased first and whetstone walks you through any conflicts; where the new commits changed code inside a blank, the new version is the original that counts. Finally `~/learning` is committed and pushed.
+6. **Finish.** After you confirm a neutral commit message, your version is committed on top of the AI's, the branch is approved and pushed, and the practice worktree and its notes are removed. If the branch moved while you practised (say, an AI review fix), your commit is rebased first and whetstone walks you through any conflicts; where the new commits changed code inside a blank, the new version is the original that counts. Finally `~/learning` is committed and pushed.
 
-**Interrupted sessions** pick up where they stopped the next time you run `/whetstone`, with the same blank numbers and recorded hints; the practice worktree stays until then. This working state (blanks, scenes, progress, exclusions) lives in `.git/whetstone/deliveries/` and is never committed or synced.
+**Interrupted sessions** pick up where they stopped the next time you run `/whetstone`, with the same blank numbers and recorded hints; the practice worktree and its notes stay until then. This working state (blanks, scenes, progress, exclusions) lives in `.git/whetstone/deliveries/` and is never committed or synced.
 
 ## Locks and bypasses
 

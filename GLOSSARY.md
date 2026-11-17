@@ -104,6 +104,10 @@ _Avoid_: Hole marker, TODO, tag
 A separate, temporary copy of a delivery's branch where whetstone cuts out the blanks and the developer fills them. It is removed once the developer's version has been committed.
 _Avoid_: Sandbox, exercise folder
 
+**Practice notes**:
+A Markdown file beside the practice worktree holding the full hand-over (primers, scenes, what each blank needs) and every hint given, so the developer can look back without asking again. It is never in a repo and is removed with the worktree.
+_Avoid_: Handout, practice sheet
+
 **Approval**:
 Whetstone's record that a branch's commits up to a given point may be pushed. It is given when a delivery is finalized, when the developer confirms the commits are their own work, or through a waiver.
 _Avoid_: Green light, sign-off

@@ -20,4 +20,6 @@ Gives the developer one rung of the hint ladder on a blank, when they ask for it
 
    If a rung can't be given without giving the original away, give less, and say that the reveal will show it once the blank is solved.
 
-5. **Back to waiting** (practice step 5). The rung counts once given: the blank's evidence will be aided, at the highest rung used, however it's solved. Tell them that once, the first time they ask for a hint on a blank.
+5. **Add it to the practice notes** (`practice-state.md` "Practice notes"): append the rung, as given, to the blank's **Hints** list with the Edit tool, headed `Rung <r>`. If the notes are missing, write them again first, as that section says.
+
+6. **Back to waiting** (practice step 5). The rung counts once given: the blank's evidence will be aided, at the highest rung used, however it's solved. Tell them that once, the first time they ask for a hint on a blank.
