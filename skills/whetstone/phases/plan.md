@@ -42,6 +42,7 @@ Chooses the budget, ranks the candidates, proposes the blanks and gets the devel
 
 6. **Show the plan** in one message:
    - the suggested budget with its minutes, and that the developer chooses: small, medium or large;
+   - one line for each other size, with its minutes and the blanks it would hold, built by the step 5 rule at that size and named by the blanks shown below, and any blank not shown by its technique (`small (15 min): blanks 1-2`; `large (45 min): all of them`), so a different size needs no new proposal;
    - for each blank, in rank order: its technique and tier, why it ranks (focus, naming the entry it matched, as in `focus (Microservices)`; appearances; structural), its kind (body, structural, repair or test), its estimated minutes against the budget, and its location only (never what the body does or how):
      - the file and the member's name;
      - a test blank: the test file and the code it covers;
@@ -52,7 +53,7 @@ Chooses the budget, ranks the candidates, proposes the blanks and gets the devel
    - that T3 and above techniques can be picked, shaped as touch-ups (or for a repair).
 
    Then ask the developer to:
-   - **choose the budget** (the suggestion, or another size; a new size means re-proposing the blanks for it);
+   - **choose the budget** (the suggestion, or another size, which takes the blanks its line showed and can be accepted in the same answer);
    - **accept** the plan;
    - **pick** blanks themselves: drop any, or choose any technique from the scan, T3 and above included, or a different place, as long as the picks' estimated minutes add up to at most the budget (the kind is chosen again by `tier-rules.md` section 5). Over the budget: say by how much and ask them to drop one or choose a larger budget, since the picks must fit the budget;
    - **waive** the delivery instead, with a one-line reason; in a declined quick pass, **take the quick pass** after all in its place (step 2), never a waiver;
@@ -60,6 +61,6 @@ Chooses the budget, ranks the candidates, proposes the blanks and gets the devel
 
    Stop and wait for their answer; cutting starts only after they accept.
 
-7. **Act on the answer and record it.** Accept or pick: write `budget` (`small`, `medium` or `large`) and `choice` (`accepted` when the list is the proposal as shown, `picked` when the developer changed it) into `delivery.json` (`practice-state.md`), remember the final list with each blank's kind and, for a structural one, its parts and contract, in the order shown (that order gives the blank numbers) and return to `session.md`. Waive: return to `session.md` with that choice. Stop: record nothing and return.
+7. **Act on the answer and record it.** Accept or pick: write `budget` (`small`, `medium` or `large`) and `choice` (`accepted` when the list is the proposal as shown, at the suggested size or another size's line, `picked` when the developer changed it) into `delivery.json` (`practice-state.md`), remember the final list with each blank's kind and, for a structural one, its parts and contract, in the order shown (that order gives the blank numbers) and return to `session.md`. Waive: return to `session.md` with that choice. Stop: record nothing and return.
 
    **Appearances.** On a quick pass, accept, pick or waive, record an appearance (`ledger.md`) for every technique of the scan that gets no blank in this delivery. (On stop, record none: nothing is decided and the next session scans again.) A technique with a blank in the final list gets none.
