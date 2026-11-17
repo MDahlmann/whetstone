@@ -70,7 +70,7 @@ One file per technique, in its area's folder, named after the slug of its `name`
 - `provisional`: `true` while the tier is the developer's own rating, not yet confirmed by a blank.
 - `claimed`: the date of the self-rating.
 - `dulled`: optional, the due date of the technique's latest dulling (`tier-rules.md` section 9, where a solve, never a quiz item, restarts the clock); absent until it first dulls. It is written only by dulling (and kept by a merge), and is a date, nothing else.
-- `prerequisites`: techniques to know first, in any area, by ledger name where the ledger has them; never an area. Recorded at the scan.
+- `prerequisites`: techniques to know first, in any area, by ledger name where the ledger has them; never an area. Recorded at the scan. Used only by the plan's ranking: a T0 prerequisite in the same delivery ranks just in front of its dependent (`phases/plan.md` step 4.4).
 - `evidence`: what passed checks produced (below).
 - `appearances`: times the technique occurred in a delivery without getting a blank (below). A file without the field has none; add it when you first record one.
 

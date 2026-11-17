@@ -50,6 +50,8 @@ A session walks through these phases:
    - **Structural blank**: when the learning lies in the *shape* of the code, the declarations go too and only the outer contract remains. The build breaks until you fill it, and the plan says so.
    - **Test blank**: when the original has its own tests, they can be removed and the code kept. It's solved when your tests pass against the original and cover its behaviour in essence. Evidence goes to the testing technique, which is ranked alongside the code techniques.
 
+   Focus techniques rank first, then the rest by tier, appearances and structure. One exception: when a technique and one of its *prerequisites* (proposed at the scan, confirmed by you) are both in the delivery and the prerequisite is still T0, the prerequisite goes just in front of it, even ahead of a focus technique. Once the prerequisite is T1, it changes nothing.
+
    You accept or pick blanks, waive the delivery with a one-line reason, or stop.
 
 3. **Practice.** whetstone creates a practice worktree next to the repo (`<repo>-practice-<branch>`, detached at the branch tip), marks each blank `// <WORD> <n>` and gives it a *scene*: where it fits and what it must achieve. Your AI can keep working in the main folder meanwhile. The chat gets a short overview; the full hand-over (primers, scenes) is in the *practice notes*, a Markdown file beside the worktree (`<repo>-practice-<branch>.md`). Hints come one rung at a time, never reveal the original, and are added to the notes too.

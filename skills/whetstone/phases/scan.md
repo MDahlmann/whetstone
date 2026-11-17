@@ -28,7 +28,7 @@ Reads the delivery, lists its techniques with their areas, matches them against 
 4. **Match them against the ledger.** Read `<learning>/ledger/index.json` (the learning repo is in `settings.md`; if it doesn't exist, the ledger is empty and `/whetstone init` will create it). For each technique, find the ledger technique whose name or alias has the same slug (`ledger.md`); a match takes that technique's ledger name and area.
    - **Unmatched techniques**: only the developer decides that a new name is the same as a ledger technique. Pick up to three of the closest ledger names by meaning, or none if nothing is close, and offer them in step 5.
    - **Dulling**: apply it to every matched technique, as `tier-rules.md` section 9 says (read it now). The tiers shown in step 5 and used by the plan are the ones after dulling, and each step is announced as a notice in the step 5 message (or at once if the scan shows nothing).
-   - **Prerequisites**: propose them for each new technique: the techniques (never areas) someone must know first, in any area, by their ledger names where the ledger has them. They are stored with the technique.
+   - **Prerequisites**: propose them for each new technique: the techniques (never areas) someone must know first, in any area, by their ledger names where the ledger has them. They are stored with the technique, and the plan puts a T0 prerequisite in front of its dependent (`phases/plan.md` step 4.4), so propose only real ones.
    - **New names in the slug space**: a new technique or area name must not share a slug with an existing area or technique (`ledger.md` "One slug space"); rename it before showing it.
 
 5. **Show the scan** to the developer in one message:
