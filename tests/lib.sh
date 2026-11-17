@@ -60,7 +60,10 @@ run_init() { sh "$SCRIPTS/init.sh" "$@"; }
 run_approve() { sh "$SCRIPTS/approve.sh" "$@"; }
 
 # The blank marker word init recorded in this repo's whetstone config.
-repo_marker() { tr -d '\r' < "$(git rev-parse --path-format=absolute --git-common-dir)/whetstone/config" | sed -n 's/^marker=//p'; }
+repo_marker() { repo_config marker; }
+
+# One line's value from this repo's whetstone config: repo_config <key>.
+repo_config() { tr -d '\r' < "$(git rev-parse --path-format=absolute --git-common-dir)/whetstone/config" | sed -n "s/^$1=//p"; }
 
 # Runs the pre-push hook through a real push. Captures status in $STATUS, stderr in $ERR.
 push() {

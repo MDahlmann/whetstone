@@ -1,7 +1,7 @@
 #!/bin/sh
 # /whetstone init, scripted part. Run from inside the repo to enable.
 #
-#   init.sh [--marker WORD] [--without-lock] [--without-claude-hook]
+#   init.sh [--marker WORD] [--diff COMMAND] [--without-lock] [--without-claude-hook]
 #
 # Checks everything first and changes nothing if any check fails. Then, each step
 # only if it isn't already done (so running it twice changes nothing):
@@ -13,7 +13,8 @@
 #      verbatim from templates/ into <git-common-dir>/whetstone/, adds it to this
 #      worktree's .claude/settings.local.json (never the committed settings.json),
 #      and hides that file from git in <git-common-dir>/info/exclude;
-#   4. records the marker word in <git-common-dir>/whetstone/config.
+#   4. records the marker word, and the diff command if --diff is given (`none` for
+#      no editor), in <git-common-dir>/whetstone/config, keeping its other lines.
 #
 # Exit status: 0 done, 2 bad usage, 3 core.hooksPath is set (re-run with
 # --without-lock if the developer agrees), 4 something is in the way (see message).
@@ -25,14 +26,16 @@ template="$here/../templates/pre-push"
 claude_template="$here/../templates/claude-hook.sh"
 
 marker=$DEFAULT_MARKER
+diff_cmd=
 with_lock=yes
 with_claude_hook=yes
 while [ $# -gt 0 ]; do
   case "$1" in
     --marker) [ $# -ge 2 ] || { echo "init.sh: --marker needs a word" >&2; exit 2; }; marker=$2; shift 2 ;;
+    --diff) [ $# -ge 2 ] || { echo "init.sh: --diff needs a command" >&2; exit 2; }; diff_cmd=$2; shift 2 ;;
     --without-lock) with_lock=no; shift ;;
     --without-claude-hook) with_claude_hook=no; shift ;;
-    *) echo "usage: init.sh [--marker WORD] [--without-lock] [--without-claude-hook]" >&2; exit 2 ;;
+    *) echo "usage: init.sh [--marker WORD] [--diff COMMAND] [--without-lock] [--without-claude-hook]" >&2; exit 2 ;;
   esac
 done
 
@@ -43,6 +46,10 @@ stop() { code=$1; shift; printf 'whetstone: %s\n' "$@" >&2; exit "$code"; }
 
 case "$marker" in
   ''|*[!A-Za-z0-9_]*) stop 2 "the marker word must be one word of letters, digits or underscores, e.g. WHETSTONE." ;;
+esac
+case "$diff_cmd" in
+  *'
+'*) stop 2 "the diff command must be one line, e.g. code --diff." ;;
 esac
 
 common=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) ||
@@ -144,7 +151,7 @@ if [ "$with_claude_hook" = yes ]; then
   cmp -s "$claude_template" "$claude_hook" || { cp "$claude_template" "$claude_hook" && chmod 755 "$claude_hook"; }
   # Hide the settings file before creating it, so it never shows in git status.
   exclude="$common/info/exclude"
-  if ! tr -d '' < "$exclude" 2>/dev/null | grep -qxF "$CLAUDE_HOOK_EXCLUDE"; then
+  if ! tr -d '\r' < "$exclude" 2>/dev/null | grep -qxF "$CLAUDE_HOOK_EXCLUDE"; then
     mkdir -p "$common/info"
     printf '%s
 ' "$CLAUDE_HOOK_EXCLUDE" >> "$exclude"
@@ -162,11 +169,24 @@ else
 fi
 
 config="$state/config"
-wanted="marker=$marker"
-if [ "$(cat "$config" 2>/dev/null)" = "$wanted" ]; then
+# Rewrite only the marker line, and the diff line when --diff is given; keep every other line.
+old_config=$(tr -d '\r' < "$config" 2>/dev/null)
+old_diff=$(printf '%s\n' "$old_config" | sed -n 's/^diff=//p')
+[ -n "$diff_cmd" ] || diff_cmd=$old_diff
+new_config=$(
+  printf 'marker=%s\n' "$marker"
+  [ -n "$diff_cmd" ] && printf 'diff=%s\n' "$diff_cmd"
+  printf '%s\n' "$old_config" | grep -v -e '^marker=' -e '^diff=' -e '^$'
+)
+if [ "$old_config" = "$new_config" ]; then
   say "Marker word: $marker (unchanged)."
 else
   mkdir -p "$state"
-  printf '%s\n' "$wanted" > "$config"
+  printf '%s\n' "$new_config" > "$config"
   say "Marker word: $marker."
+fi
+if [ -n "$diff_cmd" ]; then
+  say "Diff command: $diff_cmd."
+else
+  say "Diff command: none set (the reveal uses the practice notes)."
 fi

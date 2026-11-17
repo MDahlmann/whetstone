@@ -28,7 +28,7 @@ claude plugin install whetstone@whetstone-dev
 
 | command | what it does |
 |---|---|
-| `/whetstone init` | Enables whetstone in the current repo: installs the push lock, picks the blank marker word, and registers the repo in `~/learning` (created as a private git repo on first use), and asks for an optional *focus*: up to three techniques, areas or topics ("Microservices") to practise first in this repo, matched against each delivery's techniques by name or meaning. |
+| `/whetstone init` | Enables whetstone in the current repo: installs the push lock, picks the blank marker word and the editor the reveal opens its diffs in, and registers the repo in `~/learning` (created as a private git repo on first use), and asks for an optional *focus*: up to three techniques, areas or topics ("Microservices") to practise first in this repo, matched against each delivery's techniques by name or meaning. |
 | `/whetstone` | Runs a session on the current delivery, or resumes an interrupted one. |
 | `/whetstone approve` | Approves commits that are your own work, so they can be pushed. |
 | `/whetstone merge <A> and <B>` | Merges two techniques that are the same technique recorded twice, in the same area or not. One name stays and the other becomes an alias; the evidence is combined and the tier recalculated. It shows the result and waits for your yes before writing. |
@@ -60,7 +60,7 @@ A session walks through these phases:
 
    Every change is announced with its evidence.
 
-5. **Reveal.** The original next to yours, with the differences and trade-offs. Per blank, you keep yours or take the original.
+5. **Reveal.** The original next to yours, opened as a diff in your editor (or put in the practice notes if none is set), with the differences and trade-offs written into the notes. Per blank, you keep yours or take the original.
 
 6. **Finish.** After you confirm a neutral commit message, your version is committed on top of the AI's, the branch is approved and pushed, and the practice worktree and its notes are removed. If the branch moved while you practised (say, an AI review fix), your commit is rebased first and whetstone walks you through any conflicts; where the new commits changed code inside a blank, the new version is the original that counts. Finally `~/learning` is committed and pushed.
 

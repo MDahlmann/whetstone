@@ -16,7 +16,10 @@ The one place every default and threshold lives.
 
 ```
 marker=WHETSTONE
+diff=code --diff
 ```
+
+`diff=` is the command the reveal opens a diff with: the command, then the original's copy and the developer's file as two paths (`phases/reveal.md`). `none`, or no `diff=` line (a repo enabled before it existed), means no editor: the reveal puts both versions in the practice notes. Init asks for it and keeps every other line.
 
 If `<common>/whetstone/config` doesn't exist, the repo isn't enabled: tell the developer to run `/whetstone init`, and stop.
 

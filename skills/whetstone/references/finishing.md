@@ -65,4 +65,4 @@ If it fails, relay the reason: the commit and approval stand, so they can push t
 
 ## 7. Close
 
-Only when `practiced` is set and `git -C "<wt>" diff --quiet HEAD` succeeds (no uncommitted tracked change; if not, tell the developer and leave everything). Then `git worktree remove --force "<wt>"` (untracked build output goes with it), `git worktree prune`, remove the practice notes (`rm -f "<wt>.md"`, `practice-state.md` "Practice notes") and remove the delivery's state directory. Say the practice worktree and its notes are removed.
+Only when `practiced` is set and `git -C "<wt>" diff --quiet HEAD` succeeds (no uncommitted tracked change; if not, tell the developer and leave everything). Then `git worktree remove --force "<wt>"` (untracked build output goes with it), `git worktree prune`, remove the practice notes and the reveal's copies of the original (`rm -rf "<wt>.md" "<wt>.reveal"`, `practice-state.md` "Practice notes") and remove the delivery's state directory. Say the practice worktree and its notes are removed.

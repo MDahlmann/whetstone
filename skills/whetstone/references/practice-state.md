@@ -68,13 +68,13 @@ Check in this order:
 The developer's reference for the open practice: the full hand-over and every hint given, so the chat only has to point to it. It lives **beside the worktree, never in it**, at `<worktree>.md` (the worktree's path with `.md` added), so it is in no repo and can never be committed. Write and edit it with the Write and Edit tools.
 
 - **A view, never state.** `delivery.json` stays the only source of rungs, statuses and scenes; never read anything back from the notes. If the developer edits them, nothing changes.
-- **The same rules as the chat:** nothing from the original, no test content for sealed tests, nothing a rung hasn't given yet.
+- **The same rules as the chat:** nothing from the original until the reveal, no test content for sealed tests, nothing a rung hasn't given yet.
 - **Layout**, in this order:
   1. a title naming the delivery (branch and id), and one line: the practice worktree's path, and that this file is removed when the delivery is finished;
   2. **Primers**: one per T0 or T1 technique (`tier-rules.md` section 2);
   3. one section per blank, in number order, headed `Blank <n>: <file>, <member> (<kind>)`, with `[open]` after it until solved, then `[solved]`. Under it: the file as a link relative to the notes (`<worktree folder name>/<file>`), the scene, the kind's notes from `phases/practice.md` step 5 (a structural blank's files and that the build fails until it is filled; sealed tests not to be opened), and a **Hints** list, empty at first;
   4. **How to go on**: "blank n done", "hint for blank n", or stop for now.
-- **Who writes what:** the practice phase writes the file at the hand-over and adds a section for each blank registered later (practice step 1); the hint phase appends each rung to its blank's Hints; the check sets a solved blank's `[solved]`. The close removes it (`finishing.md` section 7).
+- **Who writes what:** the practice phase writes the file at the hand-over and adds a section for each blank registered later (practice step 1); the hint phase appends each rung to its blank's Hints; the check sets a solved blank's `[solved]`; the reveal adds a **Reveal** section under each solved blank (`phases/reveal.md`), and keeps its copies of the original in `<worktree>.reveal/`, beside the notes. The close removes both (`finishing.md` section 7).
 - **Missing on resume** (deleted by the developer): write it again from `delivery.json`. Earlier hints are not recorded anywhere else, so their lists stay empty; say so once.
 
 ## Registering a blank

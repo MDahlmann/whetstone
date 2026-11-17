@@ -21,6 +21,21 @@ test_init_records_the_chosen_marker_word() {
   assert_eq "$(repo_marker)" "PRACTICE"
 }
 
+test_init_records_the_diff_command_and_keeps_it_on_a_rerun_without_one() {
+  run_init --diff "code --diff" >/dev/null
+  run_init --marker PRACTICE >/dev/null
+  assert_eq "$(repo_config diff)" "code --diff"
+  assert_eq "$(repo_marker)" "PRACTICE"
+}
+
+test_init_keeps_other_config_lines() {
+  run_init >/dev/null
+  printf 'practice=/somewhere\n' >> "$(git rev-parse --path-format=absolute --git-common-dir)/whetstone/config"
+  run_init --marker PRACTICE --diff "rider diff" >/dev/null
+  assert_eq "$(repo_config practice)" "/somewhere"
+  assert_eq "$(repo_config diff)" "rider diff"
+}
+
 test_init_rejects_a_marker_that_is_not_a_single_word() {
   ERR=$(run_init --marker "two words" 2>&1)
   STATUS=$?
