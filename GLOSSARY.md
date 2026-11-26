@@ -57,7 +57,7 @@ The time the developer commits to filling blanks for one delivery, chosen from s
 _Avoid_: Time box, learning time
 
 **Quiz**:
-A check, answered from memory, on the parts of a delivery the developer didn't write themselves. It never changes a tier: a passed question only adds evidence. It has its own small, automatic time limit, separate from the budget.
+A check, answered from memory, on the parts of a delivery the developer didn't write themselves. It never changes a tier: a passed question only adds evidence. It aims to take about five minutes, separate from the budget, but is never cut off: every question it sets is asked.
 _Avoid_: Exam, test, review
 
 **Scene**:

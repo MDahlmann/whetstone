@@ -85,5 +85,5 @@ A plan has at most one blank per technique, and its blanks' estimated minutes ad
 | setting | value |
 |---|---|
 | quiz length | the "quiz questions" row above for the budget size, at most one per technique |
-| quiz time limit | 5 minutes from the first question, separate from the budget |
+| quiz target length | aims at about 5 minutes, separate from the budget; never cut off, every question set up is asked |
 | follow-ups per miss | 1 |

@@ -6,10 +6,10 @@ A short check, answered from memory, on the techniques of the delivery the devel
    - **The questions' techniques**: the delivery's `techniques` in `delivery.json` that no blank in `blanks` has (the developer wrote those). Drop any whose ledger file is missing.
    - **Their order**: ranking order: rank them by the rules of `phases/plan.md` step 4 (focus first, then score, which includes the miss bonus for provisional techniques).
    - **How many**: the quiz length for the delivery's budget size (`settings.md`), at most one question per technique; so cut the ordered list to that length. The budget size is `budget` in `delivery.json`; if it is missing, use the medium length.
-   - If no technique is left, set `quiz` to `{"status": "done", "techniques": [], "next": 0, "started": null, "asking": null, "question": null}`, tell the developer in one line there is nothing to quiz, and return to `session.md`.
-   - Else tell them in two lines: how many questions, that they answer from memory (no looking it up, no running code), that it has its own time limit (`settings.md`) apart from the budget, and that a miss gets one follow-up. Set `quiz` to `{"status": "open", "techniques": ["<name>", ...], "next": 0, "started": <now>, "asking": null, "question": null}`; `<now>` is `date -u +%s`.
+   - If no technique is left, set `quiz` to `{"status": "done", "techniques": [], "next": 0, "asking": null, "question": null}`, tell the developer in one line there is nothing to quiz, and return to `session.md`.
+   - Else tell them in two lines: how many questions, that they answer from memory (no looking it up, no running code), that it should take about five minutes (`settings.md`) apart from the budget, and that a miss gets one follow-up. Set `quiz` to `{"status": "open", "techniques": ["<name>", ...], "next": 0, "asking": null, "question": null}`.
 
-2. **Ask the next question**, when `asking` is `null`. First check the clock (`date -u +%s` minus `started`): at or past the time limit, go to step 5. Else take `techniques[next]`.
+2. **Ask the next question**, when `asking` is `null`: take `techniques[next]`. There is no clock: every question set up is asked, however long it takes.
    - One question about that technique, in the context of how the delivery uses it, answerable in a sentence or two from memory: what it is for, why it was done this way, what happens if it is left out, how it fails. Aim at understanding, not at names of API members, and phrase it so it neither shows the delivery's code nor gives the answer away.
    - Set `asking` to `question` and `question` to the question in one plain line (no quotes, backslashes, backticks or `$`), then ask it and stop and wait. One question at a time.
 
@@ -25,6 +25,6 @@ A short check, answered from memory, on the techniques of the delivery the devel
 
    Then set `next` to `next + 1` and `asking`/`question` to `null`. If `next` equals the number of techniques, go to step 5; else go to step 2.
 
-5. **Close the quiz**: set `status` to `done`. If the time ran out, say so in one line; the questions not asked count for nothing, good or bad. Tell the developer in one line how many they passed. Return to `session.md`, which goes on to the finish.
+5. **Close the quiz**: set `status` to `done`. Tell the developer in one line how many they passed. Return to `session.md`, which goes on to the finish.
 
-If the developer says they want to stop the quiz, leave `status` `open` as it is and return to `session.md`; the next `/whetstone` resumes it at the saved question. The time limit keeps running from `started`.
+If the developer says they want to stop the quiz, leave `status` `open` as it is and return to `session.md`; the next `/whetstone` resumes it at the saved question.
