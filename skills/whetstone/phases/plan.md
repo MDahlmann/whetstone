@@ -27,6 +27,7 @@ Chooses the budget, ranks the candidates, proposes the blanks and gets the devel
    For every blank:
    - a T0 plan says whether the test part is dropped because the original has no tests;
    - only in code the AI's commits wrote, so never in a commit excluded at the scan as the developer's own work (the cut check in `practice-state.md` refuses it);
+   - never in **template code**: what a project template or code generator produced (such as a new project's default wiring or a generated migration), still exactly as generated. Judge it from what the standard templates produce and from clues in the commits (a new project, a message naming the template or generator); the language reference lists the usual signs. Lines the AI added or changed in a generated file are the AI's and can hold a blank, but the code a blank removes must be mostly the AI's own and meet the size below from those lines alone; one or two AI lines on top of a template are no place for a blank. A technique whose only code is template code gets no blank here: it stays for the quiz, or gets an appearance;
    - prefer code that the original's tests exercise, so the check can run them;
    - small enough to write in a few minutes; a body of a few to about 30 lines.
 
@@ -51,7 +52,8 @@ Chooses the budget, ranks the candidates, proposes the blanks and gets the devel
    - that the code keeps compiling with the body blanks in;
    - **every structural blank flagged as build-breaking** (the build fails until it is filled), naming the files it cuts (widened callers included); say so too when a technique fell back to a body blank for lack of outer tests;
    - that a repair needs runnable tests and plants one bug in the member, and that a repair solved without hints is the solve T4 needs;
-   - that T3 and above techniques can be picked, shaped as touch-ups (or for a repair).
+   - that T3 and above techniques can be picked, shaped as touch-ups (or for a repair);
+   - in one line, the places left out as template code (the files, and the techniques that got no blank for it), so the developer can say if one is really the AI's work.
 
    Then ask the developer to:
    - **choose the budget** (the suggestion, or another size, which takes the blanks its line showed and can be accepted in the same answer);

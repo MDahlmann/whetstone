@@ -26,7 +26,8 @@ Bigger than an area is too big (".NET", "Programming"). A technique's name never
 
 - Name techniques after the framework capability or pattern, prefixed with the framework where that makes it clearer ("ASP.NET Core ...", "Entity Framework Core ...").
 - Tests are a testing technique of their own ("ASP.NET Core integration testing", "Unit testing with xUnit", "Mocking with Moq"), never part of the technique the tested code shows.
-- Leave out what the delivery only touches in passing: boilerplate (`Program.cs` wiring that a template generates, `.csproj` settings, `using` lines) is not a technique unless it is what the delivery is about.
+- Leave out what the delivery only touches in passing: boilerplate (`Program.cs` wiring that a template generates, `.csproj` settings, `using` lines) is not a technique unless it is what the delivery is about. When it is (a delivery that sets up an Aspire AppHost, say), list the technique; it can be quizzed even though its template code never holds a blank (below).
+- **Template code** (`phases/plan.md` step 3) in .NET: the files a `dotnet new` template creates as it creates them, such as the default `Program.cs` of a web, worker or Aspire AppHost project, the Aspire ServiceDefaults project's `Extensions.cs`, `launchSettings.json` and `appsettings*.json`; and generated code such as EF Core migrations with their `.Designer.cs` and model snapshot. A line the AI added to one of them, such as an `AddProject<...>()` call in the AppHost, is the AI's own.
 
 ## Practice: cutting body blanks
 

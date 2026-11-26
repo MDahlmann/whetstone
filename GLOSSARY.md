@@ -96,6 +96,10 @@ _Avoid_: Design blank, architecture exercise
 A blank that removes the tests for a piece of code and keeps the code. It belongs to a testing technique, not to the technique the code shows.
 _Avoid_: Test exercise
 
+**Template code**:
+Code a project template or code generator produced, still as it was generated. Nobody wrote it, so blanks never come from it, though its techniques can still be quizzed.
+_Avoid_: Generated code (all AI code is generated), boilerplate, scaffolding
+
 **Blank marker**:
 The numbered comment that marks a blank in the code, using a marker word chosen per repo. A blank's number stays the same for as long as its delivery is open.
 _Avoid_: Hole marker, TODO, tag
